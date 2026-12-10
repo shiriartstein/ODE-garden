@@ -1,0 +1,48 @@
+ODE GARDEN   |   Mac quick start
+
+Try it offline
+Double-click index.html to play. All graphics, styles and lessons are local.
+Keep all files together. No server, terminal or build step is needed.
+
+Set up GitHub Pages once
+1. Download GitHub Desktop from https://desktop.github.com/ and sign in.
+2. Choose File > New Repository. Name it ode-garden. Choose a parent folder
+   such as Documents/GitHub, then click Create Repository.
+3. Choose Repository > Show in Finder. Copy the contents of this unzipped
+   folder directly into the new repository. Check that index.html sits
+   directly inside ode-garden. Use this new folder for all future work.
+4. In GitHub Desktop, leave editor.html and START-HERE.txt unchecked to
+   keep them local. Select the seven student files (two for layout, two
+   for the garden and graphics, three for lessons). Enter a summary such
+   as "First garden" and click Commit to main.
+5. Click Publish repository. For a public course site on GitHub Free,
+   uncheck Keep this code private. Anyone can read the files and answers.
+6. Choose Repository > View on GitHub. In Settings > Pages, choose
+   Deploy from a branch, main, /(root), then Save. The Pages panel
+   gives the address after deployment.
+
+Edit one lesson
+1. In your repository folder, open editor.html in Chrome. Pick a lesson.
+2. Edit the text, answers, hint and explanation. You can add multiple-choice
+   questions or remove questions. Use ordinary text and Unicode math.
+3. Click Save and choose the matching file in this same folder. If a file
+   downloads instead, use Finder to replace the matching original. Keep
+   the original name, with no extra number or .txt extension. Save each
+   changed lesson separately. Reopen the editor after external edits.
+4. Click Test saved lessons. This starts a fresh practice session.
+5. In GitHub Desktop, check just the desired changed lesson, enter a summary,
+   and click Commit to main. When online, click Push origin. Pages updates
+   automatically. You can make several offline commits before pushing.
+
+Files
+logistic.js       Logistic growth
+decay.js          Exponential decay
+oscillator.js     Harmonic oscillator
+index.html        Student page
+garden.css        Styles
+garden.js         Lesson flow and mathematical plots
+illustrations.js  Garden artwork
+
+The editor changes local lesson content only. A new equation or a different
+plot needs programming. Progress is stored in the student's browser by number
+of completed questions. Append questions to preserve the existing order.

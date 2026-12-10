@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ODE Garden · Lesson editor</title>
+<link rel="stylesheet" href="garden.css">
+<style>
+main{max-width:800px;width:92%;margin:32px auto}h1{font-size:42px}label{display:block;margin:12px 0;font-size:14px;font-weight:600}textarea,select,input{display:block;width:100%;padding:9px;border:1px solid #becdbb;color:#143625;background:#fff;border-radius:7px;font:16px/1.45 system-ui;margin:4px 0}textarea{resize:vertical}.panel{margin:14px 0;padding:20px}.row{flex-wrap:wrap}a{color:#20563b}.tools{position:sticky;top:0;background:#fcfaf2;z-index:2;padding:10px 0;border-bottom:1px solid #bccaba}.tools select{width:auto}.tools p{font-size:14px}button{font-weight:600}#status{color:#854818}.danger{color:#94371d}summary{cursor:pointer}details p{margin:8px 0}
+</style></head><body><main>
+<div class="eyebrow">ODE Garden</div><h1>Lesson editor</h1>
+<p>Choose a lesson, edit the questions and save its file. The graphs use the fixed equation shown below.</p>
+<details><summary>How to save and test an edit</summary><p>Save the file in this garden folder, replacing the same filename. If your browser downloads a copy, move it here and remove any extra number from the filename. Reopen the practice page to test the saved lesson. Practice leaves student progress untouched.</p></details>
+<form id="form"><div class="tools"><div class="row"><select id="lesson" aria-label="Lesson"></select><button type="submit" class="primary" id="save">Save lesson</button><a href="index.html?practice=1" target="_blank" rel="noopener">Test saved lessons ↗</a></div><p role="status" id="status"></p></div>
+<div id="fields"></div><button type="button" class="primary" id="add">+ Add a question</button></form>
+<script>const lessons={};</script>
+<script src="logistic.js"></script><script src="decay.js"></script><script src="oscillator.js"></script>
+<script>
+const $=id=>document.getElementById(id), selector=$('lesson'),statusBox=$('status');
+const copy=o=>JSON.parse(JSON.stringify(o)), drafts=copy(lessons), dirty=new Set();
+for(const key of Object.keys(lessons))selector.add(new Option(lessons[key].title,key));
+const current=()=>drafts[selector.value];
+function changed(){dirty.add(selector.value);statusBox.textContent='Unsaved changes in '+selector.value+'.js'}
+function field(parent,label,obj,key,options){
+ const wrap=document.createElement('label');wrap.textContent=label;
+ const control=document.createElement(options?'select':'textarea');
+ if(options)options.forEach((v,i)=>control.add(new Option(v,i)));
+ else {control.rows=Math.max(1,Math.ceil(obj[key].length/68));control.required=true}
+ control.value=obj[key];control.oninput=()=>{obj[key]=options?Number(control.value):control.value;changed()};
+ wrap.append(control);parent.append(wrap);
+}
+function render(){
+ const box=$('fields'),s=current();box.replaceChildren();$('save').textContent='Save '+selector.value+'.js';
+ statusBox.textContent=dirty.has(selector.value)?'Unsaved changes':'';
+ field(box,'Lesson title',s,'title');
+ const eq=document.createElement('p');eq.className='eq';eq.textContent=s.eq;box.append(eq);
+ s.steps.forEach((q,i)=>{
+  const card=document.createElement('article');card.className='panel';
+  const row=document.createElement('div');row.className='row';card.append(row);
+  const heading=document.createElement('h3');heading.textContent='Question '+(i+1);row.append(heading);
+  if(s.steps.length>1){
+   const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Remove';
+   remove.onclick=()=>{if(confirm('Remove question '+(i+1)+' from this draft?')){s.steps.splice(i,1);changed();render()}};row.append(remove)
+  }
+  field(card,'Topic',q,'topic');field(card,'Question',q,'question');
+  if(q.choices){q.choices.forEach((v,j)=>field(card,'Answer '+'ABC'[j],q.choices,j));field(card,'Correct answer',q,'correct',['A','B','C'])}
+  else{const note=document.createElement('p');note.textContent='Phase line · correct directions '+q.correct;card.append(note)}
+  field(card,'Hint',q,'hint');field(card,'Explanation for field notes',q,'discovery');box.append(card);
+ })
+}
+selector.onchange=render;
+$('add').onclick=()=>{current().steps.push({topic:'',question:'',choices:['','',''],correct:0,hint:'',discovery:''});changed();render();$('fields').lastElementChild.querySelector('textarea').focus()};
+$('form').onsubmit=async event=>{
+ event.preventDefault();
+ const key=selector.value,name=key+'.js',data=copy(current()),source='lessons.'+key+' = '+JSON.stringify(data,null,2)+';\n';
+ const blob=new Blob([source],{type:'text/javascript;charset=utf-8'});
+ const download=()=>{const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);statusBox.textContent='Move the downloaded file into the garden folder and replace '+name+'.'};
+ try{
+  if(location.protocol==='file:' && window.showSaveFilePicker){
+   const handle=await window.showSaveFilePicker({suggestedName:name});
+   if(handle.name!==name){statusBox.textContent='Choose the original filename '+name+'. No changes written.';return}
+   const writer=await handle.createWritable();await writer.write(blob);await writer.close();statusBox.textContent='Saved '+name+'. Open a new practice page to check it.';
+  }else download();
+ }catch(e){if(e.name==='AbortError'){statusBox.textContent='Save cancelled. Your draft is still here.';return}download()}
+ if(JSON.stringify(data)===JSON.stringify(drafts[key]))dirty.delete(key);
+};
+window.onbeforeunload=e=>{if(dirty.size){e.preventDefault();e.returnValue=''}};
+render();
+</script></main></body></html>
