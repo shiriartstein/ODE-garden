@@ -44,7 +44,7 @@ lessons.logistic = {
       "choices": null,
       "correct": null,
       "hint": "Replace the old dependent variable everywhere, including inside the parentheses.",
-      "discovery": "df/dx = k f(x)(c − f(x)). On the left we differentiate f with respect to x. The x in f(x) now plays the old role of time.",
+      "discovery": "df/dx = k f(x)(c − f(x)). The shorter form f′ = kf(c − f) is equally valid. Here f′ means df/dx, and x plays the role that t played before.",
       "kind": "write"
     },
     {
@@ -82,7 +82,7 @@ lessons.logistic = {
       "choices": null,
       "correct": null,
       "hint": "Would two different differentiable functions with the same tangent at zero have to agree at either specified time?",
-      "discovery": "The initial derivative alone gives x(h) = c/2 + (kc²/4)h + o(h), so x(h) > c/2 for all sufficiently small h > 0. It gives no specific time window. The full differential equation contains more information. We will return to both times.",
+      "discovery": "The initial derivative alone gives x(h) = c/2 + (kc²/4)h + o(h), so x(h) > c/2 for all sufficiently small h > 0. But how small is “sufficiently small”? The initial slope alone doesn’t tell us whether this holds at t = 0.001 or t = 1.\n\nCould the solution rise above c and then come back down? It can’t. Can you already see why from the equation? Think about the sign of ẋ whenever x > c. In class, we’ll explore this question in a much more general setting.",
       "kind": "write",
       "key": "prediction"
     },
