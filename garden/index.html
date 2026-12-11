@@ -67,7 +67,8 @@ h1{margin:0;font:400 clamp(30px,3.4vw,44px)/1.05 'IM Fell English',Georgia,serif
 .sheet{background:var(--paper);color:#2d291c;border:1px solid #5a4a2c;box-shadow:0 10px 30px #2a20103a}
 #card{position:absolute;top:12px;right:12px;width:350px;max-height:calc(100% - 24px);overflow:auto;z-index:5000;padding:18px 20px 12px}
 #card h2,dialog h2{margin:0;font:italic 400 28px/1.15 'IM Fell English',Georgia,serif}
-#card .sub{margin:2px 0 10px;color:#5a4a2c;font-size:15.5px}
+#card .sub{margin:2px 0 10px;color:#2d291c;font-size:19px}
+.bloomnote{margin:0 0 10px;padding:10px 12px;background:#eef1e0;border-left:3px solid #6f8a63;font-size:15.5px}
 #card ul{list-style:none;margin:0 0 12px;padding:0;font-size:15.5px}
 #card li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid #d9cdb0}
 #card li small{display:block;color:#5a4a2c;font-size:13.5px;line-height:1.35}
@@ -161,10 +162,10 @@ body.in-shop #scene,body.in-shop .help{display:none}
 .pk:focus-visible{outline:2px dashed #f1dfae;outline-offset:4px}
 .art{position:absolute;inset:0;display:block}.art canvas{display:block}
 .pk-latin{position:absolute;left:14px;right:14px;top:34px;font:italic 400 14px/1.1 'IM Fell English',Georgia,serif;white-space:nowrap}
-.pk-latin.sm{font-size:12.2px;top:35px}.pk-title.sm{font-size:10px}.pk-eq.sm{font-size:11px;white-space:normal}
+.pk-latin.sm{font-size:12.2px;top:35px}.pk-title.sm{font-size:10px}.nw{white-space:nowrap}.pk-eq.sm{font-size:12px;white-space:normal}
 .pk-foot{position:absolute;left:14px;right:14px;bottom:15px;display:grid;gap:1px}
 .pk-title{font-size:11.5px;font-variant:small-caps;letter-spacing:.04em;font-weight:600;line-height:1.15}
-.pk-eq{font:12.5px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-eq{font:14px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seal{position:absolute;right:-8px;top:46px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 9.5px/1 'EB Garamond',Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#f6e4c4;background:radial-gradient(circle at 38% 35%,#c4473a,#8e241b 70%);box-shadow:0 1px 3px #0007;transform:rotate(12deg)}
 .stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-16deg);padding:3px 10px;border:3px double #a8322a;border-radius:6px;color:#a8322a;font:400 17px/1.1 'IM Fell English',Georgia,serif;text-transform:uppercase;letter-spacing:.08em;background:#f6efdcde;white-space:nowrap;opacity:.92;transform:translate(-50%,-50%) rotate(-10deg);font-size:15px}
 .ptag{position:absolute;left:50%;top:calc(100% + 52px);transform:translateX(-50%) rotate(-4deg);display:inline-flex;align-items:center;gap:4px;padding:3px 12px 3px 16px;font-weight:600;font-size:15px;color:#3a2a10;background:#efdfb4;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);z-index:3;pointer-events:none}
@@ -921,7 +922,7 @@ function openCard(pl) {
   const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
   const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${esc(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${esc(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
   const open = openQuestions(sd);
-  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub">${esc(sd.title)} · <span class="eq">${esc(sd.eq)}</span></p>${guess}<ul>${rows}</ul>
+  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub"><span class="eq">${esc(sd.eq)}</span></p>${allDone(pl) && sd.meaning ? `<div class="bloomnote"><b>${esc(sd.title)}.</b> ${esc(sd.meaning)}</div>` : ''}${guess}<ul>${rows}</ul>
     <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>
     ${sd.draft ? '<p class="note">The questions for this seed are a draft for the lecturer’s review.</p>' : ''}<p class="note">Drag the plant to replant it.</p>`;
   c.hidden = false; c.querySelector('.x').onclick = closeCard; c.querySelector('.go').onclick = () => { closeCard(); openQuiz(pl); };
@@ -1174,10 +1175,10 @@ function packetHTML(sd, i) {
   const stamp = owned ? '<span class="stamp">Planted</span>' : bagged ? '<span class="stamp">In your bag</span>' : '';
   const label = owned ? 'already in your garden' : bagged ? 'in your bag' : `${coins(sd.price)}${poor ? ', not enough coins yet' : ''}`;
   return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${tilt}deg">
-    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.title)}: ${label}">
+    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.eq)}: ${label}">
       <span class="art" data-art="${sd.id}"></span>
       <span class="pk-latin${sd.latin.length > 18 ? ' sm' : ''}">${esc(sd.latin)}</span>
-      <span class="pk-foot"><span class="pk-title${sd.title.length > 21 ? ' sm' : ''}">${esc(sd.title)}</span><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${esc(sd.eq)}</span></span>
+      <span class="pk-foot"><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${sd.eq.split(', ').map(p => `<span class="nw">${esc(p)}</span>`).join(', ')}</span></span>
       ${sd.shelf === 'exam' ? '<span class="seal">Exam</span>' : ''}${stamp}
     </button>
     <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
@@ -1238,9 +1239,8 @@ async function openPacket(id) {
   d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
   <div class="pback"><div class="pfront" data-big></div><div>
-    <p class="kicker">${esc(sd.title)}${sd.shelf === 'exam' ? ' · from an exam' : ''}</p>
+    ${sd.shelf === 'exam' ? '<p class="kicker">From an exam</p>' : ''}
     <h2>${esc(sd.latin)}</h2><p class="eq big">${esc(sd.eq)}</p>
-    <p class="meaning">${esc(sd.meaning || '')}</p>
     <dl class="sow">
       <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>
       <dt>Questions</dt><dd>${seedQs(sd)} real questions over ${ks.length} topics${qNow ? `; ${qNow} can be answered now` : ''}</dd>

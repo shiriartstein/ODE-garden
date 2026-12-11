@@ -87,10 +87,10 @@ function packetHTML(sd, i) {
   const stamp = owned ? '<span class="stamp">Planted</span>' : bagged ? '<span class="stamp">In your bag</span>' : '';
   const label = owned ? 'already in your garden' : bagged ? 'in your bag' : `${coins(sd.price)}${poor ? ', not enough coins yet' : ''}`;
   return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${tilt}deg">
-    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.title)}: ${label}">
+    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.eq)}: ${label}">
       <span class="art" data-art="${sd.id}"></span>
       <span class="pk-latin${sd.latin.length > 18 ? ' sm' : ''}">${esc(sd.latin)}</span>
-      <span class="pk-foot"><span class="pk-title${sd.title.length > 21 ? ' sm' : ''}">${esc(sd.title)}</span><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${esc(sd.eq)}</span></span>
+      <span class="pk-foot"><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${sd.eq.split(', ').map(p => `<span class="nw">${esc(p)}</span>`).join(', ')}</span></span>
       ${sd.shelf === 'exam' ? '<span class="seal">Exam</span>' : ''}${stamp}
     </button>
     <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
@@ -151,9 +151,8 @@ async function openPacket(id) {
   d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
   <div class="pback"><div class="pfront" data-big></div><div>
-    <p class="kicker">${esc(sd.title)}${sd.shelf === 'exam' ? ' · from an exam' : ''}</p>
+    ${sd.shelf === 'exam' ? '<p class="kicker">From an exam</p>' : ''}
     <h2>${esc(sd.latin)}</h2><p class="eq big">${esc(sd.eq)}</p>
-    <p class="meaning">${esc(sd.meaning || '')}</p>
     <dl class="sow">
       <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>
       <dt>Questions</dt><dd>${seedQs(sd)} real questions over ${ks.length} topics${qNow ? `; ${qNow} can be answered now` : ''}</dd>

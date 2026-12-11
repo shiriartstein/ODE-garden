@@ -125,7 +125,7 @@ function openCard(pl) {
   const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
   const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${esc(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${esc(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
   const open = openQuestions(sd);
-  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub">${esc(sd.title)} · <span class="eq">${esc(sd.eq)}</span></p>${guess}<ul>${rows}</ul>
+  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub"><span class="eq">${esc(sd.eq)}</span></p>${allDone(pl) && sd.meaning ? `<div class="bloomnote"><b>${esc(sd.title)}.</b> ${esc(sd.meaning)}</div>` : ''}${guess}<ul>${rows}</ul>
     <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>
     ${sd.draft ? '<p class="note">The questions for this seed are a draft for the lecturer’s review.</p>' : ''}<p class="note">Drag the plant to replant it.</p>`;
   c.hidden = false; c.querySelector('.x').onclick = closeCard; c.querySelector('.go').onclick = () => { closeCard(); openQuiz(pl); };
