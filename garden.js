@@ -66,25 +66,16 @@ home()
 // Spatial view. Uses the same lesson data and progress as the card view.
 window.addEventListener('DOMContentLoaded', function mountOrchard(){
   const key='odeGardenLayoutV1', byId=s=>document.getElementById(s);
-  const cards=home, originalOpen=openSeed, lessonPlant=plant;
+  const originalOpen = openSeed;
   const places=[[18,46],[50,46],[82,46],[18,79],[50,79],[82,79]];
   const names=['back left','back middle','back right','front left','front middle','front right'];
   const bloom=['#dd6047','#736ab1','#eca72c'], light=['#ffada0','#b8b0ed','#ffe593'];
   const treeNames=['Coral blossom','Blue jacaranda','Golden wattle'];
-  let slots=[-1,-1,-1], view='garden', chosen=-1, just=-1, inspecting=-1;
-  try{
-    const data=!practice&&JSON.parse(localStorage.getItem(key));
-    if(data && Array.isArray(data.slots)&&data.slots.length===3){
-      slots=data.slots.map((j,i)=>Number.isInteger(j)&&j>=0&&j<6&&data.slots.indexOf(j)===i&&progress[i]>=0?j:-1);
-      if(data.view==='cards')view='cards';
-    }
-  }catch{}
-  function remember(){if(!practice)try{localStorage.setItem(key,JSON.stringify({slots,view}))}catch{canSave=false}}
-  function locate(i){
-    if(slots[i]<0)slots[i]=[i,4,0,2,3,5,1].find(j=>!slots.includes(j));
-  }
-  progress.forEach((n,i)=>{if(n>=0)locate(i)});
-  remember();
+  let inspecting = 0;
+  let previousLayout = {};
+  try {
+    if (!practice) previousLayout = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {}
   const style=document.createElement('style');
   style.textContent=`
   .orchard{width:min(1380px,92%);margin:0 auto;padding:30px 0 36px}
@@ -145,9 +136,6 @@ window.addEventListener('DOMContentLoaded', function mountOrchard(){
   @media(max-width:510px){.orchHead{justify-content:space-between}.orchHead h1{font-size:clamp(26px,6.6vw,33px)}.viewSwitch svg{display:none}.viewSwitch button{padding:6px 8px;font-size:11px}.viewSwitch{padding:3px;gap:0}.seedChoice strong{font-size:13px}.seedChoice small{font-size:10px}.orchBody{border-radius:16px}}
   `;
   document.head.append(style);
-  const icon=(d)=>svg('0 0 24 24','<path d="'+d+'" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>','orchIcon');
-  const sprout=icon('M12 21V13Q12 5 22 4Q22 14 12 13M12 16Q1 16 2 7Q11 7 12 16M6 21H18');
-  const cardsIcon=icon('M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z');
   const rand=(i)=>{let x=Math.sin(i*782.431+18.2)*43758.5453;return x-Math.floor(x)};
   const group=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>';
   const ellipse=(x,y,rx,ry,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
@@ -158,8 +146,8 @@ window.addEventListener('DOMContentLoaded', function mountOrchard(){
     const ink=inks[i];
     return svg('0 0 74 96','<rect x="2" y="3" width="70" height="90" rx="5" fill="#fff9e8" stroke="#bbac8e"/><rect x="7" y="8" width="60" height="80" rx="3" fill="'+tones[i]+'" stroke="'+ink+'" stroke-opacity=".55"/>'+stroke('M8 17H66M8 77H66',ink,.8)+ellipse(37,47,25,27,'#fff9eb')+stem(37,75,34,-1,i,.51)+rep(5,j=>circle(25+j*6,83,1.2,ink))+stroke('M24 12H50',ink,1.2))
   }
-  function tree(i,n){
-    const r=Math.min(1,Math.max(0,n/total(i))),k=.54+.46*Math.sqrt(r);
+  function tree(i,n,maximum=total(i)){
+    const r=Math.min(1,Math.max(0,n/maximum)),k=.54+.46*Math.sqrt(r);
     const palette=[['#285c3d','#468046','#78a346','#a4bf51'],['#234f49','#397761','#609769','#a1be68'],['#3d6232','#6b8e3a','#90ac46','#b6c957']][i];
     let art=ellipse(107,187,78,10,'#39513132')+ellipse(102,181,45,8,'#9e754a')+ellipse(102,179,40,7,'#bc9258');
     const branch=(x,y,dx,dy,w)=>stroke('M'+x+' '+y+'q'+dx*.73+' '+dy*.26+' '+dx+' '+dy,'#744322',w);
@@ -219,68 +207,8 @@ window.addEventListener('DOMContentLoaded', function mountOrchard(){
   }
   const scene=scenery();
   const soil='<svg class="earth" viewBox="0 0 200 75" preserveAspectRatio="none" aria-hidden="true">'+ellipse(100,42,97,31,'#82a74280')+ellipse(100,36,92,29,'#af7747')+ellipse(100,32,90,26,'#c9915a')+rep(23,i=>ellipse(100+Math.cos(i)*rand(i)*82,32+Math.sin(i)*rand(i)*22,2+rand(i)*3,1.7,i%3?'#ab703f':'#ecc28b'))+'<ellipse cx="100" cy="33" rx="86" ry="24" fill="none" stroke="#ffe6ae" stroke-width="2" stroke-dasharray="6 5"/></svg>';
-  const toggle=()=>'<div class="viewSwitch '+(view==='cards'?'cardSwitch':'')+'" role="group" aria-label="Garden view"><button data-view="garden" aria-pressed="'+(view==='garden')+'">'+sprout+'Garden</button><button data-view="cards" aria-pressed="'+(view==='cards')+'">'+cardsIcon+'Cards</button></div>';
-  function wireSwitch(){
-    document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;remember();home()})
-  }
-  function beds(){
-    const placing=chosen>=0,moving=placing&&slots[chosen]>=0;
-    byId('packets').innerHTML=seeds.map((s,i)=>'<button class="seedChoice" aria-pressed="'+(chosen===i)+'" data-seed="'+i+'" style="--paper:'+tones[i]+'">'+packetArt(i)+'<span><strong>'+s.title+'</strong><i>'+s.eq+'</i><small>'+(slots[i]<0?(chosen===i?'Choose a spot':'Plant seed'):(progress[i]===total(i)?'In bloom':progress[i]+' of '+total(i)+' stages'))+'</small></span></button>').join('');
-    const spots=byId('spots');spots.className=placing?'placing':'';
-    spots.innerHTML=places.map(([x,y],j)=>{
-      const i=slots.indexOf(j),taken=i>=0;
-      const desc=taken?seeds[i].title+', '+names[j]+', '+progress[i]+' of '+total(i)+' stages':(placing?(moving?'Move ':'Plant ')+seeds[chosen].title+' at ':slots.every(s=>s>=0)?'Move a tree to ':'Choose a seed for ')+names[j];
-      return '<button class="plotSpot '+(taken?'occupied':'')+(taken&&i===just?' budding':'')+'" style="left:'+x+'%;top:'+y+'%" data-spot="'+j+'" aria-label="'+desc+'" title="'+desc+'">'+(taken?tree(i,progress[i])+'<span class="plotTag">'+seeds[i].title+'<small>'+progress[i]+'/'+total(i)+'</small></span>':soil+'<span class="plus">+</span>')+'</button>'
-    }).join('');
-    just=-1;
-    byId('statusSeed').innerHTML=sprout+slots.filter(j=>j>=0).length+' of 3 planted';
-    byId('guide').innerHTML=placing?(moving?'Move ':'Plant ')+seeds[chosen].title+' in an empty spot. <button id="cancelPlace">Cancel</button>':slots.every(j=>j>=0)?'Select a tree to explore its equation.':slots.some(j=>j>=0)?'Choose a seed or explore a tree.':'Choose a seed, then select a planting spot.';
-    if(placing)byId('cancelPlace').onclick=()=>{chosen=-1;beds()};
-    document.querySelectorAll('[data-seed]').forEach(b=>b.onclick=()=>{
-      const i=+b.dataset.seed;
-      if(slots[i]>=0){inspect(i);return}
-      chosen=chosen===i?-1:i;beds();byId('packets').children[i].focus({preventScroll:true})
-    });
-    document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{
-      const j=+b.dataset.spot,i=slots.indexOf(j);
-      if(i>=0){inspect(i);return}
-      if(chosen<0){chooseAt(j);return}
-      place(chosen,j)
-    })
-  }
-  function place(i,j){
-    const first=progress[i]<0;slots[i]=j;chosen=-1;just=i;
-    if(first){progress[i]=0;save()}
-    remember();beds();byId('spots').children[j].focus({preventScroll:true});
-    byId('guide').innerHTML=first?seeds[i].title+' planted! <button id="startNow">Start lesson →</button>':'Tree moved. Your progress is saved.';
-    if(first)byId('startNow').onclick=()=>openSeed(i)
-  }
-  function chooseAt(j){
-    const relocate=slots.every(s=>s>=0);
-    const available=seeds.map((s,i)=>relocate||slots[i]<0?'<button class="seedChoice" data-pick="'+i+'" style="--paper:'+tones[i]+'">'+packetArt(i)+'<span><strong>'+s.title+'</strong><i>'+s.eq+'</i></span></button>':'').join('');
-    
-    sheet.innerHTML='<div class="treeBody"><button class="dismissTree" aria-label="Close">×</button><h2 id="treeTitle">'+(relocate?'Move a tree':'Choose a seed')+'</h2><p>'+(relocate?'Select a tree to move to the ':'Plant in the ')+''+names[j]+' spot.</p><div style="display:grid;gap:10px">'+available+'</div></div>';
-    sheet.querySelector('.dismissTree').onclick=()=>sheet.close();
-    sheet.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{sheet.close();place(+b.dataset.pick,j)});
-    sheet.showModal()
-  }
   const sheet=document.createElement('dialog');sheet.className='treeSheet';sheet.setAttribute('aria-labelledby','treeTitle');document.body.append(sheet);
   sheet.onclick=e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}};
-  home=function(){
-    chosen=-1;just=-1;
-    progress.forEach((n,i)=>{if(n>=0)locate(i)});remember();
-    if(view==='cards'){
-      cards();document.querySelector('.hero').insertAdjacentHTML('afterbegin',toggle());wireSwitch();return
-    }
-    show('<section class="orchard"><div class="orchHead"><h1>Garden of <em>Examples</em></h1>'+toggle()+'</div><div class="orchBody"><aside class="seedShelf"><h2>Seed collection</h2><p>Pick an equation to grow.</p><div class="packets" id="packets"></div><div class="shelfFoot" id="statusSeed"></div></aside><div class="meadow" role="region" aria-label="Garden planting area">'+scene+'<div id="spots"></div><div id="guide" class="gardenGuide" role="status"></div></div></div>'+(canSave?'':'<p>Progress is available only until you reload this page.</p>')+'</section>');
-    beds();wireSwitch()
-  };
-  openSeed=function(i){
-    locate(i);remember();originalOpen(i)
-  };
-  plant=function(i,n){
-    return view==='garden' && n>=0?tree(i,n):lessonPlant(i,n)
-  };
   const facts=[
     [
       ['x = 0  ·  Unstable','A tiny positive population grows away from zero. Negative states decrease further, outside the population model.'],
@@ -303,8 +231,8 @@ window.addEventListener('DOMContentLoaded', function mountOrchard(){
     sheet.innerHTML='<div class="treeTop" style="--paper:'+tones[i]+'">'+tree(i,n)+'<div><p>'+treeNames[i]+' · '+n+' of '+total(i)+' stages</p><h2 id="treeTitle">'+s.title+'</h2><div class="eq">'+s.eq+'</div>'+(i===0?'<p>k > 0, c > 0</p>':'')+'</div></div><button class="dismissTree" aria-label="Close tree">×</button><div class="treeTabs" role="group" aria-label="Explore equation">'+['Phase portrait','Equilibria','Meaning'].map((text,k)=>'<button data-panel="'+k+'">'+text+'</button>').join('')+'</div><div class="treeBody" id="treeDetails"></div><div class="treeActions"><button class="link" id="moveTree">Move tree</button><button class="primary" id="treeLesson">'+(n===0?'Start lesson':n===total(i)?'Open full lab':'Continue lesson')+go+'</button></div>';
     sheet.querySelector('.dismissTree').onclick=()=>sheet.close();
     sheet.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(+b.dataset.panel));
-    byId('moveTree').onclick=()=>{sheet.close();chosen=i;beds();byId('cancelPlace').focus({preventScroll:true})};
-    byId('treeLesson').onclick=()=>{sheet.close();chosen=-1;openSeed(i)};
+    byId('moveTree').onclick=()=>{sheet.close();game.moveNative(i)};
+    byId('treeLesson').onclick=()=>{sheet.close();openSeed(i)};
     panel(0);sheet.showModal();sheet.scrollTop=0
   }
   function panel(p){
@@ -346,7 +274,7 @@ window.addEventListener('DOMContentLoaded', function mountOrchard(){
     }
     body.querySelectorAll('input').forEach(input=>input.oninput=draw);draw()
   }
-  const help=document.querySelector('dialog:not(.treeSheet)');
-  help.innerHTML='<h2>Grow an equation</h2><p>Choose a seed, then select an empty spot. You can also start by choosing a spot. Each equation grows into one tree.</p><p>Select a tree to explore its phase portrait, equilibria and meaning. Choose Move tree to change its location. Continue the lesson to grow the tree and collect field notes.</p><p>Garden and Cards share your progress in this browser. Practice mode is temporary.</p><button class="primary" onclick="this.closest(\'dialog\').close()">Got it</button>';
-  if(!(practice&&location.hash==='#logistic'))home();
+  const game = mountSeedStore({
+    scene, soil, places, names, tree, packetArt, sheet, inspect, originalOpen, previousLayout
+  });
 });

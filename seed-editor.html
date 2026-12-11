@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seed catalogue editor · ODE Garden</title>
+<link rel="stylesheet" href="garden.css"><link rel="stylesheet" href="seed-store.css">
+<style>
+main { width:min(850px,92%); margin:30px auto 54px; }
+h1 {font-size:clamp(32px,5vw,48px); margin:16px 0 8px}
+a {color:#265b40} .controls {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}
+fieldset {border:1px solid #c7d0bc;background:#fffef8;border-radius:12px;margin:14px 0;padding:16px}
+legend {padding:0 6px;font-weight:bold} label {display:grid;gap:4px;font-weight:600;margin:10px 0}
+textarea, input, select {font:inherit;color:inherit;border-radius:7px;border:1px solid #aab9a5;padding:8px;width:100%;background:white}
+textarea {resize:vertical} input[type=number] {max-width:8em} button{font-weight:600} #message {min-height:1.4em;color:#754619}
+</style></head><body><main>
+<a href="editor.html">Lesson editor</a>
+<h1>Seed catalogue editor</h1>
+<p>Change the seed packets, add an exam problem, or edit its questions. Save the catalogue and replace the copy in your garden folder. All catalogue edits travel in one file.</p>
+<div class="controls"><button id="new" class="shopSecondary">Add a seed</button><button id="export" class="primary">Save catalogue</button><a href="index.html?practice=1&amp;lang=en">Try the garden in practice mode</a></div>
+<p role="status" id="message"></p>
+<label>Choose a seed<select id="seed"></select></label><form id="edit"></form>
+<script src="seed-catalog.js"></script><script src="seed-store.js"></script>
+<script>
+'use strict';
+const catalog = JSON.parse(JSON.stringify(window.gardenSeedCatalog));
+const byId = id => document.getElementById(id);
+const builtin = seed => ['logistic','decay','oscillator'].includes(seed.id);
+const blankQuestion = () => ({prompt:'',choices:['','',''],answer:0,explanation:''});
+let active = 0, dirty = false;
+function change() { dirty=true; byId('message').textContent='Unsaved changes'; }
+function selectSeed() {
+  const picker=byId('seed');
+  picker.replaceChildren(...catalog.map((s,i)=>new Option(s.title||'Untitled seed',i)));
+  picker.value=active;
+}
+function field(parent,label,value,assign,settings={}) {
+  const wrap=document.createElement('label');
+  wrap.textContent=label;
+  let input;
+  if (settings.options) {
+    input=document.createElement('select');
+    settings.options.forEach(([id,title])=>input.add(new Option(title,id)));
+  } else if (settings.rows) {
+    input=document.createElement('textarea'); input.rows=settings.rows;
+  } else {
+    input=document.createElement('input'); input.type=settings.type||'text';
+    if (settings.type==='number') {input.min=settings.min;input.step=1;}
+  }
+  input.value=value;
+  input.oninput=()=>{assign(input.value);change();};
+  wrap.append(input); parent.append(wrap);
+}
+function button(parent,label,click) {
+  const el=document.createElement('button');el.type='button';el.className='shopSecondary';el.textContent=label;
+  el.onclick=click;parent.append(el);
+}
+function group(parent,title) {
+  const box=document.createElement('fieldset'), legend=document.createElement('legend');
+  legend.textContent=title;box.append(legend);parent.append(box);return box;
+}
+function render() {
+  selectSeed();
+  const seed=catalog[active], form=byId('edit');form.replaceChildren();
+  const box=group(form,'Seed packet');
+  if (!builtin(seed)) {
+    field(box,'Seed name',seed.title,v=>{seed.title=v;selectSeed();});
+    field(box,'Equation or system',seed.equation,v=>seed.equation=v);
+  } else {
+    const fixed=document.createElement('p');fixed.textContent='The lesson editor controls the name and questions for this illustrated lesson.';
+    box.append(fixed);
+  }
+  field(box,'Shelf',gardenShelfOf(seed),v=>seed.category=v,{options:Object.entries(gardenShelfLabels)});
+  field(box,'Source or exam reference',seed.source,v=>seed.source=v);
+  field(box,'Price in garden coins',seed.price,v=>seed.price=v===''?null:Number(v),{type:'number',min:0});
+  field(box,'Meaning',seed.meaning,v=>seed.meaning=v,{rows:2});
+  if (builtin(seed)) return;
+  for (const [key,label] of [['equilibria','Equilibria'],['portrait','Phase portrait']])
+    field(box,label,seed[key],v=>seed[key]=v,{rows:2});
+  seed.questions.forEach((q,i)=>{
+    const card=group(form,'Question '+(i+1));
+    field(card,'Question',q.prompt,v=>q.prompt=v,{rows:2});
+    field(card,'Answer choices, one per line',q.choices.join('\n'),v=>q.choices=v.split('\n'),{rows:4});
+    field(card,'Correct choice number (1 is the first choice)',q.answer+1,v=>q.answer=Number(v)-1,{type:'number',min:1});
+    field(card,'Explanation after a correct answer',q.explanation,v=>q.explanation=v,{rows:2});
+    if(seed.questions.length>1) button(card,'Remove question',()=>{
+      if(confirm('Remove this question from the draft?')){seed.questions.splice(i,1);change();render();}
+    });
+  });
+  button(form,'Add a question',()=>{seed.questions.push(blankQuestion());change();render();});
+}
+function problem(s) {
+  if (![s.title,s.equation,s.source,s.meaning].every(v=>v && v.trim())) return 'Complete the name, equation, source and meaning.';
+  if (!Number.isSafeInteger(s.price)||s.price<0) return 'Enter a nonnegative whole number for the price.';
+  if (builtin(s)) return '';
+  if (!s.portrait.trim()||!s.equilibria.trim()) return 'Complete the phase portrait and equilibrium descriptions.';
+  for (const [i,q] of s.questions.entries()) {
+    if (!q.prompt.trim() || !q.explanation.trim() || q.choices.length<2 || !q.choices.every(v=>v.trim()))
+      return 'Complete the question, choices and explanation in question '+(i+1)+'.';
+    if(!Number.isInteger(q.answer)||q.answer<0||q.answer>=q.choices.length) return 'Select a valid correct choice in question '+(i+1)+'.';
+  }
+  return '';
+}
+byId('new').onclick=()=>{
+  const id='seed-'+(globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2));
+  catalog.push({id,title:'',equation:'',category:'exam',source:'',price:1,meaning:'',equilibria:'',portrait:'',questions:[blankQuestion()]});
+  active=catalog.length-1;change();render();byId('edit').querySelector('input').focus();
+};
+byId('seed').onchange=e=>{active=Number(e.target.value);render();};
+byId('edit').onsubmit=e=>e.preventDefault();
+byId('export').onclick=()=>{
+  for(const [i,seed] of catalog.entries()){
+    const issue=problem(seed);if(issue){active=i;render();byId('message').textContent=issue;return;}
+  }
+  const source='window.gardenSeedCatalog = '+JSON.stringify(catalog,null,2)+';\n';
+  const url=URL.createObjectURL(new Blob([source],{type:'text/javascript;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='seed-catalog.js';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);dirty=false;
+  byId('message').textContent='Replace seed-catalog.js in your garden folder with the downloaded copy, then reopen the garden.';
+};
+window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
+render();
+</script></main></body></html>
