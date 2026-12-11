@@ -36,7 +36,6 @@ h1 i{font-size:.62em;color:var(--soft)}
   <div><h1>Maya’s garden <i>sample student</i></h1><p id="lecture">After lecture 6</p></div>
   <div class="ctl">
     <span class="purse" title="Garden coins"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg><span id="coins">3</span><span class="sr" style="position:absolute;left:-9999px">coins</span></span>
-    <button class="btn" id="anim" type="button" aria-pressed="false">Animate</button>
     <button class="btn main" id="next" type="button">Next lecture</button>
     <button class="btn" id="end" type="button">End of semester</button>
     <button class="btn" id="reset" type="button">Start over</button>
@@ -46,16 +45,14 @@ h1 i{font-size:.62em;color:var(--soft)}
 #scene{position:relative;max-width:1600px;margin:0 auto;overflow:hidden;background:#cfd9cf;box-shadow:0 2px 0 #00000014}
 #inner{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0}
 #sky,#ground,#paper,#fx,#plants{position:absolute;left:0;top:0;width:1600px}
-#fx,#plants{height:1000px}
+#ground,#paper,#fx,#plants{height:1000px}
 #paper{mix-blend-mode:multiply;pointer-events:none;z-index:4000}
 #fx{pointer-events:none;z-index:3000}
-.cloud{position:absolute;opacity:.9;animation:drift 220s linear infinite;will-change:transform}
-#scene.still .cloud{animation-play-state:paused}
+.cloud{position:absolute;width:300px;opacity:.9;animation:drift 220s linear infinite}
 @keyframes drift{from{transform:translateX(-380px)}to{transform:translateX(1700px)}}
 .plant{position:absolute;pointer-events:none}
 .sway,.imgs{position:absolute;inset:0}
-.sway{will-change:transform}
-.pimg{position:absolute;left:0;top:0}
+.pimg{position:absolute;inset:0;width:100%;height:100%}
 .hit{position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:45%;cursor:grab;touch-action:none}
 .lifted .imgs{transform:translateY(-26px) scale(1.04);filter:drop-shadow(0 24px 12px rgba(40,30,10,.35));transition:transform .2s}
 .lifted .hit{cursor:grabbing}
@@ -86,12 +83,12 @@ h1 i{font-size:.62em;color:var(--soft)}
     <img id="ground" alt="A walled garden painted in ink and watercolour: a stone wall with a wooden gate and a climbing rose, a flower border, a lawn with stepping stones and a lily pond.">
     <div id="plants"></div>
     <svg id="fx" viewBox="0 0 1600 1000" aria-hidden="true"></svg>
-    
+    <img id="paper" alt="">
   </div>
   <div id="card" hidden></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<p class="help">Click a plant to see what it knows and to answer a question. “Animate” lets the wind, butterflies and bees move through the garden. Drag a plant to replant it; its roots show while it is lifted. “Next lecture” inks in the pencil sketches for the new topic, and “End of semester” brings the garden into flower.</p>
+<p class="help">Click a plant to see what it knows and to answer a question. Drag a plant to replant it; its roots show while it is lifted. “Next lecture” inks in the pencil sketches for the new topic, and “End of semester” brings the garden into flower.</p>
 <script>
 {
 /*ENGINE*/
