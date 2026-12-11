@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODE Garden: a living garden</title>
+<meta name="claude:search" content="A living prototype of the ODE Garden, a course companion where each differential equation grows as a plant drawn in the style of a botanical plate. Students answer questions to colour leaves, new lectures ink in pencil-sketched branches, and finished plants flower with blossoms drawn from their phase portraits. Plants sway in the wind, butterflies and bees visit, and plants can be dragged to replant them.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, curious, a naturalist's garden. IDEA: a 19th-century botanical plate that has come alive.
+   PICTURE: the painted garden itself, edge to edge. COLOUR: aged paper, ink, watercolour greens; flowers carry the accents.
+   TYPE: IM Fell English for titles, EB Garamond for text. LAYOUT: a slim header of controls, the garden, a line of help. */
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#1b1f17);--ink:light-dark(#2d291c,#ece3cc);--soft:light-dark(#5a4a2c,#c9bd9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'EB Garamond',Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1600px;margin:0 auto;padding:18px max(2vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:400 clamp(30px,3.4vw,44px)/1.05 'IM Fell English',Georgia,serif;letter-spacing:.2px}
+h1 i{font-size:.62em;color:var(--soft)}
+#lecture{margin:4px 0 0;color:var(--soft);font-style:italic}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:8px 18px;border:1px solid currentColor;border-radius:24px;background:transparent}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.hit:focus-visible,#card button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.purse{display:flex;align-items:center;gap:6px;padding:0 6px;font-weight:600;font-size:19px}
+</style>
+<header>
+  <div><h1>Maya’s garden <i>sample student</i></h1><p id="lecture">After lecture 6</p></div>
+  <div class="ctl">
+    <span class="purse" title="Garden coins"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg><span id="coins">3</span><span class="sr" style="position:absolute;left:-9999px">coins</span></span>
+    <button class="btn main" id="next" type="button">Next lecture</button>
+    <button class="btn" id="end" type="button">End of semester</button>
+    <button class="btn" id="reset" type="button">Start over</button>
+  </div>
+</header>
+<style>
+#scene{position:relative;max-width:1600px;margin:0 auto;overflow:hidden;background:#cfd9cf;box-shadow:0 2px 0 #00000014}
+#inner{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0}
+#sky,#ground,#paper,#fx,#plants{position:absolute;left:0;top:0;width:1600px}
+#ground,#paper,#fx,#plants{height:1000px}
+#paper{mix-blend-mode:multiply;pointer-events:none;z-index:4000}
+#fx{pointer-events:none;z-index:3000}
+.cloud{position:absolute;width:300px;opacity:.9;animation:drift 220s linear infinite}
+@keyframes drift{from{transform:translateX(-380px)}to{transform:translateX(1700px)}}
+.plant{position:absolute;pointer-events:none}
+.sway,.imgs{position:absolute;inset:0}
+.pimg{position:absolute;inset:0;width:100%;height:100%}
+.hit{position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:45%;cursor:grab;touch-action:none}
+.lifted .imgs{transform:translateY(-26px) scale(1.04);filter:drop-shadow(0 24px 12px rgba(40,30,10,.35));transition:transform .2s}
+.lifted .hit{cursor:grabbing}
+.splash{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;z-index:2500;mix-blend-mode:multiply;animation:bloom 1.3s ease-out forwards}
+@keyframes bloom{from{transform:scale(.1);opacity:.95}to{transform:scale(1.5);opacity:0}}
+#card{position:absolute;top:12px;right:12px;width:330px;max-height:calc(100% - 24px);overflow:auto;z-index:5000;background:#f6efdc;color:#2d291c;border:1px solid #5a4a2c;box-shadow:0 10px 30px #2a20103a;padding:18px 20px 14px}
+#card h2{margin:0;font:italic 400 28px/1.1 'IM Fell English',Georgia,serif}
+#card .eq{margin:4px 0 10px;color:#5a4a2c}
+#card ul{list-style:none;margin:0 0 12px;padding:0;font-size:15.5px}
+#card li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #d9cdb0}
+#card li em{font-size:14px;color:#6b5a3a;white-space:nowrap}
+#card li.pencil span{color:#8f8878}
+#card .go{width:100%;min-height:44px;border:1px solid #2d291c;background:#2d291c;color:#f6efdc;border-radius:22px}
+#card .go:disabled{background:transparent;color:#6b5a3a;border-color:#b9a77f}
+#card .x{position:absolute;top:6px;right:8px;width:40px;height:40px;border:0;background:transparent;font-size:26px;line-height:1}
+#card .note{margin:8px 0 0;font-size:13px;color:#6b5a3a;font-style:italic}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(90%,560px);padding:10px 18px;background:#f6efdcf2;color:#2d291c;border:1px solid #5a4a2c;border-radius:22px;font-size:16px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5000}
+#toast.on{opacity:1}
+.help{max-width:1600px;margin:0 auto;padding:10px max(2vw,14px) 26px;color:var(--soft);font-size:16px}
+@media (max-width:700px){#card{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:62vh;border-width:1px 0 0}}
+</style>
+<div id="scene">
+  <div id="inner">
+    <img id="sky" alt="">
+    <img class="cloud" alt="" style="top:40px;animation-delay:-30s">
+    <img class="cloud" alt="" style="top:96px;width:220px;animation-delay:-120s;animation-duration:260s">
+    <img class="cloud" alt="" style="top:20px;width:260px;animation-delay:-190s;animation-duration:300s">
+    <img id="ground" alt="A walled garden painted in ink and watercolour: a stone wall with a wooden gate and a climbing rose, a flower border, a lawn with stepping stones and a lily pond.">
+    <div id="plants"></div>
+    <svg id="fx" viewBox="0 0 1600 1000" aria-hidden="true"></svg>
+    <img id="paper" alt="">
+  </div>
+  <div id="card" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<p class="help">Click a plant to see what it knows and to answer a question. Drag a plant to replant it; its roots show while it is lifted. “Next lecture” inks in the pencil sketches for the new topic, and “End of semester” brings the garden into flower.</p>
+<script>
+{
+/*ENGINE*/
+}
+</script>
+</body>
+</html>
