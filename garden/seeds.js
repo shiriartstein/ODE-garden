@@ -29,13 +29,50 @@ window.SEEDS = [
   "meaning": "A population shares limited resources. Its per-capita growth rate k(c − x) falls as the population grows. Here k and c are positive.",
   "topics": {
    "0": {
+    "know": "First order, autonomous and nonlinear. The rate kx(c − x) is largest at x = c/2, where it equals kc²/4.",
     "questions": [
      {
-      "id": "log-0",
-      "kind": "many",
-      "prompt": "Let k > 0 and c > 0. The logistic equation is ẋ = kx(c − x), or in full, ẋ(t) = kx(t)(c − x(t)). Which equations have this form for some positive constants? Select all that apply.",
+      "id": "lg-kind",
+      "kind": "one",
+      "prompt": "What kind of equation is ẋ = kx(c − x)?",
       "choices": [
-       "df/dx = 3f(x)(2 − f(x))",
+       "First order, autonomous, nonlinear",
+       "First order, autonomous, linear",
+       "First order, non-autonomous, nonlinear",
+       "Second order, autonomous, nonlinear"
+      ],
+      "correct": 0,
+      "hint": "Check three things: the highest derivative, whether t appears on the right, and whether the right side is linear in x.",
+      "explain": "Only ẋ appears, so the order is 1. The right-hand side depends on x but not directly on t, so it is autonomous. It contains x², so it is nonlinear.",
+      "ladder": [
+       {
+        "prompt": "What is the highest derivative of x in the equation?",
+        "choices": [
+         "ẋ",
+         "ẍ",
+         "There is none"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Does the right-hand side depend on t directly?",
+        "choices": [
+         "No, only through x",
+         "Yes"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Expand the right-hand side.",
+        "answer": "kcx − kx². The x² term makes the equation nonlinear."
+       }
+      ]
+     },
+     {
+      "id": "lg-form",
+      "kind": "many",
+      "prompt": "Which equations have the form ẋ = kx(c − x) for some positive constants k and c? Select all that apply.",
+      "choices": [
        "ẋ = 5x(1 − x/8)",
        "ẋ = 6x − 2x²",
        "ẋ = x² − 3x",
@@ -44,234 +81,317 @@ window.SEEDS = [
       ],
       "correct": [
        0,
-       1,
-       2
+       1
       ],
-      "hint": "Expand the product. Look for a positive linear coefficient and a negative quadratic coefficient, both constant.",
-      "explain": "A uses x as the independent variable. B has k = 5/8 and c = 8. C has k = 2 and c = 3. D reverses the signs, E is cubic and F depends explicitly on time.",
+      "hint": "Expand kx(c − x) = kcx − kx²: a positive multiple of x minus a positive multiple of x², with constant coefficients.",
+      "explain": "ẋ = 5x(1 − x/8) = (5/8)x(8 − x): k = 5/8, c = 8. ẋ = 6x − 2x² = 2x(3 − x): k = 2, c = 3. ẋ = x² − 3x = −x(3 − x) has the wrong sign, 4x(1 − x²) is cubic, and t x(2 − x) depends on t.",
       "ladder": [
        {
-        "prompt": "What is the order of ẋ = kx(c − x)?",
+        "prompt": "Expand kx(c − x).",
+        "answer": "kcx − kx²: the x term has a positive coefficient and the x² term a negative one."
+       },
+       {
+        "prompt": "Write 6x − 2x² as kx(c − x).",
         "choices": [
-         "Zero",
-         "First",
-         "Second"
+         "k = 2, c = 3",
+         "k = 6, c = 2",
+         "k = 3, c = 2"
         ],
-        "correct": 1
+        "correct": 0
+       },
+       {
+        "prompt": "What sign does the x² term of x² − 3x have?",
+        "choices": [
+         "Positive, so it is not of this form",
+         "Negative"
+        ],
+        "correct": 0
        }
       ]
      },
      {
-      "id": "log-4",
+      "id": "lg-rate",
       "kind": "one",
       "prompt": "Suppose x(0) = c/2. What is ẋ(0)?",
       "choices": [
        "kc/2",
        "kc²/2",
-       "kc²/4"
+       "kc²/4",
+       "0"
       ],
       "correct": 2,
       "hint": "Evaluate both factors at c/2.",
-      "explain": "At x = c/2 both factors are c/2, so ẋ(0) = kc²/4 > 0.",
+      "explain": "At x = c/2 both factors x and c − x equal c/2, so ẋ(0) = k · c/2 · c/2 = kc²/4 > 0.",
       "ladder": [
        {
-        "prompt": "Now let x be the independent variable and f the unknown function. Write the same equation with parameters k and c.",
-        "answer": "df/dx = k f(x)(c − f(x)). The shorter form f′ = kf(c − f) is equally valid. Here f′ means df/dx, and x plays the role that t played before."
+        "prompt": "What are x and c − x when x = c/2?",
+        "answer": "Both equal c/2."
        },
        {
-        "prompt": "In the general form ẋ = F(t,x), what is F for this equation?",
-        "choices": [
-         "kx(t)(c − t)",
-         "kx(c − x)",
-         "kc − 2kx"
-        ],
-        "correct": 1
-       },
-       {
-        "prompt": "Using only x(0) = c/2 and ẋ(0) = kc²/4, what can you claim about x(0.001) and x(1)? Could the graph go above c and come back? Record a prediction and distinguish it from a proof.",
-        "answer": "The initial derivative alone gives x(h) = c/2 + (kc²/4)h + o(h), so x(h) > c/2 for all sufficiently small h > 0. But how small is “sufficiently small”? The initial slope alone doesn’t tell us whether this holds at t = 0.001 or t = 1.\n\nCould the solution rise above c and then come back down? It can’t. Can you already see why from the equation? Think about the sign of ẋ whenever x > c. In class, we’ll explore this question in a much more general setting."
+        "prompt": "Multiply k by both factors.",
+        "answer": "k · (c/2) · (c/2) = kc²/4."
        }
       ]
      },
      {
-      "id": "log-30",
+      "id": "lg-fastest",
       "kind": "one",
-      "prompt": "Starting with fewer than half informed but at least one, when does the number informed grow fastest?",
+      "prompt": "At which value of x is the rate ẋ = kx(c − x) largest?",
       "choices": [
-       "When x = N",
-       "When x = N/2",
-       "At the start"
+       "x = c",
+       "x = c/2",
+       "x = 0",
+       "x = c/4"
       ],
       "correct": 1,
-      "hint": "Find the vertex of the quadratic in x.",
-      "explain": "The maximum rate is kN²/4 at x = N/2. If initially more than half already know, the largest future rate is the initial one.",
+      "hint": "Think of kx(c − x) as a parabola in x.",
+      "explain": "As a function of x, kx(c − x) is a downward parabola with zeros at 0 and c. Its maximum is halfway between them, at x = c/2, where the rate is kc²/4.",
       "ladder": [
        {
-        "prompt": "An idealized population has per-capita growth rate r − bx, where r,b > 0. What are k and c in ẋ = kx(c − x)?",
-        "choices": [
-         "k = r and c = b",
-         "k = b and c = r/b",
-         "k = b/r and c = r"
-        ],
-        "correct": 1
+        "prompt": "Where does kx(c − x) vanish?",
+        "answer": "At x = 0 and at x = c."
        },
        {
-        "prompt": "In a town of N people, x have heard a rumor. In a continuous approximation, random encounters transmit it from someone who knows to someone who does not. Which rate fits?",
+        "prompt": "A downward parabola is largest…",
         "choices": [
-         "kx(N − x)",
-         "kx²",
-         "k(N − x)"
+         "halfway between its zeros",
+         "at its larger zero",
+         "at x = 0"
         ],
         "correct": 0
        }
       ]
-     },
-     {
-      "id": "log-32",
-      "kind": "one",
-      "prompt": "Let y = B/(A + B). Which equation describes its evolution?",
-      "choices": [
-       "ẏ = (b − a)y(1 − y)",
-       "ẏ = (a − b)y(1 − y)",
-       "ẏ = b y"
-      ],
-      "correct": 0,
-      "hint": "Use y = 1 − x.",
-      "explain": "Since ẏ = −ẋ, we have ẏ = (b − a)y(1 − y). The share tends to zero even though B grows exponentially. The sign is reversed relative to our positive-k convention.",
-      "ladder": [
-       {
-        "prompt": "Let A,B > 0 satisfy Ȧ = aA and Ḃ = bB with a > b > 0. Put x = A/(A + B). Which derivative follows from the quotient rule?",
-        "choices": [
-         "(a − b)x",
-         "(a + b)x(1 − x)",
-         "(a − b)x(1 − x)"
-        ],
-        "correct": 2
-       },
-       {
-        "prompt": "Neither population limits the other. Why does an equation associated with competition for resources appear? What is bounded, and what is free to grow?",
-        "answer": "The absolute populations can both grow without bound. Their shares sum to one, so a gain in one share means an equal loss in the other. The logistic factor comes from dividing by a growing total. Observing a logistic curve alone does not identify its mechanism."
-       }
-      ]
      }
-    ],
-    "know": "Since ẏ = −ẋ, we have ẏ = (b − a)y(1 − y)."
+    ]
    },
    "1": {
+    "know": "Separating variables gives x(t) = c x₀ / (x₀ + (c − x₀)e^{−kct}). For x₀ < 0 the solution reaches −∞ in finite time.",
     "questions": [
      {
-      "id": "log-24",
+      "id": "lg-keep",
       "kind": "one",
-      "prompt": "Before dividing by x(1 − x), which solutions must we record separately?",
+      "prompt": "To separate variables we divide by x(c − x). Which solutions must we record separately?",
       "choices": [
        "Only x ≡ 0",
-       "Only x ≡ 1",
-       "Both x ≡ 0 and x ≡ 1"
+       "Only x ≡ c",
+       "Both x ≡ 0 and x ≡ c",
+       "None"
       ],
       "correct": 2,
       "hint": "Division discards the zeros of the denominator.",
-      "explain": "The two equilibrium solutions must be retained. Every other solution stays away from 0 and 1 on its interval, so division is legitimate.",
-      "ladder": []
-     },
-     {
-      "id": "log-27",
-      "kind": "one",
-      "prompt": "For normalized initial value a < 0, what happens in forward time?",
-      "choices": [
-       "The graph approaches 0 from below.",
-       "It tends to −∞ only as t → ∞.",
-       "It tends to −∞ at T = ln(1 − 1/a)."
-      ],
-      "correct": 2,
-      "hint": "Find the first zero of 1 − a + a eᵗ.",
-      "explain": "For a < 0 the maximal interval is (−∞, T), with T = ln(1 − 1/a) > 0. For a > 1 the same expression gives T < 0 and the interval is (T, ∞). For 0 ≤ a ≤ 1 solutions exist on the whole real line.",
+      "explain": "Division is impossible where x(c − x) = 0. The constants x ≡ 0 and x ≡ c are solutions and must be kept. Every other solution never takes the values 0 or c, so dividing is legitimate for it.",
       "ladder": [
        {
-        "prompt": "Which antiderivative works on each interval separated by 0 and 1?",
-        "choices": [
-         "ln|x| + ln|1 − x|",
-         "ln|x| − ln|1 − x|",
-         "ln(x/(1 − x)) on all three intervals"
-        ],
-        "correct": 1
+        "prompt": "For which x is x(c − x) = 0?",
+        "answer": "x = 0 and x = c."
        },
        {
-        "prompt": "If x(0) = a, which expression solves the normalized problem on the interval containing zero?",
+        "prompt": "Are the constants x ≡ 0 and x ≡ c solutions?",
+        "answer": "Yes: for each, both sides of the equation are 0 for every t."
+       }
+      ]
+     },
+     {
+      "id": "lg-pf",
+      "kind": "one",
+      "prompt": "Which partial fraction decomposition is correct?",
+      "choices": [
+       "1/(x(c − x)) = (1/c)(1/x + 1/(c − x))",
+       "1/(x(c − x)) = (1/c)(1/x − 1/(c − x))",
+       "1/(x(c − x)) = c(1/x + 1/(c − x))",
+       "1/(x(c − x)) = 1/x + 1/(c − x)"
+      ],
+      "correct": 0,
+      "hint": "Put the right-hand side over a common denominator and compare.",
+      "explain": "1/x + 1/(c − x) = (c − x + x)/(x(c − x)) = c/(x(c − x)). Dividing by c gives the first line.",
+      "ladder": [
+       {
+        "prompt": "Compute 1/x + 1/(c − x) over a common denominator.",
+        "answer": "(c − x + x)/(x(c − x)) = c/(x(c − x))."
+       }
+      ]
+     },
+     {
+      "id": "lg-sol",
+      "kind": "one",
+      "prompt": "Which formula solves ẋ = kx(c − x) with x(0) = x₀?",
+      "choices": [
+       "x(t) = c x₀ / (x₀ + (c − x₀)e^{−kct})",
+       "x(t) = c x₀ / (x₀ + (c − x₀)e^{−kt})",
+       "x(t) = x₀e^{kct}",
+       "x(t) = c / (1 + e^{−kct})"
+      ],
+      "correct": 0,
+      "hint": "Use the partial fractions, integrate, exponentiate, and use x(0) = x₀.",
+      "explain": "Integrating (1/c)(1/x + 1/(c − x)) dx = k dt gives (1/c) ln|x/(c − x)| = kt + C, so x/(c − x) = (x₀/(c − x₀)) e^{kct}. Solving for x gives the first formula. At t = 0 it equals x₀.",
+      "ladder": [
+       {
+        "prompt": "Integrate (1/c)(1/x + 1/(c − x)) dx = k dt.",
         "choices": [
-         "a eᵗ/(1 − a + a eᵗ)",
-         "eᵗ/(1 + eᵗ) for every a",
-         "a eᵗ/(1 + a eᵗ)"
+         "(1/c) ln|x/(c − x)| = kt + C",
+         "ln|x(c − x)| = kt + C",
+         "(1/c) ln|x − c| = kt + C"
         ],
         "correct": 0
+       },
+       {
+        "prompt": "Exponentiate and use t = 0.",
+        "answer": "x/(c − x) = A e^{kct} with A = x₀/(c − x₀)."
+       },
+       {
+        "prompt": "Solve x/(c − x) = A e^{kct} for x.",
+        "answer": "x = cAe^{kct}/(1 + Ae^{kct}). Substituting A and multiplying through by (c − x₀)e^{−kct} gives c x₀ / (x₀ + (c − x₀)e^{−kct})."
+       }
+      ]
+     },
+     {
+      "id": "lg-neg",
+      "kind": "one",
+      "prompt": "Let x₀ < 0 (outside the population model). What does the solution do in forward time?",
+      "choices": [
+       "It tends to 0 from below",
+       "It tends to −∞ as t → ∞",
+       "It reaches −∞ at a finite time",
+       "It tends to c"
+      ],
+      "correct": 2,
+      "hint": "Follow the sign of the denominator from t = 0 onwards.",
+      "explain": "The denominator x₀ + (c − x₀)e^{−kct} equals c > 0 at t = 0 and tends to x₀ < 0. It vanishes at T = (1/(kc)) ln((c − x₀)/(−x₀)) > 0, while the numerator c x₀ stays negative. So x → −∞ as t → T.",
+      "ladder": [
+       {
+        "prompt": "What is the denominator at t = 0, and what is its limit as t → ∞?",
+        "answer": "At t = 0 it is c > 0. As t → ∞ it tends to x₀ < 0, so it crosses 0 at some finite time T."
+       },
+       {
+        "prompt": "The numerator c x₀ is negative. What happens to x as the denominator decreases to 0?",
+        "answer": "x → −∞: the solution explodes at t = T."
        }
       ]
      }
-    ],
-    "know": "For a < 0 the maximal interval is (−∞, T), with T = ln(1 − 1/a) > 0."
+    ]
    },
    "2": {
+    "know": "The equilibria are 0 and c, the zeros of kx(c − x).",
     "questions": [
      {
-      "id": "log-9",
-      "kind": "arrows",
-      "prompt": "The equilibria of ẋ = kx(c − x) are 0 and c. For this step, extend the model to negative x. Tap each interval to set the direction of motion as time increases.",
-      "correct": "←→←",
-      "hint": "At x < 0, the factor c − x is positive while x is negative.",
-      "explain": "From left to right the signs are −, +, −. The arrows point away from 0 and toward c. Negative values are outside the population interpretation.",
+      "id": "lg-eq",
+      "kind": "one",
+      "prompt": "Which values of x are equilibria of ẋ = kx(c − x)?",
+      "choices": [
+       "0 and c",
+       "Only c",
+       "0 and c/2",
+       "c/2 only"
+      ],
+      "correct": 0,
+      "hint": "A constant solution has zero derivative.",
+      "explain": "An equilibrium is a constant solution, so ẋ = 0 there. kx(c − x) = 0 exactly when x = 0 or x = c.",
       "ladder": [
        {
-        "prompt": "Think of x ≥ 0 as a population competing for resources. The carrying capacity is c. What happens instantaneously for 0 < x < c and for x > c, respectively?",
-        "choices": [
-         "Decrease, then increase",
-         "Increase in both cases",
-         "Increase below c, decrease above c"
-        ],
-        "correct": 2
+        "prompt": "Which equation must an equilibrium satisfy?",
+        "answer": "kx(c − x) = 0."
        },
        {
-        "prompt": "For which values of x is ẋ zero?",
-        "choices": [
-         "0 and c",
-         "Only c",
-         "0 and c/2"
-        ],
-        "correct": 0
+        "prompt": "Solve it.",
+        "answer": "x = 0 or x = c."
        }
-      ],
+      ]
+     },
+     {
+      "id": "lg-arrows",
+      "kind": "arrows",
+      "prompt": "The equilibria are 0 and c. Extend the phase line to negative x as well. Tap each interval to set the direction of motion.",
       "intervals": [
        "x < 0",
        "0 < x < c",
        "x > c"
+      ],
+      "correct": "←→←",
+      "hint": "Find the sign of each factor on each interval.",
+      "explain": "From left to right the signs of kx(c − x) are −, +, −. The arrows point away from 0 and toward c. Negative values are outside the population model, but the equation is defined there.",
+      "ladder": [
+       {
+        "prompt": "Sign of kx(c − x) for x < 0?",
+        "choices": [
+         "Negative: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Sign for 0 < x < c?",
+        "choices": [
+         "Positive: move right",
+         "Negative: move left"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Sign for x > c?",
+        "choices": [
+         "Negative: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       }
       ]
      },
      {
-      "id": "log-10",
+      "id": "lg-ivt",
       "kind": "one",
-      "prompt": "Can the arrows point in opposite directions at two states in the same interval with no equilibrium between them?",
+      "prompt": "Can the arrows point in opposite directions at two states with no equilibrium between them?",
       "choices": [
-       "Yes, if the slope of F changes sign.",
-       "No, because F is continuous and would have to vanish in between.",
-       "No, because F is strictly monotone on each interval."
+       "Yes, if the slope of F changes sign",
+       "No: F is continuous and would have to vanish in between",
+       "No, because F is monotone on each interval"
       ],
       "correct": 1,
       "hint": "Which theorem concerns opposite signs of a continuous function?",
-      "explain": "The intermediate value theorem applied to F forces a zero between opposite signs. F need not be monotone. In fact F turns at c/2 without changing sign.",
+      "explain": "Write F(x) = kx(c − x). By the intermediate value theorem, a continuous F that takes opposite signs at two points vanishes between them, and a zero of F is an equilibrium. F need not be monotone: it turns at c/2 without changing sign.",
       "ladder": [
        {
-        "prompt": "Write two different solutions defined for all real t, without integrating.",
-        "answer": "x(t) ≡ 0 and x(t) ≡ c. For each, both sides of the equation vanish for all t."
+        "prompt": "What does the direction of the arrow at a point x say about F(x) = kx(c − x)?",
+        "answer": "Its sign: right if F(x) > 0, left if F(x) < 0."
+       },
+       {
+        "prompt": "F is continuous. What happens between two points where it has opposite signs?",
+        "answer": "It vanishes somewhere between them: that point is an equilibrium."
        }
       ]
      }
-    ],
-    "know": "The intermediate value theorem applied to F forces a zero between opposite signs."
+    ]
    },
    "3": {
+    "know": "Between 0 and c solutions increase to c; above c they decrease to c. 0 repels and c attracts.",
     "questions": [
      {
-      "id": "log-13",
+      "id": "lg-incr",
+      "kind": "one",
+      "prompt": "For which initial values x₀ is the solution strictly increasing?",
+      "choices": [
+       "0 < x₀ < c",
+       "x₀ < c",
+       "x₀ > 0",
+       "0 ≤ x₀ ≤ c"
+      ],
+      "correct": 0,
+      "hint": "Where is the rate positive, and can a solution leave that interval?",
+      "explain": "kx(c − x) > 0 exactly when 0 < x < c. A solution starting there cannot leave the interval, because it would have to meet one of the constant solutions 0 or c. So it increases for all time.",
+      "ladder": [
+       {
+        "prompt": "Where is kx(c − x) positive?",
+        "answer": "Exactly for 0 < x < c."
+       },
+       {
+        "prompt": "Can a solution starting in (0, c) leave it?",
+        "answer": "No. It would have to reach 0 or c, and those are constant solutions, which other solutions never meet."
+       }
+      ]
+     },
+     {
+      "id": "lg-decr",
       "kind": "many",
-      "prompt": "Which initial values give strictly decreasing solutions on their maximal intervals? Select every such region.",
+      "prompt": "Which initial values give strictly decreasing solutions? Select every such region.",
       "choices": [
        "x₀ < 0",
        "x₀ = 0",
@@ -283,140 +403,246 @@ window.SEEDS = [
        0,
        4
       ],
-      "hint": "Use the entire mathematical phase line, including the part outside the population model.",
-      "explain": "Both x₀ < 0 and x₀ > c give decreasing solutions. In the nonnegative model only x₀ > c qualifies. A maximal interval need not extend to all future times.",
+      "hint": "Use the whole phase line, including negative x.",
+      "explain": "The rate is negative for x < 0 and for x > c. At 0 and c the solutions are constant. Only x₀ > c belongs to the population model.",
       "ladder": [
        {
-        "prompt": "For exactly which initial values x₀ = x(0) is the solution strictly increasing on its maximal interval? Consider all real x₀.",
+        "prompt": "Sign of kx(c − x) for x > c?",
         "choices": [
-         "x₀ < c",
-         "0 ≤ x₀ ≤ c",
-         "0 < x₀ < c"
+         "Negative",
+         "Positive"
         ],
-        "correct": 2
-       }
-      ]
-     },
-     {
-      "id": "log-15",
-      "kind": "one",
-      "prompt": "Start just above zero, then try starting just below and just above c. Which description fits all three experiments?",
-      "choices": [
-       "Both equilibria attract nearby solutions.",
-       "Small positive states move away from 0. On either side of c, nearby states move toward c.",
-       "States on both sides of c move to the right."
-      ],
-      "correct": 1,
-      "hint": "Watch the direction of motion, then compare the distance to each equilibrium.",
-      "explain": "Zero is unstable. A small positive state eventually leaves a fixed neighborhood of zero. The equilibrium c is asymptotically stable. Nearby states stay close and converge to c. The next steps justify convergence beyond the numerical picture.",
-      "ladder": [
-       {
-        "prompt": "Explain why a solution cannot switch from increasing to decreasing or vice versa. Why can it not reach an equilibrium at a finite time and then move away?",
-        "answer": "A turn would require ẋ = 0, hence a meeting with a constant solution. Since F is continuously differentiable, local uniqueness holds both forward and backward at the meeting time. The two solutions must coincide throughout their common interval. A nonconstant solution can never reach an equilibrium in finite time."
+        "correct": 0
        },
        {
-        "prompt": "Set u = x/c. Which new time variable τ gives du/dτ = u(1 − u)?",
+        "prompt": "Sign for x < 0?",
         "choices": [
-         "τ = kt/c",
-         "τ = kct",
-         "τ = t/(kc)"
+         "Negative",
+         "Positive"
         ],
-        "correct": 1
+        "correct": 0
        }
       ]
      },
      {
-      "id": "log-21",
+      "id": "lg-stab",
       "kind": "one",
-      "prompt": "In normalized coordinates, start at x₀ = 0.1. At which height is the graph steepest?",
+      "prompt": "Which description of the equilibria fits?",
       "choices": [
-       "x = 1/2",
-       "x = 1",
-       "x = 0.1"
+       "0 is unstable and c is asymptotically stable",
+       "Both are asymptotically stable",
+       "0 is asymptotically stable and c is unstable",
+       "Both are unstable"
       ],
       "correct": 0,
-      "hint": "Complete the square in x − x².",
-      "explain": "ẋ = 1/4 − (x − 1/2)². The maximum slope is 1/4. Since ẍ = (1 − 2x)ẋ, the increasing graph changes from convex to concave at x = 1/2.",
-      "ladder": []
+      "hint": "Look at the arrows next to each equilibrium.",
+      "explain": "A small positive state moves right, away from 0. States on either side of c move toward c and converge to it.",
+      "ladder": [
+       {
+        "prompt": "Start at a small positive x. Which way does it move?",
+        "answer": "Right, away from 0, since the rate is positive."
+       },
+       {
+        "prompt": "Start just below c and just above c.",
+        "answer": "Below c it increases, above c it decreases: both move toward c."
+       }
+      ]
      },
      {
-      "id": "log-23",
+      "id": "lg-steep",
       "kind": "one",
-      "prompt": "Consider all maximal solution graphs with arbitrary initial time, including negative states. How many pass through a given point (t₀,x₀)?",
+      "prompt": "A solution starts at x₀ = c/10. At which height is its graph steepest?",
       "choices": [
-       "None if x₀ < 0",
-       "Exactly one, although its time interval may be finite in one direction.",
-       "Exactly one, always defined for every real time."
+       "x = c/2",
+       "x = c",
+       "x = c/10",
+       "x = c/4"
       ],
-      "correct": 1,
-      "hint": "Local existence and uniqueness are different from global existence.",
-      "explain": "Local existence gives a graph through each point, and uniqueness gives a unique maximal extension. Distinct maximal graphs do not intersect. Taking every initial time matters because some graphs do not reach t = 0.",
+      "correct": 0,
+      "hint": "The slope of the graph equals the rate at the current height.",
+      "explain": "The slope of the graph at height x is kx(c − x), largest at x = c/2. Since ẍ = k(c − 2x)ẋ, the increasing graph is convex below c/2 and concave above it.",
       "ladder": [
        {
-        "prompt": "Draw the two forward trajectories through the marked points at heights 0.1 and 1.4. Use the equilibrium lines as guides. Then compare your sketch with the exact curves.",
-        "answer": "The lower graph has an inflection at x = 1/2. The upper graph is convex throughout. Neither intersects an equilibrium line. Both approach 1 asymptotically."
+        "prompt": "The slope at height x is kx(c − x). Where is it largest?",
+        "answer": "At x = c/2."
+       },
+       {
+        "prompt": "Compute ẍ by differentiating kx(c − x) along the solution.",
+        "answer": "ẍ = k(c − 2x)ẋ. While x increases, it changes sign at x = c/2: an inflection point."
        }
       ]
      }
-    ],
-    "know": "Local existence gives a graph through each point, and uniqueness gives a unique maximal extension."
+    ]
    },
    "5": {
+    "know": "F(x) = kx(c − x) is a polynomial, hence locally Lipschitz: solutions are unique, graphs never meet, and solutions with x₀ ≥ 0 exist for all t ≥ 0.",
     "questions": [
      {
-      "id": "log-19",
+      "id": "lg-graphs",
       "kind": "one",
-      "prompt": "Suppose L > 1. What is the missing argument?",
+      "prompt": "How many maximal solutions pass through a given point (t₀, x₀)?",
       "choices": [
-       "A convergent differentiable function always has derivative tending to zero.",
-       "By continuity, ẋ → L(1 − L) < 0. Eventually ẋ ≤ −δ for some δ > 0, contradicting the lower bound.",
-       "A decreasing solution must attain its infimum."
+       "None if x₀ < 0",
+       "Exactly one, although its interval may be finite",
+       "Exactly one, always defined for every real t"
       ],
       "correct": 1,
-      "hint": "Use the differential equation to obtain a limit for the derivative. What happens if the slope stays uniformly negative?",
-      "explain": "If ẋ ≤ −δ for t ≥ T, then x(t) ≤ x(T) − δ(t − T), impossible for x(t) > 1. Thus L = 1. Convergence alone does not force the derivative to tend to zero. For example sin(t²)/t tends to zero as t → ∞, while its derivative oscillates.",
+      "hint": "Existence and uniqueness is local; global existence is a separate question.",
+      "explain": "F is a polynomial, so it is locally Lipschitz. The existence and uniqueness theorem gives exactly one maximal solution through each point. Its interval need not be all of ℝ: for x₀ < 0 it explodes in finite time.",
       "ladder": [
        {
-        "prompt": "We now use ẋ = x(1 − x). Starting from x(0) = 1.4, what do you expect?",
-        "choices": [
-         "It crosses 1 and turns back.",
-         "It decreases to 1 and stays above it at every finite time.",
-         "It reaches 1 in finite time and stays there."
-        ],
-        "correct": 1
+        "prompt": "Is F(x) = kx(c − x) locally Lipschitz?",
+        "answer": "Yes. It is a polynomial, so it is C¹, and C¹ functions are locally Lipschitz."
        },
        {
-        "prompt": "Which statements together justify the prediction? Select all the valid steps.",
-        "choices": [
-         "Uniqueness prevents crossing or even touching x = 1.",
-         "The negative initial derivative alone guarantees decrease for all future times.",
-         "While x > 1, the field is negative, so x decreases.",
-         "Confinement to [1, 1.4] allows continuation to every t ≥ 0.",
-         "A decreasing function bounded below by 1 automatically tends to 1.",
-         "Monotonicity and the lower bound give a limit L ≥ 1."
-        ],
-        "correct": [
-         0,
-         2,
-         3,
-         5
-        ]
+        "prompt": "What does the existence and uniqueness theorem give?",
+        "answer": "A unique maximal solution through each point. It says nothing about the interval being all of ℝ."
+       }
+      ]
+     },
+     {
+      "id": "lg-never",
+      "kind": "one",
+      "prompt": "Can a solution with 0 < x₀ < c reach c at a finite time?",
+      "choices": [
+       "Yes, after time 1/(kc)",
+       "No: it approaches c but never reaches it",
+       "Yes, if x₀ > c/2"
+      ],
+      "correct": 1,
+      "hint": "Which other solution takes the value c at time T?",
+      "explain": "If x(T) = c, the solution and the constant solution c would agree at time T. By uniqueness they would agree everywhere, so x₀ = c, a contradiction.",
+      "ladder": [
+       {
+        "prompt": "Suppose x(T) = c. Which other solution has the value c at time T?",
+        "answer": "The constant solution x ≡ c."
        },
        {
-        "prompt": "Return to the original k,c > 0 and x(0) = c/2. What can you now prove about x(0.001), x(1) and the limit? Extend your reasoning to every positive initial value.",
-        "answer": "For 0 < x₀ < c the solution increases and stays below c by uniqueness. Boundedness gives forward continuation. Its limit is positive and must be a zero of F, hence c. Thus c/2 < x(0.001) < x(1) < c. Above c the decreasing argument applies after scaling. At c the solution is constant. Every positive initial state converges to c."
+        "prompt": "What does uniqueness say?",
+        "answer": "The two solutions coincide for all t, so x(0) = c. This contradicts x₀ < c."
+       }
+      ]
+     },
+     {
+      "id": "lg-limit",
+      "kind": "one",
+      "prompt": "For x₀ > c the solution decreases and stays above c, so it has a limit L ≥ c. Why is L = c?",
+      "choices": [
+       "A convergent differentiable function always has derivative tending to zero",
+       "If L > c then ẋ → kL(c − L) < 0, so eventually ẋ ≤ −δ and x would fall below every bound",
+       "A decreasing function always reaches its infimum"
+      ],
+      "correct": 1,
+      "hint": "Use the equation to find the limit of ẋ.",
+      "explain": "If ẋ ≤ −δ for t ≥ T, then x(t) ≤ x(T) − δ(t − T) → −∞, impossible since x > c. So L = c. (Convergence alone does not force ẋ → 0: here the equation does.)",
+      "ladder": [
+       {
+        "prompt": "If x(t) → L, what does ẋ = kx(c − x) tend to?",
+        "answer": "kL(c − L), by continuity."
+       },
+       {
+        "prompt": "If L > c this limit is negative, say less than −2δ. What happens to x?",
+        "answer": "From some time T on, ẋ ≤ −δ, so x(t) ≤ x(T) − δ(t − T), which eventually goes below c. Impossible."
+       }
+      ]
+     },
+     {
+      "id": "lg-global",
+      "kind": "one",
+      "prompt": "For which initial values is the solution defined for all t ≥ 0?",
+      "choices": [
+       "All x₀",
+       "x₀ ≥ 0",
+       "Only 0 ≤ x₀ ≤ c",
+       "Only x₀ > 0"
+      ],
+      "correct": 1,
+      "hint": "Can a bounded solution stop at a finite time?",
+      "explain": "For x₀ ≥ 0 the solution stays between min(x₀, c) and max(x₀, c), or at 0. A bounded solution cannot have a finite maximal interval. For x₀ < 0 it explodes in finite time.",
+      "ladder": [
+       {
+        "prompt": "If x₀ > c, between which values does the solution stay?",
+        "answer": "Between c and x₀: it decreases and cannot cross c."
+       },
+       {
+        "prompt": "What does the continuation theorem say about a solution whose maximal interval ends at a finite time?",
+        "answer": "It must leave every bounded set. A bounded solution therefore continues for all t ≥ 0."
+       },
+       {
+        "prompt": "And for x₀ < 0?",
+        "answer": "It reaches −∞ in finite time (see Solving explicitly)."
        }
       ]
      }
-    ],
-    "know": "If ẋ ≤ −δ for t ≥ T, then x(t) ≤ x(T) − δ(t − T), impossible for x(t) > 1."
+    ]
+   },
+   "7": {
+    "know": "F′(0) = kc > 0, so 0 is unstable; F′(c) = −kc < 0, so c is asymptotically stable and nearby solutions approach it like e^{−kct}.",
+    "questions": [
+     {
+      "id": "lg-lin",
+      "kind": "one",
+      "prompt": "Let F(x) = kx(c − x). What are F′(0) and F′(c)?",
+      "choices": [
+       "F′(0) = kc and F′(c) = −kc",
+       "F′(0) = 0 and F′(c) = −kc",
+       "F′(0) = kc and F′(c) = kc",
+       "F′(0) = −kc and F′(c) = kc"
+      ],
+      "correct": 0,
+      "hint": "Differentiate kcx − kx².",
+      "explain": "F′(x) = kc − 2kx. At 0 it is kc > 0 (unstable); at c it is −kc < 0 (asymptotically stable).",
+      "ladder": [
+       {
+        "prompt": "Differentiate F(x) = kcx − kx².",
+        "answer": "F′(x) = kc − 2kx."
+       },
+       {
+        "prompt": "What does the sign of F′ at an equilibrium tell you?",
+        "answer": "F′ < 0: asymptotically stable. F′ > 0: unstable."
+       }
+      ]
+     },
+     {
+      "id": "lg-rate-c",
+      "kind": "one",
+      "prompt": "How fast does a solution near c approach c?",
+      "choices": [
+       "Like e^{−kct}",
+       "Like e^{−kt}",
+       "Like 1/t",
+       "It reaches c in finite time"
+      ],
+      "correct": 0,
+      "hint": "Linearize at c.",
+      "explain": "Write x = c + u. Then u̇ = F(c + u) ≈ F′(c)u = −kc u, so u decays like e^{−kct}.",
+      "ladder": [
+       {
+        "prompt": "Write x = c + u with u small. What is u̇ approximately?",
+        "answer": "u̇ ≈ F′(c)u = −kc u."
+       },
+       {
+        "prompt": "Solve u̇ = −kc u.",
+        "answer": "u(t) = u(0)e^{−kct}."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = kx(c − x). What do you expect its solutions to do in the long run?",
+   "prompt": "Look only at ẋ = kx(c − x), with k, c > 0. A solution starts at x(0) = c/10. What will it do in the long run?",
+   "choices": [
+    "Grow without bound",
+    "Rise and level off at c",
+    "Rise above c and then settle back to c",
+    "Die out to 0"
+   ],
+   "correct": 1,
    "revealTopic": 3,
-   "reveal": "The origin is unstable. The carrying capacity c attracts every positive initial population."
-  }
+   "reveal": "Between 0 and c the rate kx(c − x) is positive, so x increases. It can never reach or cross the constant solution c, so it rises and levels off at c."
+  },
+  "draft": true
  },
  {
   "id": "decay",
@@ -446,82 +672,344 @@ window.SEEDS = [
   },
   "meaning": "The difference between an object's temperature and the ambient temperature decays at a rate proportional to that difference.",
   "topics": {
-   "1": {
+   "0": {
+    "know": "First order, linear and autonomous: the rate is minus the current value.",
     "questions": [
      {
-      "id": "decay-3",
+      "id": "dc-kind",
       "kind": "one",
-      "prompt": "The solution falls from 8 to 4 in time T. How long does it take to fall from 4 to 2?",
+      "prompt": "What kind of equation is ẋ = −x?",
+      "choices": [
+       "First order, linear, autonomous",
+       "First order, nonlinear, autonomous",
+       "First order, linear, non-autonomous",
+       "Second order, linear, autonomous"
+      ],
+      "correct": 0,
+      "hint": "Check the highest derivative, linearity in x, and whether t appears.",
+      "explain": "Only ẋ appears, the right-hand side −x is linear in x, and t does not appear on the right.",
+      "ladder": [
+       {
+        "prompt": "Is −x linear in x?",
+        "choices": [
+         "Yes",
+         "No"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Does the right-hand side depend on t?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "dc-slope",
+      "kind": "one",
+      "prompt": "What is the slope ẋ of a solution at the moment it passes x = 3, and at the moment it passes x = −3?",
+      "choices": [
+       "−3 and 3",
+       "−3 and −3",
+       "3 and −3",
+       "0 and 0"
+      ],
+      "correct": 0,
+      "hint": "Substitute the current value into −x.",
+      "explain": "The rate is minus the current value: at x = 3 it is −3, at x = −3 it is 3. Positive values decrease and negative values increase.",
+      "ladder": [
+       {
+        "prompt": "What is −x at x = 3?",
+        "answer": "−3."
+       },
+       {
+        "prompt": "What is −x at x = −3?",
+        "answer": "3."
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "x(t) = x₀e^{−t}: the value is multiplied by e^{−T} over any time interval of length T, and halves every ln 2.",
+    "questions": [
+     {
+      "id": "dc-sol",
+      "kind": "one",
+      "prompt": "Which function solves ẋ = −x with x(0) = x₀?",
+      "choices": [
+       "x(t) = x₀e^{−t}",
+       "x(t) = e^{−x₀t}",
+       "x(t) = x₀ − t",
+       "x(t) = x₀eᵗ"
+      ],
+      "correct": 0,
+      "hint": "Separate the variables, or check each candidate.",
+      "explain": "Separating variables for x ≠ 0: dx/x = −dt, so ln|x| = −t + C and x = Ae^{−t}. At t = 0, A = x₀. For x₀ = 0 the formula gives the constant solution 0.",
+      "ladder": [
+       {
+        "prompt": "Separate and integrate dx/x = −dt.",
+        "answer": "ln|x| = −t + C, so x = Ae^{−t} for a constant A."
+       },
+       {
+        "prompt": "Use x(0) = x₀.",
+        "answer": "A = x₀."
+       },
+       {
+        "prompt": "Check: differentiate x₀e^{−t}.",
+        "choices": [
+         "−x₀e^{−t} = −x ✓",
+         "x₀e^{−t}"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "dc-half",
+      "kind": "one",
+      "prompt": "A solution falls from 8 to 4 in time T. How long does it take to fall from 4 to 2?",
       "choices": [
        "T",
        "T/2",
-       "2T"
+       "2T",
+       "It depends on the starting time"
       ],
       "correct": 0,
-      "hint": "Over a time interval of length T, the solution is multiplied by e⁻ᵀ.",
-      "explain": "Every interval of length log 2 halves the magnitude. For any starting value, x(t + T) = e⁻ᵀx(t).",
-      "ladder": []
+      "hint": "Compare x(t + T) with x(t).",
+      "explain": "x(t + T) = e^{−T}x(t) for every t. Falling from 8 to 4 means e^{−T} = 1/2, and the same factor takes 4 to 2 in the same time.",
+      "ladder": [
+       {
+        "prompt": "Using x = x₀e^{−t}, what is x(t + T)/x(t)?",
+        "answer": "e^{−T}, the same for every t."
+       },
+       {
+        "prompt": "Which factor takes 8 to 4, and which takes 4 to 2?",
+        "answer": "Both are 1/2, so both take time T."
+       }
+      ]
+     },
+     {
+      "id": "dc-ln2",
+      "kind": "one",
+      "prompt": "How long does it take any nonzero solution to halve?",
+      "choices": [
+       "ln 2",
+       "1/2",
+       "1",
+       "It depends on x₀"
+      ],
+      "correct": 0,
+      "hint": "Solve e^{−T} = 1/2.",
+      "explain": "x(t + T) = x(t)/2 means e^{−T} = 1/2, so T = ln 2.",
+      "ladder": [
+       {
+        "prompt": "Solve e^{−T} = 1/2.",
+        "answer": "T = ln 2 ≈ 0.69."
+       }
+      ]
      }
-    ],
-    "know": "Every interval of length log 2 halves the magnitude."
+    ]
    },
    "2": {
+    "know": "The only equilibrium is 0.",
     "questions": [
      {
-      "id": "decay-0",
+      "id": "dc-eq",
       "kind": "one",
       "prompt": "Where can a solution stay constant?",
       "choices": [
+       "Only at x = 0",
        "At any negative value",
        "Only at x = 1",
-       "Only at x = 0"
+       "Nowhere"
       ],
-      "correct": 2,
-      "hint": "Set the right-hand side equal to zero.",
-      "explain": "The only equilibrium is 0. At every other point the velocity is nonzero.",
-      "ladder": []
-     },
+      "correct": 0,
+      "hint": "A constant solution has zero derivative.",
+      "explain": "A constant solution needs ẋ = 0, so −x = 0. At every other point the rate is nonzero.",
+      "ladder": [
+       {
+        "prompt": "When is −x = 0?",
+        "answer": "Only at x = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "The arrows point toward 0 from both sides: 0 is asymptotically stable.",
+    "questions": [
      {
-      "id": "decay-1",
+      "id": "dc-arrows",
       "kind": "arrows",
-      "prompt": "Set the direction of motion on each side of zero. Tap the arrows to change them.",
-      "correct": "→←",
-      "hint": "Try x = −1 and x = 1. Which way does the sign of −x send you?",
-      "explain": "On the negative half-line solutions increase. On the positive half-line they decrease. Both arrows point toward 0.",
-      "ladder": [],
+      "prompt": "Set the direction of motion on each side of 0.",
       "intervals": [
        "x < 0",
        "x > 0"
+      ],
+      "correct": "→←",
+      "hint": "Find the sign of −x on each side.",
+      "explain": "For x < 0 the rate −x is positive, so solutions increase; for x > 0 they decrease. Both arrows point toward 0.",
+      "ladder": [
+       {
+        "prompt": "Sign of −x for x < 0?",
+        "choices": [
+         "Positive: move right",
+         "Negative: move left"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Sign of −x for x > 0?",
+        "choices": [
+         "Negative: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "dc-stab",
+      "kind": "one",
+      "prompt": "What kind of equilibrium is 0?",
+      "choices": [
+       "Asymptotically stable",
+       "Unstable",
+       "Stable but not asymptotically stable",
+       "Stable from one side only"
+      ],
+      "correct": 0,
+      "hint": "Look at the arrows on both sides.",
+      "explain": "Solutions on both sides move toward 0 and converge to it, and they never move further away.",
+      "ladder": [
+       {
+        "prompt": "Where do solutions near 0 go as t grows?",
+        "answer": "Toward 0, from both sides, and they tend to 0."
+       }
       ]
      }
-    ],
-    "know": "On the negative half-line solutions increase."
+    ]
    },
    "5": {
+    "know": "F(x) = −x is globally Lipschitz: every solution is unique and defined for all t, and a nonzero solution never reaches 0.",
     "questions": [
      {
-      "id": "decay-2",
+      "id": "dc-never",
       "kind": "one",
-      "prompt": "If x₀ = −2, when does the solution first reach zero?",
+      "prompt": "If x₀ = −2, when does the solution first reach 0?",
       "choices": [
+       "It approaches 0 but never reaches it",
        "At t = 2",
-       "It approaches zero but never reaches it.",
-       "At t = log 2"
+       "At t = ln 2",
+       "At t = 1"
       ],
-      "correct": 1,
-      "hint": "Compare with the solution that starts at zero. Can these two trajectories meet?",
-      "explain": "The solution −2e⁻ᵗ is negative at every finite time and tends to zero. The equilibrium is globally asymptotically stable.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Write the solution, or think about meeting the constant solution.",
+      "explain": "The solution −2e^{−t} is negative at every finite time and tends to 0. Uniqueness says the same without the formula: reaching 0 would mean meeting the constant solution 0.",
+      "ladder": [
+       {
+        "prompt": "Write the solution with x₀ = −2.",
+        "answer": "x(t) = −2e^{−t}."
+       },
+       {
+        "prompt": "Can e^{−t} be 0?",
+        "answer": "No: it is positive for every t."
+       }
+      ]
+     },
+     {
+      "id": "dc-lip",
+      "kind": "one",
+      "prompt": "Why is every solution of ẋ = −x defined for all real t?",
+      "choices": [
+       "F(x) = −x is globally Lipschitz, with constant 1",
+       "Because solutions decrease",
+       "Because F(0) = 0",
+       "It is not: solutions explode backward in time"
+      ],
+      "correct": 0,
+      "hint": "Compute |F(x) − F(y)|.",
+      "explain": "|F(x) − F(y)| = |x − y| on all of ℝ, so the global existence and uniqueness theorem applies. The formula agrees: x₀e^{−t} grows as t → −∞ but is finite for every t.",
+      "ladder": [
+       {
+        "prompt": "What is |F(x) − F(y)| for F(x) = −x?",
+        "answer": "|x − y|: a Lipschitz constant 1 that works on all of ℝ."
+       },
+       {
+        "prompt": "Check with the formula as t → −∞.",
+        "answer": "x₀e^{−t} grows, but it is finite at every time."
+       }
+      ]
      }
-    ],
-    "know": "The solution −2e⁻ᵗ is negative at every finite time and tends to zero."
+    ]
+   },
+   "8": {
+    "know": "V(x) = x² is a Lyapunov function: V̇ = −2x² < 0 away from 0, so 0 is asymptotically stable.",
+    "questions": [
+     {
+      "id": "dc-lyap",
+      "kind": "one",
+      "prompt": "Let V(x) = x². What is V̇ along solutions?",
+      "choices": [
+       "−2x²",
+       "2x",
+       "−x²",
+       "0"
+      ],
+      "correct": 0,
+      "hint": "Use the chain rule.",
+      "explain": "By the chain rule, V̇ = V′(x)ẋ = 2x · (−x) = −2x².",
+      "ladder": [
+       {
+        "prompt": "What is V′(x)?",
+        "answer": "2x."
+       },
+       {
+        "prompt": "Multiply by ẋ = −x.",
+        "answer": "2x · (−x) = −2x²."
+       }
+      ]
+     },
+     {
+      "id": "dc-lyap-conc",
+      "kind": "one",
+      "prompt": "V = x² is positive away from 0 and V̇ = −2x² < 0 there. What does this prove?",
+      "choices": [
+       "0 is asymptotically stable",
+       "0 is unstable",
+       "Solutions explode",
+       "Only that solutions are bounded"
+      ],
+      "correct": 0,
+      "hint": "Recall the hypotheses of Lyapunov's theorem.",
+      "explain": "This is Lyapunov's theorem: a function with a strict minimum at the equilibrium that strictly decreases along every other solution proves asymptotic stability.",
+      "ladder": [
+       {
+        "prompt": "Which two properties of V are needed?",
+        "answer": "V > 0 away from the equilibrium (with V = 0 there), and V̇ < 0 away from it."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = −x. What do you expect its solutions to do in the long run?",
-   "revealTopic": 2,
-   "reveal": "The origin is globally asymptotically stable."
-  }
+   "prompt": "Look only at ẋ = −x. A solution starts at x(0) = 5. What will it do in the long run?",
+   "choices": [
+    "Decrease toward 0 without ever reaching it",
+    "Reach 0 at a finite time and stay there",
+    "Cross 0 and oscillate around it",
+    "Decrease without bound"
+   ],
+   "correct": 0,
+   "revealTopic": 1,
+   "reveal": "The solution is 5e^{−t}: it halves every ln 2 units of time, tends to 0, and is positive at every finite time."
+  },
+  "draft": true
  },
  {
   "id": "oscillator",
@@ -551,88 +1039,402 @@ window.SEEDS = [
   },
   "meaning": "A unit mass on an ideal spring accelerates toward its rest position. The state records displacement and velocity.",
   "topics": {
-   "2": {
+   "0": {
+    "know": "A first-order linear system in the plane, equivalent to ẍ = −x.",
     "questions": [
      {
-      "id": "oscillator-0",
+      "id": "os-second",
       "kind": "one",
-      "prompt": "At which points is the entire velocity vector zero?",
+      "prompt": "Which second-order equation is equivalent to ẋ = y, ẏ = −x?",
       "choices": [
-       "Every point on the x-axis",
-       "Only the origin",
-       "Every point on the line x = y"
+       "ẍ = −x",
+       "ẍ = x",
+       "ẍ = −ẋ",
+       "ẋ = −x"
       ],
-      "correct": 1,
-      "hint": "Both components of (y, −x) must vanish together.",
-      "explain": "The only equilibrium is (0, 0). On either axis away from the origin, one velocity component is still nonzero.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Differentiate the first equation.",
+      "explain": "Differentiate ẋ = y: ẍ = ẏ = −x.",
+      "ladder": [
+       {
+        "prompt": "Differentiate ẋ = y once.",
+        "answer": "ẍ = ẏ."
+       },
+       {
+        "prompt": "Use the second equation.",
+        "answer": "ẍ = −x."
+       }
+      ]
+     },
+     {
+      "id": "os-state",
+      "kind": "one",
+      "prompt": "What is a state of this system?",
+      "choices": [
+       "A point (x, y) of the plane",
+       "A number x",
+       "A point (x, y, t)",
+       "A curve"
+      ],
+      "correct": 0,
+      "hint": "What must you know at time 0 to predict the motion?",
+      "explain": "Two numbers, x and y, determine the future. The phase space is the plane.",
+      "ladder": [
+       {
+        "prompt": "How many numbers must you know at the start?",
+        "answer": "Two: x(0) and y(0)."
+       }
+      ]
      }
-    ],
-    "know": "The only equilibrium is (0, 0)."
+    ]
+   },
+   "1": {
+    "know": "The solution from (a, b) is x = a cos t + b sin t, y = −a sin t + b cos t, with period 2π.",
+    "questions": [
+     {
+      "id": "os-sol",
+      "kind": "one",
+      "prompt": "Which solution starts at (1, 0)?",
+      "choices": [
+       "x = cos t, y = −sin t",
+       "x = cos t, y = sin t",
+       "x = sin t, y = cos t",
+       "x = e^{−t}, y = 0"
+      ],
+      "correct": 0,
+      "hint": "Try x = cos t and compute y from ẋ = y.",
+      "explain": "x = cos t gives y = ẋ = −sin t, and then ẏ = −cos t = −x. At t = 0 the point is (1, 0).",
+      "ladder": [
+       {
+        "prompt": "If x = cos t, what is y?",
+        "answer": "y = ẋ = −sin t."
+       },
+       {
+        "prompt": "Is ẏ = −x?",
+        "choices": [
+         "Yes: ẏ = −cos t = −x",
+         "No"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "os-period",
+      "kind": "one",
+      "prompt": "What is the period of every nonconstant solution?",
+      "choices": [
+       "2π",
+       "π",
+       "1",
+       "It depends on the amplitude"
+      ],
+      "correct": 0,
+      "hint": "Look at the general solution.",
+      "explain": "Every solution is a combination of cos t and sin t, which repeat after 2π.",
+      "ladder": [
+       {
+        "prompt": "After which time do cos t and sin t repeat?",
+        "answer": "2π."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is the origin.",
+    "questions": [
+     {
+      "id": "os-eq",
+      "kind": "one",
+      "prompt": "At which points is the whole velocity vector zero?",
+      "choices": [
+       "Only the origin",
+       "Every point of the x-axis",
+       "Every point of the line x = y",
+       "Nowhere"
+      ],
+      "correct": 0,
+      "hint": "Both components must vanish.",
+      "explain": "An equilibrium needs y = 0 and −x = 0, so only (0, 0).",
+      "ladder": [
+       {
+        "prompt": "Which conditions must hold?",
+        "answer": "y = 0 and −x = 0."
+       }
+      ]
+     }
+    ]
    },
    "3": {
+    "know": "Orbits are circles around the origin, traversed clockwise.",
     "questions": [
      {
-      "id": "oscillator-1",
+      "id": "os-start",
       "kind": "one",
       "prompt": "A trajectory starts at (1, 0). Which way does it move initially?",
       "choices": [
+       "Straight down",
        "Straight up",
        "To the left",
-       "Straight down"
+       "To the right"
       ],
-      "correct": 2,
-      "hint": "Substitute x = 1 and y = 0 into (ẋ, ẏ).",
-      "explain": "The initial velocity is (0, −1). More generally, (y, −x) is the clockwise quarter-turn of (x, y).",
-      "ladder": []
+      "correct": 0,
+      "hint": "Evaluate the vector field at (1, 0).",
+      "explain": "The velocity at (1, 0) is (y, −x) = (0, −1).",
+      "ladder": [
+       {
+        "prompt": "What is (y, −x) at (1, 0)?",
+        "answer": "(0, −1): straight down."
+       }
+      ]
+     },
+     {
+      "id": "os-orient",
+      "kind": "one",
+      "prompt": "Which way do trajectories go round the origin?",
+      "choices": [
+       "Clockwise",
+       "Counterclockwise",
+       "Some each way",
+       "They do not go round it"
+      ],
+      "correct": 0,
+      "hint": "Evaluate the vector field at the top of a circle.",
+      "explain": "At the top point (0, 1) the velocity is (1, 0): moving right at the top of a circle means clockwise.",
+      "ladder": [
+       {
+        "prompt": "What is the vector field at (0, 1)?",
+        "answer": "(1, 0): to the right."
+       }
+      ]
      }
-    ],
-    "know": "The initial velocity is (0, −1)."
+    ]
    },
    "4": {
+    "know": "x² + y² is conserved: (x² + y²)/2 is the total energy of the spring.",
     "questions": [
      {
-      "id": "oscillator-2",
+      "id": "os-conserved",
       "kind": "one",
       "prompt": "Which quantity stays constant along every trajectory?",
       "choices": [
        "x² + y²",
        "x² − y²",
-       "xy"
+       "xy",
+       "x + y"
       ],
       "correct": 0,
-      "hint": "Differentiate each expression along the solution using the chain rule.",
-      "explain": "The derivative of x² + y² is 2xy − 2yx = 0. Every nonzero trajectory follows a circle clockwise at angular speed 1.",
-      "ladder": []
+      "hint": "Differentiate each candidate along a solution.",
+      "explain": "d/dt (x² + y²) = 2xẋ + 2yẏ = 2xy − 2yx = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute d/dt (x² + y²).",
+        "answer": "2xẋ + 2yẏ = 2xy + 2y(−x) = 0."
+       }
+      ]
+     },
+     {
+      "id": "os-energy",
+      "kind": "one",
+      "prompt": "With x the displacement and y the velocity, what does (x² + y²)/2 represent?",
+      "choices": [
+       "The total energy: kinetic plus spring potential",
+       "The kinetic energy only",
+       "The momentum",
+       "The period"
+      ],
+      "correct": 0,
+      "hint": "Split it into a part with y and a part with x.",
+      "explain": "y²/2 is the kinetic energy of a unit mass and x²/2 is the potential energy of the spring.",
+      "ladder": [
+       {
+        "prompt": "What is y²/2 for a unit mass with velocity y?",
+        "answer": "Its kinetic energy."
+       }
+      ]
      }
-    ],
-    "know": "The derivative of x² + y² is 2xy − 2yx = 0."
+    ]
    },
-   "6": {
+   "5": {
+    "know": "The system is linear, so solutions exist for all time and are unique: distinct trajectories never cross.",
     "questions": [
      {
-      "id": "oscillator-3",
+      "id": "os-cross",
+      "kind": "one",
+      "prompt": "Can two different trajectories cross?",
+      "choices": [
+       "No, by uniqueness",
+       "Yes, at the origin",
+       "Yes, if they have the same energy"
+      ],
+      "correct": 0,
+      "hint": "Start a solution at the meeting point.",
+      "explain": "If two trajectories met at a point, both would solve the same initial value problem from there, so by uniqueness they would be the same trajectory.",
+      "ladder": [
+       {
+        "prompt": "Two solutions pass through the same point. What does uniqueness say?",
+        "answer": "From that point they solve the same initial value problem, so they are the same solution, up to a shift in time."
+       }
+      ]
+     },
+     {
+      "id": "os-global",
+      "kind": "one",
+      "prompt": "Why does every solution exist for all real t?",
+      "choices": [
+       "The vector field is linear, hence globally Lipschitz",
+       "Because the period is 2π",
+       "Because the origin is an equilibrium"
+      ],
+      "correct": 0,
+      "hint": "Which version of the existence theorem gives global solutions?",
+      "explain": "A linear field F(x, y) = A(x, y) satisfies |F(p) − F(q)| ≤ ‖A‖|p − q| on the whole plane.",
+      "ladder": [
+       {
+        "prompt": "Is F(x, y) = (y, −x) globally Lipschitz?",
+        "answer": "Yes: |F(p) − F(q)| = |p − q| for all points p, q."
+       }
+      ]
+     }
+    ]
+   },
+   "6": {
+    "know": "A = (0 1 ; −1 0) has eigenvalues ±i: a center. e^{tA} is a rotation, and det e^{tA} = 1.",
+    "questions": [
+     {
+      "id": "os-eig",
+      "kind": "one",
+      "prompt": "What are the eigenvalues of A = (0 1 ; −1 0)?",
+      "choices": [
+       "±i",
+       "±1",
+       "0 and 0",
+       "−1, a double eigenvalue"
+      ],
+      "correct": 0,
+      "hint": "Use the trace and the determinant.",
+      "explain": "trace A = 0 and det A = 1, so the characteristic polynomial is λ² + 1.",
+      "ladder": [
+       {
+        "prompt": "What are trace A and det A?",
+        "answer": "trace A = 0, det A = 1."
+       },
+       {
+        "prompt": "Write the characteristic polynomial.",
+        "answer": "λ² − (trace A)λ + det A = λ² + 1, with roots ±i."
+       }
+      ]
+     },
+     {
+      "id": "os-near",
       "kind": "one",
       "prompt": "If you start very close to the origin, what does the trajectory do?",
       "choices": [
-       "It spirals inward.",
-       "It stays close at a fixed distance.",
-       "It eventually leaves every small disk."
+       "It stays close, at a fixed distance",
+       "It spirals inward",
+       "It eventually leaves every small disk"
       ],
-      "correct": 1,
-      "hint": "What does conservation of the squared radius say about the distance to the origin?",
-      "explain": "The origin is stable but not asymptotically stable. A small initial radius stays small forever, and no positive radius tends to zero.",
-      "ladder": []
+      "correct": 0,
+      "hint": "What does the conserved quantity say?",
+      "explain": "The origin is stable but not asymptotically stable: a small radius stays the same small radius for ever.",
+      "ladder": [
+       {
+        "prompt": "What happens to x² + y² along the trajectory?",
+        "answer": "It stays equal to its initial value."
+       }
+      ]
+     },
+     {
+      "id": "os-det",
+      "kind": "one",
+      "prompt": "What is det e^{tA}?",
+      "choices": [
+       "1",
+       "eᵗ",
+       "e^{2t}",
+       "0"
+      ],
+      "correct": 0,
+      "hint": "Use det e^{tA} = e^{t · trace A}.",
+      "explain": "det e^{tA} = e^{t · trace A} = e⁰ = 1: the flow preserves area. Indeed e^{tA} is a rotation.",
+      "ladder": [
+       {
+        "prompt": "What is trace A?",
+        "answer": "0."
+       }
+      ]
      }
-    ],
-    "know": "The origin is stable but not asymptotically stable."
+    ]
+   },
+   "8": {
+    "know": "V = x² + y² has V̇ = 0: Lyapunov's method proves stability, but not asymptotic stability.",
+    "questions": [
+     {
+      "id": "os-lyap",
+      "kind": "one",
+      "prompt": "With V = x² + y², what does Lyapunov's method give for the origin?",
+      "choices": [
+       "Stable (V̇ = 0 ≤ 0)",
+       "Asymptotically stable",
+       "Unstable",
+       "Nothing at all"
+      ],
+      "correct": 0,
+      "hint": "Compute V̇ and recall what V̇ ≤ 0 gives.",
+      "explain": "V has a strict minimum at the origin and V̇ = 0 ≤ 0, so the origin is stable. Since V is constant on trajectories, nothing tends to the origin.",
+      "ladder": [
+       {
+        "prompt": "Compute V̇.",
+        "answer": "0."
+       },
+       {
+        "prompt": "What does V̇ ≤ 0 with V positive definite give?",
+        "answer": "Stability. Asymptotic stability needs V̇ < 0 away from the equilibrium."
+       }
+      ]
+     }
+    ]
+   },
+   "9": {
+    "know": "The ω-limit set of a nonzero point is its whole circle.",
+    "questions": [
+     {
+      "id": "os-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of the point (1, 0)?",
+      "choices": [
+       "The unit circle",
+       "The origin",
+       "The empty set",
+       "The point (1, 0)"
+      ],
+      "correct": 0,
+      "hint": "Which points does the solution come back to again and again?",
+      "explain": "The solution goes round the unit circle periodically, so it returns near every point of the circle at arbitrarily large times.",
+      "ladder": [
+       {
+        "prompt": "What is the orbit of (1, 0)?",
+        "answer": "The unit circle, traversed once every 2π."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = y,  ẏ = −x. What do you expect its solutions to do in the long run?",
-   "revealTopic": 3,
-   "reveal": "The origin is a stable center."
-  }
+   "prompt": "Look only at ẋ = y, ẏ = −x. A solution starts at (1, 0). What will it do in the long run?",
+   "choices": [
+    "Go round the origin on the same circle for ever",
+    "Spiral into the origin",
+    "Move off to infinity",
+    "Stay at (1, 0)"
+   ],
+   "correct": 0,
+   "revealTopic": 4,
+   "reveal": "x² + y² is conserved, so the solution stays on the unit circle and goes round it clockwise, once every 2π."
+  },
+  "draft": true
  },
  {
   "id": "prescribed-velocity",
@@ -660,47 +1462,223 @@ window.SEEDS = [
   "meaning": "A particle has a prescribed velocity. Integrating it gives displacement, and the initial position selects a particular curve.",
   "topics": {
    "0": {
+    "know": "First order and non-autonomous: the rate depends on t only, not on x.",
     "questions": [
      {
-      "id": "prescribed-velocity-0",
+      "id": "pv-kind",
       "kind": "one",
-      "prompt": "At t = 0, one particle is at x = 1 and another is at x = 4. How do their slopes compare?",
+      "prompt": "What kind of equation is ẋ = t + cos t?",
       "choices": [
-       "The second slope is four times as large.",
-       "Both slopes equal 1.",
-       "Both slopes equal 0."
+       "First order, non-autonomous; the rate depends only on t",
+       "First order, autonomous",
+       "Second order",
+       "First order, the rate depends on x and t"
       ],
-      "correct": 1,
-      "explain": "The right-hand side uses only t. At t = 0 both velocities equal 0 + cos 0 = 1.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Which variables appear on the right-hand side?",
+      "explain": "The right-hand side t + cos t contains t and no x.",
+      "ladder": [
+       {
+        "prompt": "Does the right-hand side depend on x?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Does it depend on t?",
+        "choices": [
+         "Yes",
+         "No"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "pv-slope",
+      "kind": "one",
+      "prompt": "At t = 0, one solution is at x = 1 and another is at x = 4. How do their slopes compare?",
+      "choices": [
+       "Both slopes equal 1",
+       "The second slope is four times as large",
+       "Both slopes equal 0"
+      ],
+      "correct": 0,
+      "hint": "Does the slope depend on the height?",
+      "explain": "The rate uses only t. At t = 0 both slopes equal 0 + cos 0 = 1.",
+      "ladder": [
+       {
+        "prompt": "Evaluate t + cos t at t = 0.",
+        "answer": "0 + 1 = 1, whatever x is."
+       }
+      ]
+     },
+     {
+      "id": "pv-shift",
+      "kind": "one",
+      "prompt": "If x(t) is a solution, which of these is also a solution?",
+      "choices": [
+       "x(t) + 5",
+       "x(t + 5)",
+       "5x(t)",
+       "x(t) − t"
+      ],
+      "correct": 0,
+      "hint": "Differentiate each candidate and compare with t + cos t.",
+      "explain": "The rate does not depend on x, so vertical translates of a solution are solutions. A time shift is not, because the equation depends on t.",
+      "ladder": [
+       {
+        "prompt": "Differentiate x(t) + 5.",
+        "answer": "ẋ(t) = t + cos t: a solution."
+       },
+       {
+        "prompt": "Differentiate x(t + 5).",
+        "answer": "ẋ(t + 5) = t + 5 + cos(t + 5), which is not t + cos t."
+       }
+      ]
      }
-    ],
-    "know": "The right-hand side uses only t."
+    ]
    },
    "1": {
+    "know": "Integrating gives x(t) = x₀ + t²/2 + sin t.",
     "questions": [
      {
-      "id": "prescribed-velocity-1",
+      "id": "pv-sol",
       "kind": "one",
       "prompt": "Which solution passes through x(0) = 2?",
       "choices": [
        "x(t) = t²/2 + sin t + 2",
        "x(t) = t²/2 − sin t + 2",
-       "x(t) = t²/2 + cos t + 1"
+       "x(t) = t²/2 + cos t + 1",
+       "x(t) = t + sin t + 2"
       ],
       "correct": 0,
-      "explain": "Integrate t and cos t to get t²/2 + sin t + C. Evaluating at zero gives C = 2.",
-      "ladder": []
+      "hint": "Integrate t + cos t.",
+      "explain": "An antiderivative of t + cos t is t²/2 + sin t. Adding a constant C and evaluating at 0 gives C = 2.",
+      "ladder": [
+       {
+        "prompt": "Find an antiderivative of t + cos t.",
+        "answer": "t²/2 + sin t."
+       },
+       {
+        "prompt": "Use x(0) = 2.",
+        "answer": "0 + 0 + C = 2, so C = 2."
+       }
+      ]
+     },
+     {
+      "id": "pv-incr",
+      "kind": "one",
+      "prompt": "Is every solution increasing for t > 0?",
+      "choices": [
+       "Yes: t + cos t > 0 for t > 0",
+       "No: it decreases whenever cos t < 0",
+       "Only for t > π"
+      ],
+      "correct": 0,
+      "hint": "Split into 0 < t ≤ 1 and t > 1.",
+      "explain": "For 0 < t ≤ 1, cos t > 0, so t + cos t > 0. For t > 1, t + cos t ≥ t − 1 > 0.",
+      "ladder": [
+       {
+        "prompt": "For 0 < t ≤ 1, what is the sign of cos t?",
+        "answer": "Positive, since 1 < π/2."
+       },
+       {
+        "prompt": "For t > 1, bound t + cos t from below.",
+        "answer": "t + cos t ≥ t − 1 > 0."
+       }
+      ]
      }
-    ],
-    "know": "Integrate t and cos t to get t²/2 + sin t + C."
+    ]
+   },
+   "2": {
+    "know": "There are no equilibria: t + cos t is not identically zero.",
+    "questions": [
+     {
+      "id": "pv-eq",
+      "kind": "one",
+      "prompt": "Is there a constant solution?",
+      "choices": [
+       "No: it would need t + cos t = 0 for every t",
+       "Yes, x ≡ 0",
+       "Yes, at the times where cos t = −t"
+      ],
+      "correct": 0,
+      "hint": "What is ẋ for a constant function?",
+      "explain": "A constant solution has ẋ = 0 at every time, but t + cos t equals 1 at t = 0.",
+      "ladder": [
+       {
+        "prompt": "If x ≡ C, what is ẋ?",
+        "answer": "0 at every time t."
+       },
+       {
+        "prompt": "Is t + cos t = 0 for every t?",
+        "answer": "No: at t = 0 it equals 1."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "F(t, x) = t + cos t does not depend on x: it is Lipschitz in x with constant 0, solutions exist for all t, and any two differ by a constant.",
+    "questions": [
+     {
+      "id": "pv-cross",
+      "kind": "one",
+      "prompt": "Can two solution graphs cross?",
+      "choices": [
+       "No: any two solutions differ by a constant",
+       "Yes, where cos t = −t",
+       "Yes, at t = 0"
+      ],
+      "correct": 0,
+      "hint": "Differentiate the difference of two solutions.",
+      "explain": "If x and z are solutions, d/dt (x − z) = 0, so x − z is constant. Two different solutions never meet. This is uniqueness, seen directly.",
+      "ladder": [
+       {
+        "prompt": "Let x and z be solutions. What is d/dt (x − z)?",
+        "answer": "(t + cos t) − (t + cos t) = 0."
+       }
+      ]
+     },
+     {
+      "id": "pv-lip",
+      "kind": "one",
+      "prompt": "What is the Lipschitz constant of F(t, x) = t + cos t with respect to x?",
+      "choices": [
+       "0",
+       "1",
+       "t",
+       "There is none"
+      ],
+      "correct": 0,
+      "hint": "Compute |F(t, x) − F(t, y)|.",
+      "explain": "|F(t, x) − F(t, y)| = 0 for all x and y.",
+      "ladder": [
+       {
+        "prompt": "Compute |F(t, x) − F(t, y)|.",
+        "answer": "|t + cos t − t − cos t| = 0."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = t + cos t. What do you expect its solutions to do in the long run?",
+   "prompt": "Look only at ẋ = t + cos t. A solution starts at x(0) = 0. What will it do in the long run?",
+   "choices": [
+    "Grow without bound",
+    "Settle at a constant value",
+    "Oscillate for ever around 0",
+    "Decrease without bound"
+   ],
+   "correct": 0,
    "revealTopic": 1,
-   "reveal": "A constant solution would require t + cos t to vanish for every t. No such solution exists."
-  }
+   "reveal": "The solution is x(t) = t²/2 + sin t. The t²/2 term wins: x grows without bound, with a small wobble from sin t."
+  },
+  "draft": true
  },
  {
   "id": "exponential-growth",
@@ -726,48 +1704,284 @@ window.SEEDS = [
   },
   "meaning": "In suitable units the instantaneous growth rate equals the current amount.",
   "topics": {
-   "1": {
+   "0": {
+    "know": "First order, linear and autonomous: the rate equals the current value.",
     "questions": [
      {
-      "id": "exponential-growth-1",
+      "id": "eg-kind",
       "kind": "one",
-      "prompt": "What is the effect of waiting one time unit from any time t?",
+      "prompt": "What kind of equation is ẋ = x?",
       "choices": [
-       "Add e to x(t).",
-       "Multiply x(t) by e.",
-       "Double x(t)."
+       "First order, linear, autonomous",
+       "First order, nonlinear, autonomous",
+       "First order, linear, non-autonomous",
+       "Second order, linear"
       ],
-      "correct": 1,
-      "explain": "Each solution has the form x(t) = C exp(t), so x(t + 1) = e x(t).",
-      "ladder": []
+      "correct": 0,
+      "hint": "Check the order, linearity in x, and whether t appears.",
+      "explain": "Only ẋ appears, the right-hand side x is linear, and t does not appear on the right.",
+      "ladder": [
+       {
+        "prompt": "Is the right-hand side linear in x?",
+        "choices": [
+         "Yes",
+         "No"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Does it depend on t?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "eg-slope",
+      "kind": "one",
+      "prompt": "Where does a solution graph have slope 5?",
+      "choices": [
+       "Where x = 5",
+       "At t = 5",
+       "At t = ln 5",
+       "Nowhere"
+      ],
+      "correct": 0,
+      "hint": "The slope equals the height.",
+      "explain": "The slope ẋ equals the current value x, so the slope is 5 exactly where the graph passes height 5.",
+      "ladder": [
+       {
+        "prompt": "What is ẋ when x = 5?",
+        "answer": "5."
+       }
+      ]
      }
-    ],
-    "know": "Each solution has the form x(t) = C exp(t), so x(t + 1) = e x(t)."
+    ]
+   },
+   "1": {
+    "know": "x(t) = x₀eᵗ: waiting one unit of time multiplies x by e, and x doubles every ln 2.",
+    "questions": [
+     {
+      "id": "eg-sol",
+      "kind": "one",
+      "prompt": "Which function solves ẋ = x with x(0) = x₀?",
+      "choices": [
+       "x₀eᵗ",
+       "eᵗ + x₀",
+       "x₀e^{−t}",
+       "x₀ + t"
+      ],
+      "correct": 0,
+      "hint": "Separate and integrate.",
+      "explain": "Separating variables for x ≠ 0 gives ln|x| = t + C, so x = Aeᵗ, and A = x₀.",
+      "ladder": [
+       {
+        "prompt": "Separate and integrate dx/x = dt.",
+        "answer": "ln|x| = t + C, so x = Aeᵗ."
+       },
+       {
+        "prompt": "Use x(0) = x₀.",
+        "answer": "A = x₀."
+       }
+      ]
+     },
+     {
+      "id": "eg-wait",
+      "kind": "one",
+      "prompt": "What is the effect of waiting one time unit, from any time t?",
+      "choices": [
+       "x is multiplied by e",
+       "e is added to x",
+       "x doubles",
+       "It depends on t"
+      ],
+      "correct": 0,
+      "hint": "Compare x(t + 1) with x(t).",
+      "explain": "x(t + 1) = x₀e^{t+1} = e · x(t).",
+      "ladder": [
+       {
+        "prompt": "Compute x(t + 1)/x(t).",
+        "answer": "e^{t+1}/eᵗ = e."
+       }
+      ]
+     },
+     {
+      "id": "eg-double",
+      "kind": "one",
+      "prompt": "How long does a positive solution take to double?",
+      "choices": [
+       "ln 2",
+       "2",
+       "1/2",
+       "It depends on x₀"
+      ],
+      "correct": 0,
+      "hint": "Solve eᵀ = 2.",
+      "explain": "Doubling means eᵀ = 2, so T = ln 2, whatever x₀ is.",
+      "ladder": [
+       {
+        "prompt": "Solve eᵀ = 2.",
+        "answer": "T = ln 2 ≈ 0.69."
+       }
+      ]
+     }
+    ]
    },
    "2": {
+    "know": "The only equilibrium is 0.",
     "questions": [
      {
-      "id": "exponential-growth-0",
+      "id": "eg-eq",
+      "kind": "one",
+      "prompt": "Which constant functions solve ẋ = x?",
+      "choices": [
+       "Only x ≡ 0",
+       "Every constant",
+       "x ≡ 1",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "A constant has zero derivative.",
+      "explain": "A constant solution has ẋ = 0, so x = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve x = 0.",
+        "answer": "x = 0 is the only possibility."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "The arrows point away from 0 on both sides: 0 is unstable.",
+    "questions": [
+     {
+      "id": "eg-arrows",
+      "kind": "arrows",
+      "prompt": "Set the direction of motion on each side of 0.",
+      "intervals": [
+       "x < 0",
+       "x > 0"
+      ],
+      "correct": "←→",
+      "hint": "The rate has the sign of x.",
+      "explain": "For x > 0 the rate is positive and for x < 0 it is negative: both arrows point away from 0.",
+      "ladder": [
+       {
+        "prompt": "Sign of the rate for x < 0?",
+        "choices": [
+         "Negative: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "eg-neg",
       "kind": "one",
       "prompt": "Start at x(0) = −2. What happens as time increases?",
       "choices": [
-       "The solution increases to zero.",
-       "The solution crosses zero.",
-       "The solution becomes more negative."
+       "The solution becomes more and more negative",
+       "It increases to 0",
+       "It crosses 0"
       ],
-      "correct": 2,
-      "explain": "Here x(t) = −2 exp(t). Its derivative stays negative and its magnitude grows.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Write the solution.",
+      "explain": "Here x(t) = −2eᵗ: it stays negative and its size grows.",
+      "ladder": [
+       {
+        "prompt": "Write the solution.",
+        "answer": "x(t) = −2eᵗ."
+       }
+      ]
      }
-    ],
-    "know": "Here x(t) = −2 exp(t)."
+    ]
+   },
+   "5": {
+    "know": "F(x) = x is globally Lipschitz: solutions exist for all t and never cross; they grow without bound but never explode.",
+    "questions": [
+     {
+      "id": "eg-global",
+      "kind": "one",
+      "prompt": "Which is true of x₀eᵗ with x₀ ≠ 0?",
+      "choices": [
+       "It is defined for all t; it grows without bound but is finite at every time",
+       "It becomes infinite at a finite time",
+       "It is defined only for t ≥ 0"
+      ],
+      "correct": 0,
+      "hint": "Is F globally Lipschitz?",
+      "explain": "F(x) = x is globally Lipschitz with constant 1, so solutions exist for all t. eᵗ is finite at every t.",
+      "ladder": [
+       {
+        "prompt": "What is |F(x) − F(y)| for F(x) = x?",
+        "answer": "|x − y|: Lipschitz constant 1 on all of ℝ."
+       }
+      ]
+     },
+     {
+      "id": "eg-two",
+      "kind": "one",
+      "prompt": "Two solutions start at 1 and at 2. How do they compare later?",
+      "choices": [
+       "The second is always exactly twice the first",
+       "They meet at t = ln 2",
+       "The first overtakes the second"
+      ],
+      "correct": 0,
+      "hint": "Write both solutions.",
+      "explain": "eᵗ and 2eᵗ: the ratio stays 2. By uniqueness they could never meet anyway.",
+      "ladder": [
+       {
+        "prompt": "Write both solutions.",
+        "answer": "eᵗ and 2eᵗ."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "F′(0) = 1 > 0: the equilibrium 0 is unstable.",
+    "questions": [
+     {
+      "id": "eg-lin",
+      "kind": "one",
+      "prompt": "What does F′(0) say about the equilibrium 0 of ẋ = x?",
+      "choices": [
+       "F′(0) = 1 > 0, so 0 is unstable",
+       "F′(0) = 0, so linearization says nothing",
+       "F′(0) = 1, so 0 is stable"
+      ],
+      "correct": 0,
+      "hint": "Differentiate F(x) = x.",
+      "explain": "F′(x) = 1 everywhere. A positive derivative at an equilibrium means nearby solutions move away.",
+      "ladder": [
+       {
+        "prompt": "What is F′(x)?",
+        "answer": "1."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = x. What do you expect its solutions to do in the long run?",
-   "revealTopic": 2,
-   "reveal": "The origin is the only equilibrium and is unstable."
-  }
+   "prompt": "Look only at ẋ = x. A solution starts at x(0) = 0.01. What will it do in the long run?",
+   "choices": [
+    "Grow without bound",
+    "Level off at a constant",
+    "Decay to 0",
+    "Become infinite at a finite time"
+   ],
+   "correct": 0,
+   "revealTopic": 1,
+   "reveal": "The solution is 0.01eᵗ: it is multiplied by e every unit of time, grows without bound, but is finite at every time."
+  },
+  "draft": true
  },
  {
   "id": "harvest",
@@ -793,48 +2007,297 @@ window.SEEDS = [
   },
   "meaning": "A population grows logistically while k > 0 units are removed per unit time. The population interpretation ends if the solution reaches zero.",
   "topics": {
-   "2": {
+   "0": {
+    "know": "Logistic growth x(1 − x) minus a constant harvest k: first order, autonomous, nonlinear.",
     "questions": [
      {
-      "id": "harvest-0",
+      "id": "hv-kind",
       "kind": "one",
-      "prompt": "What is the largest constant harvest compatible with a positive equilibrium?",
+      "prompt": "What kind of equation is ẋ = x(1 − x) − k?",
       "choices": [
-       "1/2",
-       "1",
+       "First order, autonomous, nonlinear",
+       "First order, autonomous, linear",
+       "First order, non-autonomous",
+       "Second order"
+      ],
+      "correct": 0,
+      "hint": "Check the order, whether t appears, and linearity.",
+      "explain": "Only ẋ appears, t does not appear on the right, and the right-hand side contains x².",
+      "ladder": [
+       {
+        "prompt": "Expand the right-hand side.",
+        "answer": "x − x² − k: the x² term makes it nonlinear."
+       }
+      ]
+     },
+     {
+      "id": "hv-half",
+      "kind": "one",
+      "prompt": "What is the rate ẋ when x = 1/2?",
+      "choices": [
+       "1/4 − k",
+       "1/2 − k",
+       "−k",
        "1/4"
       ],
-      "correct": 2,
-      "explain": "At equilibrium, k = x(1 − x) = 1/4 − (x − 1/2)². The largest possible value is 1/4.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Substitute x = 1/2.",
+      "explain": "(1/2)(1 − 1/2) − k = 1/4 − k.",
+      "ladder": [
+       {
+        "prompt": "Compute x(1 − x) at x = 1/2.",
+        "answer": "1/4."
+       }
+      ]
      }
-    ],
-    "know": "At equilibrium, k = x(1 − x) = 1/4 − (x − 1/2)²."
+    ]
    },
-   "3": {
+   "2": {
+    "know": "The equilibria (1 ± √(1 − 4k))/2 exist exactly when k ≤ 1/4; they merge at 1/2 when k = 1/4.",
     "questions": [
      {
-      "id": "harvest-1",
+      "id": "hv-eq",
+      "kind": "one",
+      "prompt": "For 0 < k < 1/4, what are the equilibria?",
+      "choices": [
+       "(1 ± √(1 − 4k))/2",
+       "0 and 1",
+       "Only 1/2",
+       "There are none"
+      ],
+      "correct": 0,
+      "hint": "Write the equation for an equilibrium as a quadratic.",
+      "explain": "x(1 − x) − k = 0 means x² − x + k = 0, so x = (1 ± √(1 − 4k))/2. Both are real and distinct when 1 − 4k > 0.",
+      "ladder": [
+       {
+        "prompt": "Rewrite x(1 − x) − k = 0 as a quadratic equation.",
+        "answer": "x² − x + k = 0."
+       },
+       {
+        "prompt": "Apply the quadratic formula.",
+        "answer": "x = (1 ± √(1 − 4k))/2."
+       }
+      ]
+     },
+     {
+      "id": "hv-max",
+      "kind": "one",
+      "prompt": "What is the largest constant harvest k compatible with an equilibrium?",
+      "choices": [
+       "1/4",
+       "1/2",
+       "1",
+       "There is no largest"
+      ],
+      "correct": 0,
+      "hint": "At an equilibrium, k = x(1 − x).",
+      "explain": "At an equilibrium k = x(1 − x) = 1/4 − (x − 1/2)², which is at most 1/4.",
+      "ladder": [
+       {
+        "prompt": "What is the largest value of x(1 − x)?",
+        "answer": "1/4, at x = 1/2."
+       }
+      ]
+     },
+     {
+      "id": "hv-none",
+      "kind": "one",
+      "prompt": "For k > 1/4, what is true?",
+      "choices": [
+       "There are no equilibria and ẋ < 0 everywhere",
+       "There is one equilibrium at 1/2",
+       "There are two equilibria",
+       "Every x is an equilibrium"
+      ],
+      "correct": 0,
+      "hint": "Compare the largest value of x(1 − x) with k.",
+      "explain": "x(1 − x) ≤ 1/4 < k, so the rate x(1 − x) − k is negative for every x.",
+      "ladder": [
+       {
+        "prompt": "Bound x(1 − x) − k from above.",
+        "answer": "x(1 − x) − k ≤ 1/4 − k < 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "For k < 1/4 the lower equilibrium repels and the upper one attracts; populations starting below the lower one collapse.",
+    "questions": [
+     {
+      "id": "hv-arrows",
+      "kind": "arrows",
+      "prompt": "Take k = 3/16, so the equilibria are 1/4 and 3/4. Set the arrows.",
+      "intervals": [
+       "x < 1/4",
+       "1/4 < x < 3/4",
+       "x > 3/4"
+      ],
+      "correct": "←→←",
+      "hint": "Evaluate the rate at one point of each interval.",
+      "explain": "The rate is a downward parabola minus a constant, with zeros at 1/4 and 3/4: negative outside them, positive between them.",
+      "ladder": [
+       {
+        "prompt": "The rate at x = 0?",
+        "choices": [
+         "−3/16: move left",
+         "3/16: move right"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "The rate at x = 1/2?",
+        "choices": [
+         "1/4 − 3/16 = 1/16: move right",
+         "Negative: move left"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "The rate at x = 1?",
+        "choices": [
+         "−3/16: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "hv-survive",
+      "kind": "one",
+      "prompt": "With k = 3/16, which initial populations survive, staying positive for ever?",
+      "choices": [
+       "x₀ > 1/4",
+       "x₀ > 3/4",
+       "Every x₀ > 0",
+       "x₀ > 1/2"
+      ],
+      "correct": 0,
+      "hint": "Use the arrows.",
+      "explain": "Above 1/4 solutions move toward 3/4 and stay positive. At 1/4 the population stays constant, which also survives, but the slightest loss sends it down. Below 1/4 it decreases and reaches 0.",
+      "ladder": [
+       {
+        "prompt": "Where does a solution starting at 0.2 go?",
+        "answer": "Left: it decreases and reaches 0."
+       },
+       {
+        "prompt": "Where does a solution starting at 0.3 go?",
+        "answer": "Right, toward 3/4."
+       }
+      ]
+     },
+     {
+      "id": "hv-quarter",
       "kind": "one",
       "prompt": "At k = 1/4, which initial populations approach 1/2 from above?",
       "choices": [
-       "Every x₀ > 1/2.",
-       "Only x₀ = 1.",
-       "Every 0 < x₀ < 1/2."
+       "Every x₀ > 1/2",
+       "Only x₀ = 1",
+       "Every 0 < x₀ < 1/2"
       ],
       "correct": 0,
-      "explain": "Here ẋ = −(x − 1/2)². A solution above 1/2 decreases, stays above 1/2 by uniqueness, and can have no other limiting value.",
-      "ladder": []
+      "hint": "Write the rate as a square.",
+      "explain": "At k = 1/4 the rate is −(x − 1/2)² ≤ 0. A solution above 1/2 decreases, cannot cross the equilibrium 1/2, and tends to it. Below 1/2 solutions decrease away from it.",
+      "ladder": [
+       {
+        "prompt": "Rewrite x(1 − x) − 1/4.",
+        "answer": "−(x − 1/2)²."
+       },
+       {
+        "prompt": "What sign does the rate have on either side of 1/2?",
+        "answer": "Negative on both sides: solutions move left everywhere except at 1/2."
+       }
+      ]
      }
-    ],
-    "know": "Here ẋ = −(x − 1/2)²."
+    ]
+   },
+   "5": {
+    "know": "A collapsing population reaches 0 in finite time: the rate stays below a negative constant.",
+    "questions": [
+     {
+      "id": "hv-finite",
+      "kind": "one",
+      "prompt": "For k > 1/4, does the population reach 0 at a finite time?",
+      "choices": [
+       "Yes: ẋ ≤ 1/4 − k < 0, so x(t) ≤ x₀ − (k − 1/4)t",
+       "No, it approaches 0 only as t → ∞",
+       "No, it stops at 1/2"
+      ],
+      "correct": 0,
+      "hint": "Integrate the bound on ẋ.",
+      "explain": "Integrating ẋ ≤ 1/4 − k gives x(t) ≤ x₀ − (k − 1/4)t, which is 0 by time x₀/(k − 1/4).",
+      "ladder": [
+       {
+        "prompt": "Bound ẋ from above.",
+        "answer": "ẋ = x(1 − x) − k ≤ 1/4 − k."
+       },
+       {
+        "prompt": "Integrate from 0 to t.",
+        "answer": "x(t) ≤ x₀ − (k − 1/4)t."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "F′(x) = 1 − 2x: the upper equilibrium has F′ < 0 (asymptotically stable), the lower F′ > 0 (unstable); at k = 1/4, F′(1/2) = 0.",
+    "questions": [
+     {
+      "id": "hv-lin",
+      "kind": "one",
+      "prompt": "With k = 3/16, what is F′ at the equilibria 1/4 and 3/4?",
+      "choices": [
+       "1/2 and −1/2",
+       "−1/2 and 1/2",
+       "0 and 0",
+       "1 and −1"
+      ],
+      "correct": 0,
+      "hint": "Differentiate F(x) = x − x² − k.",
+      "explain": "F′(x) = 1 − 2x, so F′(1/4) = 1/2 > 0 (unstable) and F′(3/4) = −1/2 < 0 (asymptotically stable).",
+      "ladder": [
+       {
+        "prompt": "Differentiate F(x) = x − x² − k.",
+        "answer": "F′(x) = 1 − 2x."
+       }
+      ]
+     },
+     {
+      "id": "hv-degenerate",
+      "kind": "one",
+      "prompt": "At k = 1/4 the only equilibrium is 1/2. What does linearization say?",
+      "choices": [
+       "Nothing: F′(1/2) = 0",
+       "It is asymptotically stable",
+       "It is unstable"
+      ],
+      "correct": 0,
+      "hint": "Compute F′(1/2).",
+      "explain": "F′(1/2) = 0, so the linear test is inconclusive. The phase line shows it attracts from above and repels below.",
+      "ladder": [
+       {
+        "prompt": "Compute F′(1/2).",
+        "answer": "1 − 1 = 0."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = x(1 − x) − k. What do you expect its solutions to do in the long run?",
+   "prompt": "Look only at ẋ = x(1 − x) − k, with k = 0.3. A population starts at x(0) = 0.9. What will it do in the long run?",
+   "choices": [
+    "Decrease and reach 0 at a finite time",
+    "Settle at a positive level",
+    "Oscillate",
+    "Grow without bound"
+   ],
+   "correct": 0,
    "revealTopic": 3,
-   "reveal": "For 0 < k < 1/4 the roots are (1 ± √(1 − 4k))/2. They merge at 1/2 when k = 1/4 and disappear for larger k."
-  }
+   "reveal": "With k = 0.3 > 1/4 the rate is at most 1/4 − 0.3 = −0.05 everywhere, so the population decreases at least that fast and reaches 0 in finite time."
+  },
+  "draft": true
  },
  {
   "id": "linear-saddle",
@@ -860,48 +2323,303 @@ window.SEEDS = [
   },
   "meaning": "Two independent modes evolve at opposite rates. This is the simplest example of a saddle.",
   "topics": {
-   "4": {
+   "0": {
+    "know": "Two decoupled linear equations: x and y evolve independently.",
     "questions": [
      {
-      "id": "linear-saddle-1",
+      "id": "ls-decoupled",
+      "kind": "one",
+      "prompt": "Which statement about ẋ = x, ẏ = −y is true?",
+      "choices": [
+       "Each coordinate evolves on its own: the equations are decoupled",
+       "x and y must be solved together",
+       "It is a second-order equation",
+       "It is non-autonomous"
+      ],
+      "correct": 0,
+      "hint": "Which variables appear in each equation?",
+      "explain": "ẋ involves only x and ẏ involves only y.",
+      "ladder": [
+       {
+        "prompt": "Does ẋ depend on y?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "x = x₀eᵗ and y = y₀e^{−t}, so xy is constant: trajectories lie on hyperbolas.",
+    "questions": [
+     {
+      "id": "ls-sol",
+      "kind": "one",
+      "prompt": "Which is the solution starting at (x₀, y₀)?",
+      "choices": [
+       "x = x₀eᵗ, y = y₀e^{−t}",
+       "x = x₀e^{−t}, y = y₀eᵗ",
+       "x = x₀ + t, y = y₀ − t",
+       "x = x₀eᵗ, y = y₀eᵗ"
+      ],
+      "correct": 0,
+      "hint": "Solve each equation on its own.",
+      "explain": "Each equation is a one-dimensional linear equation solved separately.",
+      "ladder": [
+       {
+        "prompt": "Solve ẋ = x.",
+        "answer": "x = x₀eᵗ."
+       },
+       {
+        "prompt": "Solve ẏ = −y.",
+        "answer": "y = y₀e^{−t}."
+       }
+      ]
+     },
+     {
+      "id": "ls-curve",
+      "kind": "one",
+      "prompt": "Along a solution, what is x(t)y(t)?",
+      "choices": [
+       "The constant x₀y₀",
+       "x₀y₀e^{2t}",
+       "0",
+       "x₀ + y₀"
+      ],
+      "correct": 0,
+      "hint": "Multiply the two formulas.",
+      "explain": "x₀eᵗ · y₀e^{−t} = x₀y₀: trajectories lie on hyperbolas xy = const, or on the axes.",
+      "ladder": [
+       {
+        "prompt": "Multiply x₀eᵗ by y₀e^{−t}.",
+        "answer": "x₀y₀."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is the origin.",
+    "questions": [
+     {
+      "id": "ls-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "Only the origin",
+       "The whole x-axis",
+       "The whole y-axis",
+       "Both axes"
+      ],
+      "correct": 0,
+      "hint": "Both components must vanish.",
+      "explain": "x = 0 and −y = 0 must both hold.",
+      "ladder": [
+       {
+        "prompt": "Which conditions must hold?",
+        "answer": "x = 0 and y = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "Trajectories are hyperbolas xy = const; both axes are invariant, toward the origin on the y-axis and away on the x-axis.",
+    "questions": [
+     {
+      "id": "ls-axes",
+      "kind": "one",
+      "prompt": "Which lines are made of trajectories (invariant)?",
+      "choices": [
+       "Both axes",
+       "Only the x-axis",
+       "Only the line y = x",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Start on an axis and see what happens.",
+      "explain": "If y₀ = 0 then y stays 0, and if x₀ = 0 then x stays 0.",
+      "ladder": [
+       {
+        "prompt": "Start at (x₀, 0). What is y(t)?",
+        "answer": "0 for every t: the solution stays on the x-axis."
+       }
+      ]
+     },
+     {
+      "id": "ls-shape",
+      "kind": "one",
+      "prompt": "What do the other trajectories look like?",
+      "choices": [
+       "Branches of hyperbolas xy = const",
+       "Circles",
+       "Straight lines through the origin",
+       "Spirals"
+      ],
+      "correct": 0,
+      "hint": "Use the quantity that stays constant.",
+      "explain": "xy is constant along every solution, and each quadrant contains one branch of each hyperbola.",
+      "ladder": [
+       {
+        "prompt": "What stays constant along solutions?",
+        "answer": "xy."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "xy is a conserved quantity of the saddle.",
+    "questions": [
+     {
+      "id": "ls-conserved",
       "kind": "one",
       "prompt": "On a trajectory with x₀y₀ ≠ 0, which quantity stays constant?",
       "choices": [
+       "xy",
        "x + y",
        "x² + y²",
-       "xy"
+       "x/y"
       ],
-      "correct": 2,
-      "explain": "The product rule gives d(xy)/dt = xy + x(−y) = 0.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Differentiate each candidate along a solution.",
+      "explain": "d/dt (xy) = ẋy + xẏ = xy − xy = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute d/dt (xy).",
+        "answer": "ẋy + xẏ = xy + x(−y) = 0."
+       }
+      ]
      }
-    ],
-    "know": "The product rule gives d(xy)/dt = xy + x(−y) = 0."
+    ]
    },
    "6": {
+    "know": "A = diag(1, −1): eigenvalues 1 and −1, a saddle. The y-axis is the stable line, the x-axis the unstable line, and det e^{tA} = 1.",
     "questions": [
      {
-      "id": "linear-saddle-0",
+      "id": "ls-eig",
       "kind": "one",
-      "prompt": "Which initial states approach (0, 0) as t tends to infinity?",
+      "prompt": "What are the eigenvalues of A = (1 0 ; 0 −1), and what kind of equilibrium is the origin?",
       "choices": [
-       "All points on the x-axis.",
-       "All points on the y-axis.",
-       "All points with x₀y₀ < 0."
+       "1 and −1: a saddle",
+       "1 and 1: a source",
+       "±i: a center",
+       "−1 and −1: a sink"
       ],
-      "correct": 1,
-      "explain": "The coordinates are x₀ exp(t) and y₀ exp(−t). Both tend to zero exactly when x₀ = 0.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Read the eigenvalues off a diagonal matrix.",
+      "explain": "A is diagonal, so its eigenvalues are its diagonal entries. Real eigenvalues of opposite signs give a saddle.",
+      "ladder": [
+       {
+        "prompt": "What are the eigenvalues of a diagonal matrix?",
+        "answer": "Its diagonal entries: 1 and −1."
+       }
+      ]
+     },
+     {
+      "id": "ls-stable",
+      "kind": "one",
+      "prompt": "Which initial states approach (0, 0) as t → ∞?",
+      "choices": [
+       "All points of the y-axis",
+       "All points of the x-axis",
+       "All points with x₀y₀ < 0",
+       "All points"
+      ],
+      "correct": 0,
+      "hint": "When does x₀eᵗ tend to 0?",
+      "explain": "x₀eᵗ → 0 only if x₀ = 0. Then y₀e^{−t} → 0 for every y₀.",
+      "ladder": [
+       {
+        "prompt": "When does x₀eᵗ → 0?",
+        "answer": "Only when x₀ = 0."
+       }
+      ]
+     },
+     {
+      "id": "ls-det",
+      "kind": "one",
+      "prompt": "What is det e^{tA}?",
+      "choices": [
+       "1",
+       "e^{2t}",
+       "eᵗ",
+       "0"
+      ],
+      "correct": 0,
+      "hint": "Use det e^{tA} = e^{t · trace A}.",
+      "explain": "e^{tA} = diag(eᵗ, e^{−t}), whose determinant is 1. Equivalently e^{t · trace A} with trace A = 0. Areas are preserved even though the flow stretches and squeezes.",
+      "ladder": [
+       {
+        "prompt": "What is trace A?",
+        "answer": "1 + (−1) = 0."
+       }
+      ]
      }
-    ],
-    "know": "The coordinates are x₀ exp(t) and y₀ exp(−t)."
+    ]
+   },
+   "9": {
+    "know": "The ω-limit set of a point on the y-axis is the origin; for every other point except the origin it is empty.",
+    "questions": [
+     {
+      "id": "ls-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of (1, 1)?",
+      "choices": [
+       "The empty set",
+       "The origin",
+       "The x-axis",
+       "The hyperbola xy = 1"
+      ],
+      "correct": 0,
+      "hint": "Does the solution stay bounded?",
+      "explain": "x(t) = eᵗ → ∞, so the solution leaves every bounded set and has no limit points as t → ∞.",
+      "ladder": [
+       {
+        "prompt": "What does x(t) do?",
+        "answer": "x(t) = eᵗ → ∞."
+       }
+      ]
+     },
+     {
+      "id": "ls-omega-y",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of (0, 1)?",
+      "choices": [
+       "The origin",
+       "The empty set",
+       "The y-axis",
+       "The point (0, 1)"
+      ],
+      "correct": 0,
+      "hint": "Write the solution.",
+      "explain": "The solution (0, e^{−t}) tends to the origin.",
+      "ladder": [
+       {
+        "prompt": "Write the solution from (0, 1).",
+        "answer": "(0, e^{−t})."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = x,  ẏ = −y. What do you expect its solutions to do in the long run?",
-   "revealTopic": 6,
-   "reveal": "The origin is a hyperbolic saddle. The y-axis is its stable line and the x-axis is its unstable line."
-  }
+   "prompt": "Look only at ẋ = x, ẏ = −y. A solution starts at (1, 1). What will it do in the long run?",
+   "choices": [
+    "Move off to infinity, ever closer to the x-axis",
+    "Come to rest at the origin",
+    "Circle the origin",
+    "Stay at (1, 1)"
+   ],
+   "correct": 0,
+   "revealTopic": 1,
+   "reveal": "x = eᵗ grows and y = e^{−t} shrinks: the solution runs off to the right along the hyperbola xy = 1, approaching the x-axis."
+  },
+  "draft": true
  },
  {
   "id": "free-fall",
@@ -929,48 +2647,276 @@ window.SEEDS = [
   },
   "meaning": "A particle moves vertically under gravity. Height x is measured upward and gravitational acceleration g is positive.",
   "topics": {
-   "3": {
+   "0": {
+    "know": "The system is ẍ = −g written as a first-order system; the state is (x, v).",
     "questions": [
      {
-      "id": "free-fall-0",
+      "id": "ff-second",
       "kind": "one",
-      "prompt": "At the highest point of a toss the velocity is zero. What is the phase vector there?",
+      "prompt": "Which second-order equation is equivalent?",
+      "choices": [
+       "ẍ = −g",
+       "ẍ = −gx",
+       "ẋ = −g",
+       "ẍ = g"
+      ],
+      "correct": 0,
+      "hint": "Differentiate the first equation.",
+      "explain": "Differentiate ẋ = v: ẍ = v̇ = −g.",
+      "ladder": [
+       {
+        "prompt": "Differentiate ẋ = v.",
+        "answer": "ẍ = v̇ = −g."
+       }
+      ]
+     },
+     {
+      "id": "ff-state",
+      "kind": "one",
+      "prompt": "What do you need to know at t = 0 to predict the motion?",
+      "choices": [
+       "The height and the velocity",
+       "Only the height",
+       "Only the velocity",
+       "The height, velocity and acceleration"
+      ],
+      "correct": 0,
+      "hint": "How many first-order equations are there?",
+      "explain": "The system is first order in (x, v): one point of the plane determines the future. The acceleration is always −g.",
+      "ladder": [
+       {
+        "prompt": "How many unknown functions does the system have?",
+        "answer": "Two: x and v."
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "v = v₀ − gt and x = x₀ + v₀t − gt²/2; the top is reached at t = v₀/g.",
+    "questions": [
+     {
+      "id": "ff-sol",
+      "kind": "one",
+      "prompt": "Which is the solution from (x₀, v₀)?",
+      "choices": [
+       "v = v₀ − gt, x = x₀ + v₀t − gt²/2",
+       "v = v₀e^{−gt}, x = x₀ + v₀t",
+       "v = v₀ − gt, x = x₀ − gt²/2",
+       "v = −gt, x = x₀ + v₀t"
+      ],
+      "correct": 0,
+      "hint": "Solve for v first.",
+      "explain": "Integrate v̇ = −g to get v, then integrate ẋ = v to get x.",
+      "ladder": [
+       {
+        "prompt": "Integrate v̇ = −g.",
+        "answer": "v = v₀ − gt."
+       },
+       {
+        "prompt": "Integrate ẋ = v₀ − gt.",
+        "answer": "x = x₀ + v₀t − gt²/2."
+       }
+      ]
+     },
+     {
+      "id": "ff-top",
+      "kind": "one",
+      "prompt": "Thrown up with v₀ > 0, when does the particle reach its highest point?",
+      "choices": [
+       "At t = v₀/g",
+       "At t = 2v₀/g",
+       "At t = v₀²/g",
+       "At t = g/v₀"
+      ],
+      "correct": 0,
+      "hint": "At the top the velocity is zero.",
+      "explain": "The height is largest when ẋ = v = 0, that is v₀ − gt = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve v₀ − gt = 0.",
+        "answer": "t = v₀/g."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "There are no equilibria: the acceleration is −g ≠ 0 at every state.",
+    "questions": [
+     {
+      "id": "ff-noeq",
+      "kind": "one",
+      "prompt": "Which states are equilibria?",
+      "choices": [
+       "None",
+       "v = 0",
+       "The origin",
+       "x = 0"
+      ],
+      "correct": 0,
+      "hint": "Look at the second equation.",
+      "explain": "An equilibrium needs v̇ = 0, but v̇ = −g ≠ 0 everywhere.",
+      "ladder": [
+       {
+        "prompt": "Can v̇ = −g be zero?",
+        "answer": "No, since g > 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "Trajectories are parabolas x = C − v²/(2g), opening toward negative x, traversed with v decreasing.",
+    "questions": [
+     {
+      "id": "ff-top-vec",
+      "kind": "one",
+      "prompt": "At the highest point of a toss the velocity is zero. What is the phase vector (ẋ, v̇) there?",
       "choices": [
        "(0, −g)",
        "(0, 0)",
-       "(−g, 0)"
+       "(−g, 0)",
+       "(g, 0)"
       ],
       "correct": 0,
-      "explain": "At v = 0 the height has zero instantaneous rate of change, while the velocity is decreasing at rate g.",
-      "ladder": []
+      "hint": "Evaluate (v, −g) at v = 0.",
+      "explain": "At v = 0 the height is momentarily not changing while the velocity decreases at rate g.",
+      "ladder": [
+       {
+        "prompt": "Evaluate (v, −g) when v = 0.",
+        "answer": "(0, −g)."
+       }
+      ]
+     },
+     {
+      "id": "ff-curves",
+      "kind": "one",
+      "prompt": "In the (x, v) plane, what are the trajectories?",
+      "choices": [
+       "Parabolas x = C − v²/(2g)",
+       "Straight lines",
+       "Circles",
+       "Hyperbolas"
+      ],
+      "correct": 0,
+      "hint": "Use the conserved quantity, or eliminate t from the solution.",
+      "explain": "v² + 2gx is constant, so x = C − v²/(2g).",
+      "ladder": [
+       {
+        "prompt": "Eliminate t: from v = v₀ − gt, t = (v₀ − v)/g. Substitute into x.",
+        "answer": "x = x₀ + (v₀² − v²)/(2g): a parabola in v."
+       }
+      ]
+     },
+     {
+      "id": "ff-dir",
+      "kind": "one",
+      "prompt": "In which direction does every trajectory move along v?",
+      "choices": [
+       "v always decreases",
+       "v always increases",
+       "v first increases, then decreases"
+      ],
+      "correct": 0,
+      "hint": "Look at the sign of v̇.",
+      "explain": "v̇ = −g < 0 at every state.",
+      "ladder": [
+       {
+        "prompt": "What is the sign of v̇?",
+        "answer": "Negative everywhere."
+       }
+      ]
      }
-    ],
-    "know": "At v = 0 the height has zero instantaneous rate of change, while the velocity is decreasing at rate g."
+    ]
    },
    "4": {
+    "know": "The energy v²/2 + gx is conserved; the highest point of a toss from x₀ is x₀ + v₀²/(2g).",
     "questions": [
      {
-      "id": "free-fall-1",
+      "id": "ff-energy",
       "kind": "one",
       "prompt": "Which expression has derivative zero along the flight?",
       "choices": [
-       "v + gx",
        "v² + 2gx",
-       "v² − 2gx"
+       "v + gx",
+       "v² − 2gx",
+       "x + v"
       ],
-      "correct": 1,
-      "explain": "Differentiate to get 2v(−g) + 2gv = 0. Each phase curve is one level set of this quantity.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Differentiate each candidate.",
+      "explain": "d/dt (v² + 2gx) = 2v(−g) + 2gv = 0. Each phase curve is a level set.",
+      "ladder": [
+       {
+        "prompt": "Compute d/dt (v² + 2gx).",
+        "answer": "2vv̇ + 2gẋ = −2gv + 2gv = 0."
+       }
+      ]
+     },
+     {
+      "id": "ff-height",
+      "kind": "one",
+      "prompt": "Using the energy, how high does a particle thrown from x₀ with speed v₀ > 0 rise?",
+      "choices": [
+       "To x₀ + v₀²/(2g)",
+       "To x₀ + v₀/g",
+       "To x₀ + v₀²/g",
+       "To x₀ + 2gv₀"
+      ],
+      "correct": 0,
+      "hint": "Compare the energy at the start with the energy at the top.",
+      "explain": "At the top v = 0, so v₀² + 2gx₀ = 2gx_top.",
+      "ladder": [
+       {
+        "prompt": "What is v at the top?",
+        "answer": "0."
+       },
+       {
+        "prompt": "Equate v₀² + 2gx₀ = 0 + 2gx_top.",
+        "answer": "x_top = x₀ + v₀²/(2g)."
+       }
+      ]
      }
-    ],
-    "know": "Differentiate to get 2v(−g) + 2gv = 0."
+    ]
+   },
+   "5": {
+    "know": "The vector field is affine, hence globally Lipschitz: every solution exists for all t.",
+    "questions": [
+     {
+      "id": "ff-global",
+      "kind": "one",
+      "prompt": "Is every solution defined for all real t?",
+      "choices": [
+       "Yes: the field is globally Lipschitz, and the solution is a polynomial in t",
+       "No: x becomes infinite at a finite time",
+       "Only for t ≥ 0"
+      ],
+      "correct": 0,
+      "hint": "Look at the explicit solution.",
+      "explain": "(v, −g) is affine in (x, v), so it is globally Lipschitz. The explicit solution is a polynomial, finite at every t.",
+      "ladder": [
+       {
+        "prompt": "Is x₀ + v₀t − gt²/2 finite at every t?",
+        "answer": "Yes: it is a polynomial."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = v,  v̇ = −g. What do you expect its solutions to do in the long run?",
-   "revealTopic": 3,
-   "reveal": "There is no equilibrium in the (x, v) plane because gravity gives a nonzero acceleration at every point."
-  }
+   "prompt": "Look only at ẋ = v, v̇ = −g. A particle starts at x = 0 moving up with v = 5. What will it do in the long run?",
+   "choices": [
+    "Rise, stop, and fall faster and faster for ever",
+    "Rise for ever",
+    "Come to rest",
+    "Bounce up and down"
+   ],
+   "correct": 0,
+   "revealTopic": 1,
+   "reveal": "v = 5 − gt decreases for ever, and x = 5t − gt²/2 rises to a top and then falls without bound. There is no ground in the equation."
+  },
+  "draft": true
  },
  {
   "id": "terminal-velocity",
@@ -998,48 +2944,222 @@ window.SEEDS = [
   },
   "meaning": "Gravity pulls downward and linear drag opposes velocity. The parameters g and c are positive.",
   "topics": {
-   "2": {
+   "0": {
+    "know": "First order, linear and autonomous; at v = 0 the particle accelerates downward at rate g.",
     "questions": [
      {
-      "id": "terminal-velocity-0",
+      "id": "tv-kind",
+      "kind": "one",
+      "prompt": "What kind of equation is v̇ = −g − cv?",
+      "choices": [
+       "First order, linear (affine), autonomous",
+       "First order, nonlinear",
+       "Second order",
+       "Non-autonomous"
+      ],
+      "correct": 0,
+      "hint": "Check the order, linearity, and whether t appears.",
+      "explain": "Only v̇ appears, the right-hand side is affine in v, and t does not appear.",
+      "ladder": [
+       {
+        "prompt": "Is −g − cv linear (affine) in v?",
+        "choices": [
+         "Yes",
+         "No"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "tv-start",
+      "kind": "one",
+      "prompt": "Dropped from rest, v = 0. What is v̇ at that moment?",
+      "choices": [
+       "−g",
+       "0",
+       "−c",
+       "g"
+      ],
+      "correct": 0,
+      "hint": "Substitute v = 0.",
+      "explain": "At v = 0 the drag term vanishes: only gravity acts.",
+      "ladder": [
+       {
+        "prompt": "Evaluate −g − cv at v = 0.",
+        "answer": "−g."
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "v(t) = −g/c + (v₀ + g/c)e^{−ct}.",
+    "questions": [
+     {
+      "id": "tv-sol",
+      "kind": "one",
+      "prompt": "Which is the solution with v(0) = v₀?",
+      "choices": [
+       "v = −g/c + (v₀ + g/c)e^{−ct}",
+       "v = v₀e^{−ct} − g/c",
+       "v = v₀ − gt",
+       "v = −g/c + v₀e^{ct}"
+      ],
+      "correct": 0,
+      "hint": "Shift v by its equilibrium.",
+      "explain": "Let u = v + g/c. Then u̇ = v̇ = −cu, so u = u₀e^{−ct} with u₀ = v₀ + g/c.",
+      "ladder": [
+       {
+        "prompt": "Let u = v + g/c. What equation does u satisfy?",
+        "answer": "u̇ = −g − c(u − g/c) = −cu."
+       },
+       {
+        "prompt": "Solve it and go back to v.",
+        "answer": "u = (v₀ + g/c)e^{−ct}, so v = −g/c + (v₀ + g/c)e^{−ct}."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is v = −g/c: gravity and drag balance.",
+    "questions": [
+     {
+      "id": "tv-eq",
       "kind": "one",
       "prompt": "When gravity and drag balance, what is the velocity?",
       "choices": [
+       "−g/c",
        "g/c",
        "−c/g",
-       "−g/c"
+       "0"
       ],
-      "correct": 2,
+      "correct": 0,
+      "hint": "Set the rate to zero.",
       "explain": "Set −g − cv = 0. The minus sign means the motion is downward.",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "Solve −g − cv = 0.",
+        "answer": "v = −g/c."
+       }
+      ]
      }
-    ],
-    "know": "Set −g − cv = 0."
+    ]
    },
    "3": {
+    "know": "The arrows point toward −g/c from both sides: it attracts every initial velocity.",
     "questions": [
      {
-      "id": "terminal-velocity-1",
+      "id": "tv-arrows",
+      "kind": "arrows",
+      "prompt": "Set the direction of change of v on each side of −g/c.",
+      "intervals": [
+       "v < −g/c",
+       "v > −g/c"
+      ],
+      "correct": "→←",
+      "hint": "Evaluate the rate at a point on each side.",
+      "explain": "−g − cv is a decreasing affine function vanishing at −g/c: positive below it, negative above it.",
+      "ladder": [
+       {
+        "prompt": "Sign of −g − cv at v = 0, above −g/c?",
+        "choices": [
+         "Negative: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "tv-fast",
       "kind": "one",
       "prompt": "Suppose the initial downward speed exceeds g/c. What happens next?",
       "choices": [
-       "The downward speed decreases toward g/c.",
-       "The downward speed increases without bound.",
-       "The velocity reaches zero and reverses direction."
+       "The downward speed decreases toward g/c",
+       "The downward speed increases without bound",
+       "The velocity reaches 0 and reverses"
       ],
       "correct": 0,
-      "explain": "In this case v < −g/c, so v̇ > 0. The velocity increases toward its negative equilibrium while the speed decreases.",
-      "ladder": []
+      "hint": "Which side of the equilibrium are you on?",
+      "explain": "Here v < −g/c, so v̇ > 0: v increases toward −g/c, so the speed decreases.",
+      "ladder": [
+       {
+        "prompt": "Downward speed greater than g/c means v < −g/c. What is the sign of v̇?",
+        "answer": "Positive."
+       }
+      ]
      }
-    ],
-    "know": "In this case v < −g/c, so v̇ > 0."
+    ]
+   },
+   "5": {
+    "know": "Solutions are unique, so the velocity never reaches −g/c exactly unless it starts there.",
+    "questions": [
+     {
+      "id": "tv-never",
+      "kind": "one",
+      "prompt": "Dropped from rest, does the particle ever reach exactly the terminal velocity?",
+      "choices": [
+       "No: it would have to meet the constant solution −g/c",
+       "Yes, at t = 1/c",
+       "Yes, at t = g/c"
+      ],
+      "correct": 0,
+      "hint": "Which solution has the value −g/c at all times?",
+      "explain": "If v(T) = −g/c, uniqueness would force v ≡ −g/c, contradicting v(0) = 0. The formula agrees: (g/c)e^{−ct} is never 0.",
+      "ladder": [
+       {
+        "prompt": "Which constant solution passes through −g/c?",
+        "answer": "v ≡ −g/c."
+       }
+      ]
+     }
+    ]
+   },
+   "8": {
+    "know": "V = (v + g/c)² satisfies V̇ = −2cV < 0 away from −g/c: a Lyapunov function proving asymptotic stability.",
+    "questions": [
+     {
+      "id": "tv-lyap",
+      "kind": "one",
+      "prompt": "Let V = (v + g/c)². What is V̇?",
+      "choices": [
+       "−2cV",
+       "−cV",
+       "2cV",
+       "0"
+      ],
+      "correct": 0,
+      "hint": "Factor −g − cv.",
+      "explain": "V̇ = 2(v + g/c)v̇ = 2(v + g/c)(−c)(v + g/c) = −2cV, since −g − cv = −c(v + g/c).",
+      "ladder": [
+       {
+        "prompt": "Factor −g − cv.",
+        "answer": "−c(v + g/c)."
+       },
+       {
+        "prompt": "Compute V̇ = 2(v + g/c)v̇.",
+        "answer": "−2c(v + g/c)² = −2cV."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at v̇ = −g − cv. What do you expect its solutions to do in the long run?",
-   "revealTopic": 3,
-   "reveal": "In velocity space the only equilibrium is v = −g/c. It attracts every initial velocity."
-  }
+   "prompt": "Look only at v̇ = −g − cv. A particle is dropped from rest, v(0) = 0. What will its velocity do in the long run?",
+   "choices": [
+    "Approach −g/c",
+    "Decrease without bound",
+    "Return to 0",
+    "Oscillate around −g/c"
+   ],
+   "correct": 0,
+   "revealTopic": 2,
+   "reveal": "Drag grows with speed until it balances gravity: v tends to the equilibrium −g/c, the terminal velocity."
+  },
+  "draft": true
  },
  {
   "id": "damped-spring",
@@ -1067,48 +3187,296 @@ window.SEEDS = [
   },
   "meaning": "A spring pulls a unit mass toward its rest position and friction opposes its velocity.",
   "topics": {
-   "3": {
+   "0": {
+    "know": "With v = ẋ the equation becomes ẋ = v, v̇ = −x − v.",
     "questions": [
      {
-      "id": "damped-spring-1",
+      "id": "ds-system",
+      "kind": "one",
+      "prompt": "With v = ẋ, which first-order system is equivalent to ẍ + ẋ + x = 0?",
+      "choices": [
+       "ẋ = v, v̇ = −x − v",
+       "ẋ = v, v̇ = x + v",
+       "ẋ = −x − v, v̇ = v",
+       "ẋ = v, v̇ = −x"
+      ],
+      "correct": 0,
+      "hint": "Solve the equation for ẍ.",
+      "explain": "v̇ = ẍ = −ẋ − x = −v − x.",
+      "ladder": [
+       {
+        "prompt": "Solve ẍ + ẋ + x = 0 for ẍ.",
+        "answer": "ẍ = −ẋ − x."
+       },
+       {
+        "prompt": "Replace ẍ by v̇ and ẋ by v.",
+        "answer": "v̇ = −v − x."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is (0, 0): the mass at rest at its rest position.",
+    "questions": [
+     {
+      "id": "ds-eq",
+      "kind": "one",
+      "prompt": "Which states are equilibria?",
+      "choices": [
+       "Only (0, 0)",
+       "Every point of the x-axis",
+       "Every point with v = −x",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Both components must vanish.",
+      "explain": "ẋ = v = 0 and v̇ = −x − v = 0 force x = v = 0.",
+      "ladder": [
+       {
+        "prompt": "ẋ = 0 gives v = 0. What does v̇ = 0 then give?",
+        "answer": "x = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "Trajectories spiral clockwise into the origin.",
+    "questions": [
+     {
+      "id": "ds-dir",
       "kind": "one",
       "prompt": "At (x, v) = (1, 0), which way does the trajectory point?",
       "choices": [
-       "Right.",
-       "Up.",
-       "Down."
+       "Down",
+       "Right",
+       "Up",
+       "Left"
       ],
-      "correct": 2,
-      "explain": "The phase vector (v, −x − v) equals (0, −1). Displacement is momentarily stationary while velocity starts decreasing.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Evaluate the vector field.",
+      "explain": "The phase vector (v, −x − v) equals (0, −1).",
+      "ladder": [
+       {
+        "prompt": "Evaluate (v, −x − v) at (1, 0).",
+        "answer": "(0, −1)."
+       }
+      ]
+     },
+     {
+      "id": "ds-spiral",
+      "kind": "one",
+      "prompt": "What do the trajectories look like?",
+      "choices": [
+       "Spirals into the origin",
+       "Closed curves around the origin",
+       "Straight lines into the origin",
+       "Spirals out to infinity"
+      ],
+      "correct": 0,
+      "hint": "Combine the direction of rotation with the loss of energy.",
+      "explain": "Energy decreases and the eigenvalues are complex with negative real part: trajectories wind round the origin while approaching it.",
+      "ladder": [
+       {
+        "prompt": "Does the motion go round the origin?",
+        "answer": "Yes: like the undamped spring, it turns clockwise."
+       },
+       {
+        "prompt": "Does the distance shrink?",
+        "answer": "Yes: energy decreases (see Energy)."
+       }
+      ]
      }
-    ],
-    "know": "The phase vector (v, −x − v) equals (0, −1)."
+    ]
    },
-   "8": {
+   "4": {
+    "know": "E = (x² + v²)/2 decreases: Ė = −v².",
     "questions": [
      {
-      "id": "damped-spring-0",
+      "id": "ds-energy",
       "kind": "one",
-      "prompt": "Let v = ẋ and E = (x² + v²)/2. How does energy change?",
+      "prompt": "Let E = (x² + v²)/2. What is Ė?",
       "choices": [
-       "Ė = −x²",
-       "Ė = −v²",
-       "Ė = 0"
+       "−v²",
+       "−x²",
+       "0",
+       "−(x² + v²)"
       ],
-      "correct": 1,
-      "explain": "Using v̇ = −x − v gives Ė = xv + v(−x − v) = −v².",
-      "ladder": []
+      "correct": 0,
+      "hint": "Differentiate E along a solution.",
+      "explain": "Ė = xẋ + vv̇ = xv + v(−x − v) = −v².",
+      "ladder": [
+       {
+        "prompt": "Compute Ė = xẋ + vv̇.",
+        "answer": "xv + v(−x − v) = −v²."
+       }
+      ]
+     },
+     {
+      "id": "ds-energy-meaning",
+      "kind": "one",
+      "prompt": "When is energy lost fastest?",
+      "choices": [
+       "When the speed |v| is largest",
+       "At the turning points",
+       "When x = 0 only",
+       "Never: energy is conserved"
+      ],
+      "correct": 0,
+      "hint": "Look at Ė = −v².",
+      "explain": "The loss rate v² is largest where the mass moves fastest; at the turning points v = 0 nothing is lost at that instant.",
+      "ladder": [
+       {
+        "prompt": "Where is v² largest?",
+        "answer": "Where the speed is largest."
+       }
+      ]
      }
-    ],
-    "know": "Using v̇ = −x − v gives Ė = xv + v(−x − v) = −v²."
+    ]
+   },
+   "6": {
+    "know": "The matrix (0 1 ; −1 −1) has trace −1, determinant 1 and eigenvalues (−1 ± i√3)/2: a stable focus.",
+    "questions": [
+     {
+      "id": "ds-eig",
+      "kind": "one",
+      "prompt": "What are the eigenvalues of A = (0 1 ; −1 −1)?",
+      "choices": [
+       "(−1 ± i√3)/2",
+       "−1 and 0",
+       "±i",
+       "(1 ± i√3)/2"
+      ],
+      "correct": 0,
+      "hint": "Use the trace and the determinant.",
+      "explain": "trace A = −1 and det A = 1, so λ² + λ + 1 = 0 and λ = (−1 ± √(1 − 4))/2.",
+      "ladder": [
+       {
+        "prompt": "Compute trace A and det A.",
+        "answer": "trace A = −1, det A = 0 · (−1) − 1 · (−1) = 1."
+       },
+       {
+        "prompt": "Solve λ² + λ + 1 = 0.",
+        "answer": "λ = (−1 ± i√3)/2."
+       }
+      ]
+     },
+     {
+      "id": "ds-type",
+      "kind": "one",
+      "prompt": "What kind of equilibrium is the origin?",
+      "choices": [
+       "A stable focus (spiral sink)",
+       "A stable node",
+       "A center",
+       "A saddle"
+      ],
+      "correct": 0,
+      "hint": "Real part and imaginary part of the eigenvalues.",
+      "explain": "Complex eigenvalues with negative real part −1/2 give a spiral sink.",
+      "ladder": [
+       {
+        "prompt": "Real part of the eigenvalues?",
+        "choices": [
+         "−1/2",
+         "0",
+         "1/2"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "ds-det",
+      "kind": "one",
+      "prompt": "What is det e^{tA}?",
+      "choices": [
+       "e^{−t}",
+       "1",
+       "e^{t}",
+       "e^{−t/2}"
+      ],
+      "correct": 0,
+      "hint": "Use det e^{tA} = e^{t · trace A}.",
+      "explain": "det e^{tA} = e^{t · trace A} = e^{−t}: areas in the phase plane shrink.",
+      "ladder": [
+       {
+        "prompt": "What is trace A?",
+        "answer": "−1."
+       }
+      ]
+     }
+    ]
+   },
+   "8": {
+    "know": "E is a Lyapunov function with Ė = −v² ≤ 0; by LaSalle the origin is asymptotically stable.",
+    "questions": [
+     {
+      "id": "ds-lyap",
+      "kind": "one",
+      "prompt": "Ė = −v² ≤ 0 but vanishes on the whole line v = 0. What can you conclude, using LaSalle's principle?",
+      "choices": [
+       "The origin is asymptotically stable",
+       "Only that the origin is stable",
+       "The origin is unstable",
+       "Nothing"
+      ],
+      "correct": 0,
+      "hint": "Which solutions can stay on the line v = 0?",
+      "explain": "Lyapunov gives stability. A solution staying in {v = 0} has v̇ = −x = 0, so x = 0: the largest invariant set in {Ė = 0} is the origin. LaSalle then gives convergence to it.",
+      "ladder": [
+       {
+        "prompt": "What does Ė ≤ 0 alone give?",
+        "answer": "Stability."
+       },
+       {
+        "prompt": "A solution stays on v = 0 for all time. What must x be?",
+        "answer": "v̇ = −x − v = −x must be 0, so x = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "9": {
+    "know": "Every ω-limit set is the origin.",
+    "questions": [
+     {
+      "id": "ds-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of any initial state?",
+      "choices": [
+       "The origin",
+       "A closed orbit",
+       "The empty set",
+       "The line v = 0"
+      ],
+      "correct": 0,
+      "hint": "Where do all solutions go?",
+      "explain": "Every solution converges to the origin, so its only limit point as t → ∞ is the origin.",
+      "ladder": [
+       {
+        "prompt": "Where does every solution go as t → ∞?",
+        "answer": "To the origin."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẍ + ẋ + x = 0. What do you expect its solutions to do in the long run?",
-   "revealTopic": 3,
-   "reveal": "The only rest state is (x, v) = (0, 0), where v = ẋ. It is an asymptotically stable focus."
-  }
+   "prompt": "Look only at ẍ + ẋ + x = 0. The mass is pulled to x = 1 and released from rest. What will it do in the long run?",
+   "choices": [
+    "Swing with shrinking swings and come to rest at 0",
+    "Swing for ever with the same swings",
+    "Return to 0 without swinging past it",
+    "Swing with growing swings"
+   ],
+   "correct": 0,
+   "revealTopic": 6,
+   "reveal": "The eigenvalues (−1 ± i√3)/2 have negative real part and nonzero imaginary part: the mass oscillates while its swings decay like e^{−t/2}."
+  },
+  "draft": true
  },
  {
   "id": "ideal-pendulum",
@@ -1189,21 +3557,21 @@ window.SEEDS = [
     ]
    },
    "2": {
-    "know": "The equilibria are (kπ, 0) for every integer k: hanging down for even k, upright for odd k.",
+    "know": "The equilibria are (nπ, 0) for every integer n: hanging down for even n, upright for odd n.",
     "questions": [
      {
       "id": "p-eq",
       "kind": "one",
       "prompt": "Which points are equilibria of θ̇ = v, v̇ = −sin θ?",
       "choices": [
-       "(kπ, 0) for every integer k",
+       "(nπ, 0) for every integer n",
        "Only (0, 0)",
-       "(kπ, kπ) for every integer k",
-       "(π/2 + kπ, 0) for every integer k"
+       "(nπ, nπ) for every integer n",
+       "(π/2 + nπ, 0) for every integer n"
       ],
       "correct": 0,
       "hint": "Both components of the vector field must vanish.",
-      "explain": "θ̇ = 0 forces v = 0, and v̇ = 0 forces sin θ = 0, so θ = kπ. There are infinitely many equilibria, but on the circle of angles only two: the bottom and the top.",
+      "explain": "θ̇ = 0 forces v = 0, and v̇ = 0 forces sin θ = 0, so θ = nπ. There are infinitely many equilibria, but on the circle of angles only two: the bottom and the top.",
       "ladder": [
        {
         "prompt": "An equilibrium needs θ̇ = 0. What does that say about v?",
@@ -1211,7 +3579,7 @@ window.SEEDS = [
        },
        {
         "prompt": "It also needs v̇ = 0. For which θ is sin θ = 0?",
-        "answer": "θ = kπ, k an integer."
+        "answer": "θ = nπ, n an integer."
        }
       ]
      },
@@ -1228,12 +3596,22 @@ window.SEEDS = [
       "correct": 1,
       "hint": "Where is the bob when θ = π?",
       "explain": "At θ = π the bob is directly above the pivot. Gravity exerts no torque there, so the pendulum can stay at rest, balanced on a knife edge.",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "Where is the bob when θ = 0?",
+        "answer": "Directly below the pivot."
+       },
+       {
+        "prompt": "And when θ = π, half a turn later?",
+        "answer": "Directly above the pivot."
+       }
+      ]
      },
      {
       "id": "p-unstable",
       "kind": "one",
       "prompt": "Which rest position is unstable to a small change in angle?",
+      "hint": "Push each rest position a little and see where gravity sends it.",
       "choices": [
        "θ = 0",
        "θ = π",
@@ -1241,8 +3619,17 @@ window.SEEDS = [
        "Neither"
       ],
       "correct": 1,
-      "explain": "A small push away from θ = π makes the pendulum fall away from it; near θ = 0 it only swings a little. (From the seed catalogue.)",
-      "ladder": []
+      "explain": "A small push away from θ = π makes the pendulum fall away from it; near θ = 0 it only swings a little.",
+      "ladder": [
+       {
+        "prompt": "Start at (π + 0.1, 0). What is v̇ = −sin θ there?",
+        "answer": "−sin(π + 0.1) = sin 0.1 > 0: v grows and θ moves further from π."
+       },
+       {
+        "prompt": "Start at (0.1, 0). What is v̇?",
+        "answer": "−sin 0.1 < 0: the pendulum is pushed back toward 0."
+       }
+      ]
      }
     ]
    },
@@ -1375,6 +3762,7 @@ window.SEEDS = [
       "id": "p-speed",
       "kind": "one",
       "prompt": "Start at the bottom. What initial speed puts the motion on the separatrix E = 2?",
+      "hint": "At the bottom, all the energy is kinetic.",
       "choices": [
        "v = 2",
        "v = 1",
@@ -1382,8 +3770,17 @@ window.SEEDS = [
        "v = 4"
       ],
       "correct": 0,
-      "explain": "At θ = 0, E = v²/2, so E = 2 gives v = 2. (From the seed catalogue.)",
-      "ladder": []
+      "explain": "At θ = 0, E = v²/2, so E = 2 gives v = 2.",
+      "ladder": [
+       {
+        "prompt": "At θ = 0, what is E = v²/2 + 1 − cos θ?",
+        "answer": "v²/2, since 1 − cos 0 = 0."
+       },
+       {
+        "prompt": "Solve v²/2 = 2 for v > 0.",
+        "answer": "v = 2."
+       }
+      ]
      }
     ]
    },
@@ -1423,7 +3820,16 @@ window.SEEDS = [
       "correct": 0,
       "hint": "What would uniqueness say if two solutions met?",
       "explain": "The constant solution (π, 0) passes through that point. If the separatrix arrived there at a finite time, two different solutions would agree at one moment, contradicting uniqueness. It only approaches (π, 0) as t → ∞.",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "Is the constant (π, 0) a solution?",
+        "answer": "Yes: θ̇ = 0 and v̇ = −sin π = 0."
+       },
+       {
+        "prompt": "If the separatrix reached (π, 0) at time T, what would uniqueness say?",
+        "answer": "It would coincide with the constant solution for all time, which it does not."
+       }
+      ]
      }
     ]
    },
@@ -1472,7 +3878,16 @@ window.SEEDS = [
       "correct": 0,
       "hint": "Near the top of a large swing the pendulum is almost at the upright equilibrium.",
       "explain": "Only small swings are close to the linear oscillator. A swing that almost reaches the top lingers near the slow upright point, so its period grows without bound as E → 2.",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "For small θ, which equation approximates θ̈ = −sin θ?",
+        "answer": "θ̈ = −θ, with period 2π."
+       },
+       {
+        "prompt": "Near the top (π, 0) the vector field is almost zero. What does that do to a swing that comes close to it?",
+        "answer": "It moves very slowly there, so the swing takes longer and longer as E → 2."
+       }
+      ]
      }
     ]
    },
@@ -1492,7 +3907,16 @@ window.SEEDS = [
       "correct": 0,
       "hint": "First row: derivatives of v; second row: derivatives of −sin θ.",
       "explain": "The rows are the gradients of the components: ∇v = (0, 1) and ∇(−sin θ) = (−cos θ, 0).",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "What is the gradient of the first component, v?",
+        "answer": "(∂v/∂θ, ∂v/∂v) = (0, 1)."
+       },
+       {
+        "prompt": "And of the second component, −sin θ?",
+        "answer": "(−cos θ, 0)."
+       }
+      ]
      },
      {
       "id": "p-saddle",
@@ -1594,7 +4018,16 @@ window.SEEDS = [
       "correct": 0,
       "hint": "Now v̇ = −sin θ − kv.",
       "explain": "V̇ = v(−sin θ − kv) + v sin θ = −kv² ≤ 0. V̇ vanishes only on v = 0, where no trajectory can stay except at equilibria, so by LaSalle the bottom becomes asymptotically stable. See the damped pendulum’s plate.",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "Write V̇ = vv̇ + sin θ · θ̇ with the new v̇.",
+        "answer": "v(−sin θ − kv) + v sin θ."
+       },
+       {
+        "prompt": "Simplify.",
+        "answer": "−kv²."
+       }
+      ]
      }
     ]
    },
@@ -1614,7 +4047,16 @@ window.SEEDS = [
       "correct": 0,
       "hint": "Does the solution come back to where it started?",
       "explain": "The solution is periodic, so it returns to every point of its orbit again and again: the ω-limit set is the whole closed orbit.",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "Is a solution with E < 2 periodic?",
+        "answer": "Yes: it moves round a closed orbit with no equilibrium on it."
+       },
+       {
+        "prompt": "Which points does a periodic solution come back near at arbitrarily large times?",
+        "answer": "Every point of its orbit."
+       }
+      ]
      },
      {
       "id": "p-omega-sep",
@@ -1629,7 +4071,16 @@ window.SEEDS = [
       "correct": 0,
       "hint": "Where does the solution go as t → ∞?",
       "explain": "As t → ∞ the solution approaches the saddle (π, 0) without reaching it, so the ω-limit set is that single point. Backwards in time it tends to (−π, 0).",
-      "ladder": []
+      "ladder": [
+       {
+        "prompt": "Does the solution on the separatrix reach (π, 0)?",
+        "answer": "No, by uniqueness, but it tends to it as t → ∞."
+       },
+       {
+        "prompt": "If x(t) → p, what is the ω-limit set?",
+        "answer": "The single point p."
+       }
+      ]
      }
     ]
    }
@@ -1672,48 +4123,262 @@ window.SEEDS = [
   },
   "meaning": "A pendulum loses energy through friction proportional to angular velocity. Here k > 0.",
   "topics": {
-   "8": {
+   "0": {
+    "know": "With v = θ̇: θ̇ = v, v̇ = −sin θ − kv. The term −kv is friction, opposing the motion.",
     "questions": [
      {
-      "id": "damped-pendulum-0",
+      "id": "dp-system",
       "kind": "one",
-      "prompt": "With v = θ̇ and E = v²/2 + 1 − cos θ, what is Ė?",
+      "prompt": "With v = θ̇, which first-order system is equivalent?",
       "choices": [
-       "−kv",
+       "θ̇ = v, v̇ = −sin θ − kv",
+       "θ̇ = v, v̇ = −sin θ + kv",
+       "θ̇ = −kv, v̇ = −sin θ",
+       "θ̇ = v, v̇ = −k sin θ"
+      ],
+      "correct": 0,
+      "hint": "Differentiate v = θ̇.",
+      "explain": "v̇ = θ̈ = −sin θ − kθ̇ = −sin θ − kv.",
+      "ladder": [
+       {
+        "prompt": "What is v̇?",
+        "answer": "v̇ = θ̈ = −sin θ − kv."
+       }
+      ]
+     },
+     {
+      "id": "dp-friction",
+      "kind": "one",
+      "prompt": "Which term models friction, and why?",
+      "choices": [
+       "−kv: it always opposes the angular velocity",
+       "−sin θ: it slows the pendulum",
+       "−kv: it pushes the pendulum toward θ = 0",
+       "There is no friction term"
+      ],
+      "correct": 0,
+      "hint": "Which term depends on the velocity?",
+      "explain": "−kv has the opposite sign to v, so it decelerates the motion in either direction. −sin θ is gravity.",
+      "ladder": [
+       {
+        "prompt": "If v > 0, what sign does −kv have?",
+        "choices": [
+         "Negative",
+         "Positive"
+        ],
+        "correct": 0
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The equilibria are (nπ, 0) for every integer n, as without friction.",
+    "questions": [
+     {
+      "id": "dp-eq",
+      "kind": "one",
+      "prompt": "Which states are equilibria?",
+      "choices": [
+       "(nπ, 0) for every integer n",
+       "Only (0, 0)",
+       "(nπ, nπ)",
+       "There are none, because of friction"
+      ],
+      "correct": 0,
+      "hint": "Both components must vanish.",
+      "explain": "θ̇ = v = 0, and then v̇ = −sin θ = 0 gives θ = nπ. Friction vanishes at rest, so it does not change the equilibria.",
+      "ladder": [
+       {
+        "prompt": "θ̇ = 0 gives v = 0. What does v̇ = 0 then give?",
+        "answer": "sin θ = 0, so θ = nπ."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "Trajectories spiral into the downward rest states; the upright ones are saddles.",
+    "questions": [
+     {
+      "id": "dp-portrait",
+      "kind": "one",
+      "prompt": "What does a typical trajectory with small energy do?",
+      "choices": [
+       "Spirals into (0, 0)",
+       "Circles (0, 0) for ever",
+       "Moves to (π, 0)",
+       "Escapes to infinity"
+      ],
+      "correct": 0,
+      "hint": "Compare with the frictionless pendulum.",
+      "explain": "Small swings lose energy at every pass and wind into the bottom rest state.",
+      "ladder": [
+       {
+        "prompt": "Without friction, small swings are closed orbits. What does friction do to them?",
+        "answer": "It removes energy, so each swing is smaller: the orbit spirals in."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "E = v²/2 + 1 − cos θ decreases: Ė = −kv².",
+    "questions": [
+     {
+      "id": "dp-energy",
+      "kind": "one",
+      "prompt": "With E = v²/2 + 1 − cos θ, what is Ė?",
+      "choices": [
        "−kv²",
+       "−kv",
+       "0",
        "−k sin² θ"
       ],
-      "correct": 1,
-      "explain": "Substitute v̇ = −sin θ − kv into Ė = vv̇ + v sin θ. The gravitational terms cancel.",
-      "ladder": []
+      "correct": 0,
+      "hint": "The gravity terms cancel.",
+      "explain": "Ė = vv̇ + sin θ · θ̇ = v(−sin θ − kv) + v sin θ = −kv².",
+      "ladder": [
+       {
+        "prompt": "Compute Ė = vv̇ + sin θ · θ̇.",
+        "answer": "v(−sin θ − kv) + v sin θ = −kv²."
+       }
+      ]
      }
-    ],
-    "know": "Substitute v̇ = −sin θ − kv into Ė = vv̇ + v sin θ."
+    ]
    },
-   "9": {
+   "7": {
+    "know": "At (0, 0) the linearization has trace −k and determinant 1: a sink. At (π, 0) the determinant is −1: a saddle.",
     "questions": [
      {
-      "id": "damped-pendulum-1",
+      "id": "dp-lin0",
       "kind": "one",
-      "prompt": "Can a moving pendulum return to exactly the same angle and velocity after a full period of motion?",
+      "prompt": "Linearize at (0, 0). What is the Jacobian, and what kind of equilibrium is it?",
       "choices": [
-       "Yes, for sufficiently small k.",
-       "Yes, whenever v starts at zero.",
-       "No, energy decreases over every interval of nonconstant motion."
+       "(0 1 ; −1 −k): a sink",
+       "(0 1 ; 1 −k): a saddle",
+       "(0 1 ; −1 0): a center",
+       "(0 1 ; −1 k): a source"
       ],
-      "correct": 2,
-      "explain": "Over such an interval, the integral of kv² is positive. Returning to the same state would require the initial and final energies to agree.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Differentiate (v, −sin θ − kv).",
+      "explain": "D F = (0 1 ; −cos θ −k). At θ = 0: trace −k < 0, determinant 1 > 0, so both eigenvalues have negative real part.",
+      "ladder": [
+       {
+        "prompt": "Compute D F(θ, v).",
+        "answer": "(0 1 ; −cos θ −k)."
+       },
+       {
+        "prompt": "Trace and determinant at (0, 0)?",
+        "answer": "Trace −k, determinant 1."
+       }
+      ]
+     },
+     {
+      "id": "dp-linpi",
+      "kind": "one",
+      "prompt": "And at (π, 0)?",
+      "choices": [
+       "A saddle: the determinant is −1",
+       "A sink",
+       "A center",
+       "Linearization is inconclusive"
+      ],
+      "correct": 0,
+      "hint": "Substitute θ = π.",
+      "explain": "At θ = π, −cos θ = 1, so D F = (0 1 ; 1 −k) with determinant −1 < 0: real eigenvalues of opposite sign.",
+      "ladder": [
+       {
+        "prompt": "What is −cos π?",
+        "answer": "1."
+       }
+      ]
      }
-    ],
-    "know": "Over such an interval, the integral of kv² is positive."
+    ]
+   },
+   "8": {
+    "know": "By LaSalle's principle with E, every trajectory converges to an equilibrium, and the downward rest states are asymptotically stable.",
+    "questions": [
+     {
+      "id": "dp-lasalle",
+      "kind": "one",
+      "prompt": "Ė = −kv² vanishes on the line v = 0. Which solutions can stay in {v = 0} for all time?",
+      "choices": [
+       "Only the equilibria",
+       "Every solution with v(0) = 0",
+       "None",
+       "The swings"
+      ],
+      "correct": 0,
+      "hint": "If v stays 0, what must v̇ be?",
+      "explain": "If v ≡ 0 then v̇ = −sin θ ≡ 0, so θ is a multiple of π: an equilibrium. By LaSalle, solutions approach equilibria.",
+      "ladder": [
+       {
+        "prompt": "If v ≡ 0, what is v̇?",
+        "answer": "0, so −sin θ = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "9": {
+    "know": "No periodic motion is possible: every ω-limit set is a single equilibrium.",
+    "questions": [
+     {
+      "id": "dp-noperiodic",
+      "kind": "one",
+      "prompt": "Can a moving pendulum return to exactly the same angle and velocity?",
+      "choices": [
+       "No: energy decreases over every interval of non-constant motion",
+       "Yes, for small k",
+       "Yes, whenever v starts at 0"
+      ],
+      "correct": 0,
+      "hint": "Compare the energy at the two times.",
+      "explain": "Over such an interval the energy drops by the integral of kv², which is positive. Returning to the same state would need equal energies.",
+      "ladder": [
+       {
+        "prompt": "What is E(t₂) − E(t₁)?",
+        "answer": "−∫ kv² dt over [t₁, t₂], which is negative unless v ≡ 0 there."
+       }
+      ]
+     },
+     {
+      "id": "dp-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of a typical initial state?",
+      "choices": [
+       "A single equilibrium",
+       "A closed orbit",
+       "The empty set",
+       "A whole separatrix"
+      ],
+      "correct": 0,
+      "hint": "Use LaSalle.",
+      "explain": "The energy is bounded below and decreasing, the trajectory stays bounded in v, and by LaSalle its ω-limit set consists of equilibria; it is connected, so it is a single one.",
+      "ladder": [
+       {
+        "prompt": "What does LaSalle say the ω-limit set is contained in?",
+        "answer": "The largest invariant set in {v = 0}: the equilibria."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at θ̈ = −sin θ − kθ̇. What do you expect its solutions to do in the long run?",
-   "revealTopic": 9,
-   "reveal": "The rest states have θ̇ = 0 and θ equal to an integer multiple of π. Downward rest states attract nearby motion and upright rest states are saddles."
-  }
+   "prompt": "Look only at θ̈ = −sin θ − kθ̇, with k > 0. The pendulum is released from rest at 60°. What will it do in the long run?",
+   "choices": [
+    "Swing with shrinking swings and come to rest hanging down",
+    "Swing for ever between −60° and 60°",
+    "Go over the top and rotate for ever",
+    "Stop at 60°"
+   ],
+   "correct": 0,
+   "revealTopic": 8,
+   "reveal": "Energy E = v²/2 + 1 − cos θ decreases, Ė = −kv². By LaSalle the motion settles at an equilibrium, and starting with E < 2 it cannot reach the top: it comes to rest at the bottom."
+  },
+  "draft": true
  },
  {
   "id": "predator-prey",
@@ -1741,47 +4406,312 @@ window.SEEDS = [
   "meaning": "Prey x reproduce in the absence of predators. Predators y require prey to grow. All four parameters are positive.",
   "topics": {
    "0": {
+    "know": "Prey x grow when predators are scarce (y < a/b); predators y grow when prey are plentiful (x > c/d).",
     "questions": [
      {
-      "id": "predator-prey-0",
+      "id": "pp-prey",
       "kind": "one",
       "prompt": "When both species are present, which condition makes the prey population increase?",
       "choices": [
        "y < a/b",
        "x < c/d",
-       "y > a/b"
+       "y > a/b",
+       "x > c/d"
       ],
       "correct": 0,
-      "explain": "With x positive, the sign of ẋ is the sign of a − by. The prey threshold depends on the predator density.",
-      "ladder": []
+      "hint": "Factor out x.",
+      "explain": "With x > 0, the sign of ẋ is the sign of a − by.",
+      "ladder": [
+       {
+        "prompt": "With x > 0, when is x(a − by) positive?",
+        "answer": "When a − by > 0, that is y < a/b."
+       }
+      ]
+     },
+     {
+      "id": "pp-pred",
+      "kind": "one",
+      "prompt": "When do predators increase?",
+      "choices": [
+       "When x > c/d",
+       "When y > a/b",
+       "When x < c/d",
+       "Always"
+      ],
+      "correct": 0,
+      "hint": "Factor out y.",
+      "explain": "With y > 0, the sign of ẏ is the sign of dx − c.",
+      "ladder": [
+       {
+        "prompt": "When is dx − c positive?",
+        "answer": "When x > c/d."
+       }
+      ]
      }
-    ],
-    "know": "With x positive, the sign of ẋ is the sign of a − by."
+    ]
    },
-   "3": {
+   "2": {
+    "know": "The equilibria are (0, 0) and the coexistence point (c/d, a/b).",
     "questions": [
      {
-      "id": "predator-prey-1",
+      "id": "pp-eq",
       "kind": "one",
-      "prompt": "At x = c/d and 0 < y < a/b, which way does the orbit initially point?",
+      "prompt": "Which are the equilibria?",
       "choices": [
-       "Vertically upward.",
-       "Horizontally right.",
-       "Horizontally left."
+       "(0, 0) and (c/d, a/b)",
+       "Only (c/d, a/b)",
+       "(0, 0), (a/b, 0) and (0, c/d)",
+       "(a/b, c/d)"
       ],
-      "correct": 1,
-      "explain": "Here ẏ = 0 while ẋ > 0. This is the direction of travel below the coexistence point.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Go through the cases for each equation.",
+      "explain": "ẋ = 0 needs x = 0 or y = a/b; ẏ = 0 needs y = 0 or x = c/d. The consistent pairs are (0, 0) and (c/d, a/b).",
+      "ladder": [
+       {
+        "prompt": "If x = 0, what does ẏ = 0 require?",
+        "answer": "−cy = 0, so y = 0."
+       },
+       {
+        "prompt": "If y = a/b, what does ẏ = 0 require?",
+        "answer": "dx − c = 0, so x = c/d."
+       }
+      ]
      }
-    ],
-    "know": "Here ẏ = 0 while ẋ > 0."
+    ]
+   },
+   "3": {
+    "know": "The axes are invariant; inside the quadrant trajectories turn counterclockwise round (c/d, a/b).",
+    "questions": [
+     {
+      "id": "pp-below",
+      "kind": "one",
+      "prompt": "At x = c/d and 0 < y < a/b, which way does the orbit point?",
+      "choices": [
+       "Horizontally right",
+       "Vertically up",
+       "Horizontally left",
+       "Vertically down"
+      ],
+      "correct": 0,
+      "hint": "Evaluate both components.",
+      "explain": "There ẏ = 0 while ẋ = x(a − by) > 0.",
+      "ladder": [
+       {
+        "prompt": "What is ẏ at x = c/d?",
+        "answer": "0."
+       },
+       {
+        "prompt": "What is the sign of ẋ when y < a/b?",
+        "answer": "Positive."
+       }
+      ]
+     },
+     {
+      "id": "pp-axes",
+      "kind": "one",
+      "prompt": "What happens on the axes?",
+      "choices": [
+       "With no predators the prey grow exponentially; with no prey the predators die out",
+       "Both populations die out",
+       "Both grow",
+       "The axes are not invariant"
+      ],
+      "correct": 0,
+      "hint": "Set y = 0, then x = 0.",
+      "explain": "On y = 0: ẋ = ax, ẏ = 0. On x = 0: ẋ = 0, ẏ = −cy.",
+      "ladder": [
+       {
+        "prompt": "Set y = 0.",
+        "answer": "ẋ = ax and ẏ = 0: exponential growth of the prey."
+       },
+       {
+        "prompt": "Set x = 0.",
+        "answer": "ẋ = 0 and ẏ = −cy: the predators decay."
+       }
+      ]
+     },
+     {
+      "id": "pp-turn",
+      "kind": "one",
+      "prompt": "Which way do orbits turn round the coexistence point?",
+      "choices": [
+       "Counterclockwise",
+       "Clockwise",
+       "They do not turn"
+      ],
+      "correct": 0,
+      "hint": "Check the direction at the four sides of the point.",
+      "explain": "Below the point they move right, to the right of it up, above it left, to the left of it down.",
+      "ladder": [
+       {
+        "prompt": "What is the direction to the right of the point, at y = a/b and x > c/d?",
+        "answer": "ẋ = 0 and ẏ > 0: up."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "H = dx − c ln x + by − a ln y is conserved in the positive quadrant.",
+    "questions": [
+     {
+      "id": "pp-H",
+      "kind": "one",
+      "prompt": "Which quantity is conserved for x, y > 0?",
+      "choices": [
+       "dx − c ln x + by − a ln y",
+       "dx + by",
+       "x^c y^a",
+       "xy"
+      ],
+      "correct": 0,
+      "hint": "Differentiate along a solution.",
+      "explain": "Ḣ = (d − c/x)ẋ + (b − a/y)ẏ = (dx − c)(a − by) + (by − a)(dx − c) = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute (d − c/x)ẋ.",
+        "answer": "(d − c/x) · x(a − by) = (dx − c)(a − by)."
+       },
+       {
+        "prompt": "Compute (b − a/y)ẏ.",
+        "answer": "(by − a)(dx − c). The two terms cancel."
+       }
+      ]
+     },
+     {
+      "id": "pp-closed",
+      "kind": "one",
+      "prompt": "Why are the orbits in the positive quadrant closed?",
+      "choices": [
+       "They lie on level sets of H, which are closed curves round the minimum (c/d, a/b)",
+       "Because the system is linear",
+       "Because the populations are bounded by a and c"
+      ],
+      "correct": 0,
+      "hint": "Where does H have its minimum?",
+      "explain": "H has a strict minimum at (c/d, a/b) and tends to ∞ at the edges of the quadrant, so its level sets are closed curves, with no equilibrium on them.",
+      "ladder": [
+       {
+        "prompt": "Where does H have its minimum?",
+        "answer": "At (c/d, a/b), where its gradient vanishes."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "By uniqueness, solutions starting in the positive quadrant stay there: they cannot cross the axes, which are made of trajectories.",
+    "questions": [
+     {
+      "id": "pp-quadrant",
+      "kind": "one",
+      "prompt": "Why can neither population become negative?",
+      "choices": [
+       "The axes consist of trajectories, and by uniqueness other solutions cannot cross them",
+       "Because ẋ > 0",
+       "Because H is conserved",
+       "They can"
+      ],
+      "correct": 0,
+      "hint": "What lies on the axes?",
+      "explain": "Crossing an axis would mean meeting a solution that lies on that axis at the same moment, which uniqueness forbids.",
+      "ladder": [
+       {
+        "prompt": "What happens to a solution starting on the positive x-axis?",
+        "answer": "It stays on the x-axis for all time."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "At the origin the eigenvalues are a and −c: a saddle. At (c/d, a/b) they are ±i√(ac): linearization is inconclusive.",
+    "questions": [
+     {
+      "id": "pp-lin0",
+      "kind": "one",
+      "prompt": "Linearize at the origin. What are the eigenvalues?",
+      "choices": [
+       "a and −c: a saddle",
+       "−a and c",
+       "±i√(ac)",
+       "0 and 0"
+      ],
+      "correct": 0,
+      "hint": "Compute D F and evaluate at (0, 0).",
+      "explain": "D F(0, 0) = (a 0 ; 0 −c).",
+      "ladder": [
+       {
+        "prompt": "Compute D F(x, y).",
+        "answer": "(a − by  −bx ; dy  dx − c)."
+       }
+      ]
+     },
+     {
+      "id": "pp-lincoex",
+      "kind": "one",
+      "prompt": "At (c/d, a/b), what does linearization say?",
+      "choices": [
+       "Eigenvalues ±i√(ac): the equilibrium is not hyperbolic and the test is inconclusive",
+       "It is a sink",
+       "It is a saddle",
+       "It is a source"
+      ],
+      "correct": 0,
+      "hint": "Evaluate D F at the point.",
+      "explain": "D F(c/d, a/b) = (0  −bc/d ; ad/b  0), with determinant ac and trace 0. The conserved H, not the linearization, shows it is a center.",
+      "ladder": [
+       {
+        "prompt": "Evaluate D F at (c/d, a/b).",
+        "answer": "(0  −bc/d ; ad/b  0)."
+       },
+       {
+        "prompt": "Its trace and determinant?",
+        "answer": "Trace 0, determinant ac."
+       }
+      ]
+     }
+    ]
+   },
+   "9": {
+    "know": "Every orbit in the positive quadrant other than the coexistence point is periodic: its ω-limit set is the orbit itself.",
+    "questions": [
+     {
+      "id": "pp-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of a point in the positive quadrant other than (c/d, a/b)?",
+      "choices": [
+       "Its own closed orbit",
+       "The point (c/d, a/b)",
+       "The origin",
+       "The empty set"
+      ],
+      "correct": 0,
+      "hint": "Is the solution periodic?",
+      "explain": "The orbit is a closed curve without equilibria, so the solution is periodic and comes back near each point of the orbit.",
+      "ladder": [
+       {
+        "prompt": "Is the orbit closed, and does it contain an equilibrium?",
+        "answer": "It is closed and contains no equilibrium, so the motion is periodic."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = x(a − by),  ẏ = y(dx − c). What do you expect its solutions to do in the long run?",
-   "revealTopic": 3,
-   "reveal": "The nonnegative quadrant contains the origin and the coexistence point (c/d, a/b)."
-  }
+   "prompt": "Look only at ẋ = x(a − by), ẏ = y(dx − c). Both populations start positive, away from (c/d, a/b). What will they do in the long run?",
+   "choices": [
+    "Cycle for ever, returning to the same state",
+    "Settle at the coexistence point",
+    "The predators die out",
+    "The prey grow without bound"
+   ],
+   "correct": 0,
+   "revealTopic": 4,
+   "reveal": "H = dx − c ln x + by − a ln y is conserved, and its level sets in the positive quadrant are closed curves: the populations cycle."
+  },
+  "draft": true
  },
  {
   "id": "exam-power-oscillator",
@@ -1806,66 +4736,206 @@ window.SEEDS = [
   },
   "meaning": "The nonlinear oscillator in (x, y) is independent of the decaying coordinate z. The exam varies the integer exponent n ≥ 0.",
   "topics": {
-   "2": {
+   "0": {
+    "know": "The z-equation is decoupled: z = z₀e^{−t}, whatever x and y do.",
     "questions": [
      {
-      "id": "exam-power-oscillator-0",
+      "id": "epo-decoupled",
       "kind": "one",
-      "prompt": "When n = 0, interpret x⁰ as the constant polynomial 1. How many equilibria are there?",
+      "prompt": "What can you say about z(t) without solving for x and y?",
       "choices": [
-       "Only the origin.",
-       "The whole z-axis.",
-       "None."
+       "z = z₀e^{−t}",
+       "z depends on n",
+       "z is constant",
+       "z grows like eᵗ"
       ],
-      "correct": 2,
-      "explain": "The second component of the vector field is then −1 at every point.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Which variables appear in the z-equation?",
+      "explain": "ż = −z involves only z.",
+      "ladder": [
+       {
+        "prompt": "Solve ż = −z.",
+        "answer": "z = z₀e^{−t}."
+       }
+      ]
      }
-    ],
-    "know": "The second component of the vector field is then −1 at every point."
+    ]
+   },
+   "2": {
+    "know": "For n = 0 there are no equilibria; for n ≥ 1 the origin is the only one.",
+    "questions": [
+     {
+      "id": "epo-n0",
+      "kind": "one",
+      "prompt": "When n = 0, read x⁰ as the constant 1. How many equilibria are there?",
+      "choices": [
+       "None",
+       "Only the origin",
+       "The whole z-axis",
+       "Infinitely many"
+      ],
+      "correct": 0,
+      "hint": "Look at ẏ.",
+      "explain": "The second component of the vector field is −1 at every point.",
+      "ladder": [
+       {
+        "prompt": "What is ẏ when n = 0?",
+        "answer": "−1, everywhere."
+       }
+      ]
+     },
+     {
+      "id": "epo-n1",
+      "kind": "one",
+      "prompt": "For n ≥ 1, which points are equilibria?",
+      "choices": [
+       "Only the origin",
+       "The whole z-axis",
+       "The plane z = 0",
+       "The x-axis"
+      ],
+      "correct": 0,
+      "hint": "All three components must vanish.",
+      "explain": "y = 0, xⁿ = 0 and z = 0 force the origin.",
+      "ladder": [
+       {
+        "prompt": "What do y = 0, xⁿ = 0, −z = 0 give?",
+        "answer": "x = y = z = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "In the plane z = 0, E = y²/2 + x^{n+1}/(n+1) is conserved.",
+    "questions": [
+     {
+      "id": "epo-energy",
+      "kind": "one",
+      "prompt": "Which quantity is conserved by the (x, y) motion?",
+      "choices": [
+       "y²/2 + x^{n+1}/(n+1)",
+       "y²/2 + xⁿ/n",
+       "x² + y²",
+       "y²/2 − x^{n+1}/(n+1)"
+      ],
+      "correct": 0,
+      "hint": "Differentiate each candidate along a solution.",
+      "explain": "d/dt (y²/2 + x^{n+1}/(n+1)) = yẏ + xⁿẋ = −yxⁿ + xⁿy = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute d/dt (y²/2 + x^{n+1}/(n+1)).",
+        "answer": "yẏ + xⁿẋ = y(−xⁿ) + xⁿy = 0."
+       }
+      ]
+     }
+    ]
    },
    "7": {
+    "know": "For n = 1 the linearization has eigenvalues ±i and −1; for n ≥ 2 it has 0, 0, −1. In both cases it is not hyperbolic and decides nothing.",
     "questions": [
      {
-      "id": "exam-power-oscillator-2",
+      "id": "epo-lin",
       "kind": "one",
-      "prompt": "For n = 2, start at (−ε, 0, 0), with ε > 0. Which observation proves instability?",
+      "prompt": "For n ≥ 2, what are the eigenvalues of the linearization at the origin?",
       "choices": [
-       "Both planar eigenvalues are zero.",
-       "The velocity becomes negative and the acceleration stays at most −ε².",
-       "The z-coordinate is constant."
+       "0, 0 and −1",
+       "±i and −1",
+       "1, −1 and −1",
+       "0, 0 and 0"
       ],
-      "correct": 1,
-      "explain": "The negative acceleration drives x to the left, so x ≤ −ε and ẏ = −x² ≤ −ε². Even arbitrarily small such displacements eventually leave a fixed neighborhood.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Compute the Jacobian at the origin.",
+      "explain": "D F = (0 1 0 ; −n x^{n−1} 0 0 ; 0 0 −1), which at the origin is (0 1 0 ; 0 0 0 ; 0 0 −1) when n ≥ 2.",
+      "ladder": [
+       {
+        "prompt": "What is ∂(−xⁿ)/∂x at x = 0 for n ≥ 2?",
+        "answer": "−n·0^{n−1} = 0."
+       }
+      ]
+     },
+     {
+      "id": "epo-unstable",
+      "kind": "one",
+      "prompt": "For n = 2, start at (−ε, 0, 0) with ε > 0. Which observation proves instability?",
+      "choices": [
+       "ẏ = −x² ≤ −ε² while x ≤ −ε, so x is driven further left without bound",
+       "Both planar eigenvalues are zero",
+       "z is constant"
+      ],
+      "correct": 0,
+      "hint": "Follow the signs of ẏ and ẋ.",
+      "explain": "y becomes negative and x decreases, so x ≤ −ε and ẏ ≤ −ε² for all later times. However small ε is, the solution leaves a fixed neighbourhood of the origin.",
+      "ladder": [
+       {
+        "prompt": "At the start, what is ẏ?",
+        "answer": "−ε² < 0, so y becomes negative."
+       },
+       {
+        "prompt": "Then what does x do?",
+        "answer": "ẋ = y < 0, so x decreases and stays ≤ −ε."
+       }
+      ]
      }
-    ],
-    "know": "The negative acceleration drives x to the left, so x ≤ −ε and ẏ = −x² ≤ −ε²."
+    ]
    },
    "8": {
+    "know": "For odd n, V = y²/2 + x^{n+1}/(n+1) + z²/2 has V̇ = −z² ≤ 0: the origin is stable but not asymptotically stable.",
     "questions": [
      {
-      "id": "exam-power-oscillator-1",
+      "id": "epo-odd",
       "kind": "one",
       "prompt": "For odd n ≥ 1, what happens if z₀ = 0 and (x₀, y₀) is small and nonzero?",
       "choices": [
-       "The trajectory stays on a small closed orbit in z = 0.",
-       "It converges to the origin.",
-       "It eventually leaves every neighborhood of the origin."
+       "The trajectory stays on a small closed orbit in z = 0",
+       "It converges to the origin",
+       "It leaves every neighbourhood of the origin"
       ],
       "correct": 0,
-      "explain": "The planar energy has a strict minimum at the origin and its positive levels are closed curves. The planar vector field is nonzero on each of them.",
-      "ladder": []
+      "hint": "Look at the level sets of the planar energy.",
+      "explain": "For odd n, n + 1 is even, so the planar energy has a strict minimum at the origin and its small levels are closed curves with no equilibria on them.",
+      "ladder": [
+       {
+        "prompt": "Is x^{n+1} ≥ 0 when n is odd?",
+        "answer": "Yes: n + 1 is even."
+       }
+      ]
+     },
+     {
+      "id": "epo-lyap",
+      "kind": "one",
+      "prompt": "For odd n, with V = y²/2 + x^{n+1}/(n+1) + z²/2, what does Lyapunov's method give?",
+      "choices": [
+       "V̇ = −z² ≤ 0: the origin is stable",
+       "V̇ < 0: asymptotically stable",
+       "V̇ > 0: unstable"
+      ],
+      "correct": 0,
+      "hint": "Compute V̇.",
+      "explain": "V is positive definite and V̇ = −z² ≤ 0, so the origin is stable. It is not asymptotically stable, because the closed orbits in z = 0 do not approach it.",
+      "ladder": [
+       {
+        "prompt": "Compute V̇.",
+        "answer": "0 from the planar part, plus zż = −z²."
+       }
+      ]
      }
-    ],
-    "know": "The planar energy has a strict minimum at the origin and its positive levels are closed curves."
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = y,  ẏ = −xⁿ,  ż = −z. What do you expect its solutions to do in the long run?",
-   "revealTopic": 2,
-   "reveal": "For n = 0 the acceleration is −1 everywhere. For n ≥ 1 the origin is the only equilibrium. It is stable for odd n and unstable for even n."
-  }
+   "prompt": "Look only at ẋ = y, ẏ = −xⁿ, ż = −z. Take n = 3 and start near the origin, with z₀ ≠ 0. What will the solution do in the long run?",
+   "choices": [
+    "z decays to 0 while (x, y) keeps circling on a closed orbit",
+    "Everything converges to the origin",
+    "It leaves every neighbourhood of the origin",
+    "It stops at its starting point"
+   ],
+   "correct": 0,
+   "revealTopic": 8,
+   "reveal": "z = z₀e^{−t} decays on its own, while the planar energy y²/2 + x⁴/4 is conserved: (x, y) stays on its closed level curve."
+  },
+  "draft": true
  },
  {
   "id": "exam-power-center",
@@ -1891,66 +4961,181 @@ window.SEEDS = [
   },
   "meaning": "For positive integer exponents m and n, investigate how parity changes stability when linearization is inconclusive.",
   "topics": {
-   "4": {
+   "2": {
+    "know": "The only equilibrium is the origin.",
     "questions": [
      {
-      "id": "exam-power-center-0",
+      "id": "epc-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "Only the origin",
+       "The x-axis",
+       "The y-axis",
+       "Both axes"
+      ],
+      "correct": 0,
+      "hint": "Both components must vanish.",
+      "explain": "yⁿ = 0 and xᵐ = 0 force x = y = 0.",
+      "ladder": [
+       {
+        "prompt": "When is yⁿ = 0?",
+        "answer": "Only when y = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "H = x^{m+1}/(m+1) + y^{n+1}/(n+1) is conserved.",
+    "questions": [
+     {
+      "id": "epc-H",
       "kind": "one",
       "prompt": "Which expression is constant along every trajectory?",
       "choices": [
-       "xⁿ + yᵐ",
-       "xᵐ⁺¹/(m + 1) + yⁿ⁺¹/(n + 1)",
-       "xᵐ⁺¹/(m + 1) − yⁿ⁺¹/(n + 1)"
+       "x^{m+1}/(m+1) + y^{n+1}/(n+1)",
+       "xᵐ + yⁿ",
+       "x^{m+1}/(m+1) − y^{n+1}/(n+1)",
+       "xy"
       ],
-      "correct": 1,
-      "explain": "Its derivative is xᵐyⁿ + yⁿ(−xᵐ) = 0.",
-      "ladder": []
+      "correct": 0,
+      "hint": "Differentiate along a solution.",
+      "explain": "Its derivative is xᵐẋ + yⁿẏ = xᵐyⁿ − yⁿxᵐ = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute d/dt (x^{m+1}/(m+1) + y^{n+1}/(n+1)).",
+        "answer": "xᵐẋ + yⁿẏ = xᵐyⁿ + yⁿ(−xᵐ) = 0."
+       }
+      ]
      }
-    ],
-    "know": "Its derivative is xᵐyⁿ + yⁿ(−xᵐ) = 0."
+    ]
    },
    "7": {
+    "know": "For m = n = 1 the eigenvalues are ±i; if m ≥ 2 or n ≥ 2 a zero eigenvalue appears. The origin is never hyperbolic.",
     "questions": [
      {
-      "id": "exam-power-center-2",
+      "id": "epc-m1",
       "kind": "one",
       "prompt": "For m = n = 1, is the origin hyperbolic?",
       "choices": [
-       "No. Its eigenvalues are i and −i.",
-       "Yes. Its two eigenvalues are nonzero.",
-       "Yes. Its planar orbits are bounded."
+       "No: its eigenvalues are ±i",
+       "Yes: both eigenvalues are nonzero",
+       "Yes: its orbits are bounded"
       ],
       "correct": 0,
-      "explain": "Hyperbolicity requires every eigenvalue to have nonzero real part. The two eigenvalues here are purely imaginary.",
-      "ladder": []
+      "hint": "Compute the eigenvalues.",
+      "explain": "D F(0, 0) = (0 1 ; −1 0). Hyperbolic means every eigenvalue has nonzero real part.",
+      "ladder": [
+       {
+        "prompt": "What is D F(0, 0) when m = n = 1?",
+        "answer": "(0 1 ; −1 0), with eigenvalues ±i."
+       }
+      ]
+     },
+     {
+      "id": "epc-m2",
+      "kind": "one",
+      "prompt": "For m = 2 and n = 1, what does linearization at the origin give?",
+      "choices": [
+       "A double eigenvalue 0: it decides nothing",
+       "A saddle",
+       "A center",
+       "A sink"
+      ],
+      "correct": 0,
+      "hint": "Compute the Jacobian at the origin.",
+      "explain": "D F(0, 0) = (0 1 ; 0 0), since ∂(−x²)/∂x = −2x vanishes at 0.",
+      "ladder": [
+       {
+        "prompt": "Compute D F(0, 0) for m = 2, n = 1.",
+        "answer": "(0 1 ; 0 0)."
+       }
+      ]
      }
-    ],
-    "know": "Hyperbolicity requires every eigenvalue to have nonzero real part."
+    ]
    },
    "8": {
+    "know": "The origin is stable exactly when m and n are both odd, and it is never asymptotically stable.",
     "questions": [
      {
-      "id": "exam-power-center-1",
+      "id": "epc-odd",
       "kind": "one",
-      "prompt": "For which m and n does this conserved quantity have a strict local minimum at the origin?",
+      "prompt": "For which m and n does H have a strict local minimum at the origin?",
       "choices": [
-       "Both even.",
-       "Exactly one odd.",
-       "Both odd."
+       "Both odd",
+       "Both even",
+       "Exactly one odd",
+       "Always"
       ],
-      "correct": 2,
-      "explain": "The powers m + 1 and n + 1 must both be even. The conserved levels then trap trajectories near the origin.",
-      "ladder": []
+      "correct": 0,
+      "hint": "When is x^{m+1} ≥ 0 for all x?",
+      "explain": "The powers m + 1 and n + 1 must both be even. Then the levels of H trap solutions near the origin, which is stable.",
+      "ladder": [
+       {
+        "prompt": "When is x^{m+1} ≥ 0 for every x?",
+        "answer": "When m + 1 is even, that is m odd."
+       }
+      ]
+     },
+     {
+      "id": "epc-notasym",
+      "kind": "one",
+      "prompt": "Why is the origin never asymptotically stable?",
+      "choices": [
+       "H is constant on orbits, so a solution with H ≠ 0 cannot tend to the origin where H = 0",
+       "Because the eigenvalues are ±i",
+       "Because there are no other equilibria"
+      ],
+      "correct": 0,
+      "hint": "Use the conserved quantity.",
+      "explain": "If a solution tended to the origin, by continuity H would tend to H(0, 0) = 0. But H is constant along it, so it would have H = 0 already. Near the origin, other solutions have H ≠ 0.",
+      "ladder": [
+       {
+        "prompt": "If (x(t), y(t)) → (0, 0), what does H(x(t), y(t)) tend to?",
+        "answer": "H(0, 0) = 0."
+       }
+      ]
+     },
+     {
+      "id": "epc-unstable",
+      "kind": "one",
+      "prompt": "For m = 2 and n = 1, start at (−ε, 0). What happens?",
+      "choices": [
+       "ẏ = −x² < 0 drives y and then x down: the solution leaves every neighbourhood, so the origin is unstable",
+       "It circles the origin",
+       "It converges to the origin"
+      ],
+      "correct": 0,
+      "hint": "Follow the signs.",
+      "explain": "ẏ = −x² ≤ 0, so y becomes negative, x = ∫ y decreases, x ≤ −ε, and then ẏ ≤ −ε²: y and x go to −∞.",
+      "ladder": [
+       {
+        "prompt": "What is ẏ at the start?",
+        "answer": "−ε² < 0."
+       },
+       {
+        "prompt": "What does x do once y < 0?",
+        "answer": "It decreases, since ẋ = y."
+       }
+      ]
      }
-    ],
-    "know": "The powers m + 1 and n + 1 must both be even."
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = yⁿ,  ẏ = −xᵐ. What do you expect its solutions to do in the long run?",
+   "prompt": "Look only at ẋ = yⁿ, ẏ = −xᵐ. Take m = n = 3 and start near the origin. What will the solution do in the long run?",
+   "choices": [
+    "Go round the origin on a closed orbit",
+    "Converge to the origin",
+    "Leave every neighbourhood of the origin",
+    "Stop"
+   ],
+   "correct": 0,
    "revealTopic": 8,
-   "reveal": "Only the origin is an equilibrium. It is stable exactly when both exponents are odd, and it is never asymptotically stable."
-  }
+   "reveal": "H = x⁴/4 + y⁴/4 is conserved and has a strict minimum at the origin: solutions stay on small closed level curves around it."
+  },
+  "draft": true
  },
  {
   "id": "exam-invariant-square",
@@ -1976,64 +5161,1701 @@ window.SEEDS = [
   "meaning": "This exam system connects phase portraits, forward invariance of a square, and the determinant of the variational flow.",
   "topics": {
    "2": {
+    "know": "The equilibria are (2, 2) and (−2, −2).",
     "questions": [
      {
-      "id": "exam-invariant-square-0",
+      "id": "eis-eq",
       "kind": "one",
       "prompt": "Which pair gives all the equilibria?",
       "choices": [
-       "(2, −2) and (−2, 2)",
        "(2, 2) and (−2, −2)",
-       "(0, 0) and (2, 2)"
-      ],
-      "correct": 1,
-      "explain": "The equations require x² = y² and xy = 4. The product forces the same sign, giving x = y = ±2.",
-      "ladder": []
-     }
-    ],
-    "know": "The equations require x² = y² and xy = 4."
-   },
-   "5": {
-    "questions": [
-     {
-      "id": "exam-invariant-square-1",
-      "kind": "one",
-      "prompt": "On the right edge of the square, x = −1 and −4 ≤ y ≤ −1. Why can a trajectory never leave across that edge to the right?",
-      "choices": [
-       "ẏ is always zero there.",
-       "ẋ = y² − 1 ≥ 0 there.",
-       "ẋ = 1 − y² ≤ 0 there."
-      ],
-      "correct": 2,
-      "explain": "The outward normal is (1, 0). Its scalar product with the vector field is 1 − y², which is nonpositive along the edge.",
-      "ladder": []
-     }
-    ],
-    "know": "The outward normal is (1, 0)."
-   },
-   "6": {
-    "questions": [
-     {
-      "id": "exam-invariant-square-2",
-      "kind": "one",
-      "prompt": "For a trajectory in the square, which trace enters Abel’s equation for the determinant W of a fundamental matrix?",
-      "choices": [
-       "3x, giving Ẇ = 3x(t)W.",
-       "3y, giving Ẇ = 3y(t)W.",
-       "x² − y², giving Ẇ = (x² − y²)W."
+       "(2, −2) and (−2, 2)",
+       "(0, 0) and (2, 2)",
+       "Only (2, 2)"
       ],
       "correct": 0,
-      "explain": "The divergence is 2x + x = 3x. For W(0) = 1 this gives W(t) = exp(∫₀ᵗ 3x(s) ds), between exp(−12t) and exp(−3t) for forward time in the square.",
-      "ladder": []
+      "hint": "Combine x² = y² with xy = 4.",
+      "explain": "x² = y² and xy = 4. The product forces x and y to have the same sign, so y = x and x² = 4.",
+      "ladder": [
+       {
+        "prompt": "From x² = y², what are the options?",
+        "answer": "y = x or y = −x."
+       },
+       {
+        "prompt": "Which option is compatible with xy = 4?",
+        "answer": "y = x, giving x² = 4, so x = ±2."
+       }
+      ]
      }
-    ],
-    "know": "The divergence is 2x + x = 3x."
+    ]
+   },
+   "5": {
+    "know": "The square Q = [−4, −1]² is forward invariant: on each edge the field points inward. Solutions starting in Q exist for all t ≥ 0.",
+    "questions": [
+     {
+      "id": "eis-right",
+      "kind": "one",
+      "prompt": "On the right edge of Q, x = −1 and −4 ≤ y ≤ −1. Why can no trajectory leave across it?",
+      "choices": [
+       "ẋ = 1 − y² ≤ 0 there",
+       "ẋ = y² − 1 ≥ 0 there",
+       "ẏ = 0 there"
+      ],
+      "correct": 0,
+      "hint": "Compute ẋ on the edge.",
+      "explain": "The outward normal is (1, 0), and its scalar product with the field is ẋ = 1 − y² ≤ 0 for |y| ≥ 1.",
+      "ladder": [
+       {
+        "prompt": "Evaluate x² − y² at x = −1.",
+        "answer": "1 − y², which is ≤ 0 when |y| ≥ 1."
+       }
+      ]
+     },
+     {
+      "id": "eis-top",
+      "kind": "one",
+      "prompt": "On the top edge, y = −1 and −4 ≤ x ≤ −1. Which way does the field point?",
+      "choices": [
+       "Down or along the edge: ẏ = −x − 4 ≤ 0",
+       "Up: ẏ > 0",
+       "It depends on time"
+      ],
+      "correct": 0,
+      "hint": "Compute ẏ on the edge.",
+      "explain": "ẏ = xy − 4 = −x − 4, and −x ≤ 4 on the edge.",
+      "ladder": [
+       {
+        "prompt": "Evaluate xy − 4 at y = −1.",
+        "answer": "−x − 4."
+       }
+      ]
+     },
+     {
+      "id": "eis-global",
+      "kind": "one",
+      "prompt": "Why does a solution starting in Q exist for all t ≥ 0?",
+      "choices": [
+       "It stays in the bounded set Q, and a solution with a finite maximal interval must leave every bounded set",
+       "The field is globally Lipschitz",
+       "Because Q contains an equilibrium"
+      ],
+      "correct": 0,
+      "hint": "Use the continuation theorem.",
+      "explain": "The field is a polynomial, so solutions are unique, and the continuation theorem rules out a finite end while the solution stays in Q.",
+      "ladder": [
+       {
+        "prompt": "Is the field globally Lipschitz?",
+        "answer": "No: it is quadratic. The argument must use boundedness instead."
+       }
+      ]
+     }
+    ]
+   },
+   "6": {
+    "know": "The divergence is 3x; along a solution in Q the determinant of a fundamental matrix of the equation of variation satisfies Ẇ = 3x(t)W, so areas shrink.",
+    "questions": [
+     {
+      "id": "eis-abel",
+      "kind": "one",
+      "prompt": "For a trajectory in Q, which equation does the determinant W of a fundamental matrix of the equation of variation satisfy?",
+      "choices": [
+       "Ẇ = 3x(t)W",
+       "Ẇ = 3y(t)W",
+       "Ẇ = (x² − y²)W",
+       "Ẇ = 0"
+      ],
+      "correct": 0,
+      "hint": "Compute the trace of D F.",
+      "explain": "The trace of D F = (2x −2y ; y x) is 3x. With W(0) = 1, W(t) = exp(∫₀ᵗ 3x(s) ds), between e^{−12t} and e^{−3t} while the solution stays in Q.",
+      "ladder": [
+       {
+        "prompt": "Compute D F(x, y).",
+        "answer": "(2x  −2y ; y  x)."
+       },
+       {
+        "prompt": "Its trace?",
+        "answer": "3x."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "(2, 2) is a spiral source and (−2, −2) is a spiral sink.",
+    "questions": [
+     {
+      "id": "eis-lin",
+      "kind": "one",
+      "prompt": "Linearize at (−2, −2). What kind of equilibrium is it?",
+      "choices": [
+       "A spiral sink",
+       "A spiral source",
+       "A saddle",
+       "A center"
+      ],
+      "correct": 0,
+      "hint": "Use trace and determinant.",
+      "explain": "D F(−2, −2) = (−4 4 ; −2 −2): trace −4, determinant 16, and trace² − 4 det = 16 − 64 < 0.",
+      "ladder": [
+       {
+        "prompt": "Compute D F(−2, −2).",
+        "answer": "(−4  4 ; −2  −2)."
+       },
+       {
+        "prompt": "Trace, determinant and discriminant?",
+        "answer": "Trace −4, determinant 8 + 8 = 16, discriminant 16 − 64 < 0."
+       }
+      ]
+     },
+     {
+      "id": "eis-lin2",
+      "kind": "one",
+      "prompt": "And at (2, 2)?",
+      "choices": [
+       "A spiral source",
+       "A spiral sink",
+       "A saddle",
+       "Inconclusive"
+      ],
+      "correct": 0,
+      "hint": "Same computation at (2, 2).",
+      "explain": "D F(2, 2) = (4 −4 ; 2 2): trace 6, determinant 16, discriminant 36 − 64 < 0.",
+      "ladder": [
+       {
+        "prompt": "Trace and determinant of (4 −4 ; 2 2)?",
+        "answer": "Trace 6, determinant 16."
+       }
+      ]
+     }
+    ]
+   },
+   "9": {
+    "know": "Solutions in Q spiral into (−2, −2): there is no periodic orbit in Q, because areas shrink there.",
+    "questions": [
+     {
+      "id": "eis-noperiodic",
+      "kind": "one",
+      "prompt": "Why can there be no periodic orbit inside Q?",
+      "choices": [
+       "The flow shrinks areas in Q, but the region inside a periodic orbit would be invariant and keep its area",
+       "Because there are two equilibria",
+       "Because the field is quadratic"
+      ],
+      "correct": 0,
+      "hint": "What would the flow do to the region inside a periodic orbit?",
+      "explain": "The region enclosed by a periodic orbit in Q is mapped to itself by the flow, so its area is constant; but the divergence 3x ≤ −3 makes every area in Q shrink.",
+      "ladder": [
+       {
+        "prompt": "A periodic orbit lies in Q. What does the flow do to the region it encloses?",
+        "answer": "Maps it onto itself, so its area stays the same."
+       },
+       {
+        "prompt": "What does the divergence say?",
+        "answer": "It is 3x ≤ −3 in Q, so areas decrease."
+       }
+      ]
+     },
+     {
+      "id": "eis-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of (−3, −3)?",
+      "choices": [
+       "The point (−2, −2)",
+       "A closed orbit",
+       "The boundary of Q",
+       "The empty set"
+      ],
+      "correct": 0,
+      "hint": "Use Poincaré–Bendixson.",
+      "explain": "The solution stays in the compact set Q. By Poincaré–Bendixson its ω-limit set is an equilibrium or a periodic orbit, and there are no periodic orbits in Q; the only equilibrium there is (−2, −2).",
+      "ladder": [
+       {
+        "prompt": "Which equilibria lie in Q?",
+        "answer": "Only (−2, −2)."
+       }
+      ]
+     }
+    ]
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = x² − y²,  ẏ = xy − 4. What do you expect its solutions to do in the long run?",
-   "revealTopic": 2,
-   "reveal": "The point (2, 2) is a spiral source and (−2, −2) is a spiral sink."
-  }
+   "prompt": "Look only at ẋ = x² − y², ẏ = xy − 4. A solution starts at (−3, −3). What will it do in the long run?",
+   "choices": [
+    "Spiral into (−2, −2)",
+    "Spiral out of (−2, −2) to infinity",
+    "Go round a closed orbit",
+    "Converge to (2, 2)"
+   ],
+   "correct": 0,
+   "revealTopic": 9,
+   "reveal": "The square [−4, −1]² is forward invariant, areas shrink inside it, and (−2, −2) is a spiral sink: the solution spirals into it."
+  },
+  "draft": true
+ },
+ {
+  "id": "blowup",
+  "title": "Explosion in finite time",
+  "eq": "ẋ = x²",
+  "shelf": "simple",
+  "form": "wild",
+  "price": 1,
+  "latin": "Erumpens finita",
+  "flower": "blowup",
+  "leaf": "elliptic",
+  "R": 80,
+  "rosetteL": 96,
+  "rosetteW": 20,
+  "leafL": 64,
+  "leafW": 16,
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#e0662f",
+   "petalLight": "#f8c08f",
+   "petalDeep": "#a8341a",
+   "bark": "#8b7258"
+  },
+  "meaning": "A quantity whose growth rate is the square of its size. x² is locally Lipschitz, so solutions are unique, but not globally, so they can become infinite in finite time.",
+  "topics": {
+   "0": {
+    "know": "First order, autonomous and nonlinear: the rate is the square of the current value.",
+    "questions": [
+     {
+      "id": "bu-kind",
+      "kind": "one",
+      "prompt": "What kind of equation is ẋ = x²?",
+      "choices": [
+       "First order, autonomous, nonlinear",
+       "First order, autonomous, linear",
+       "First order, non-autonomous",
+       "Second order"
+      ],
+      "correct": 0,
+      "hint": "Check the order, whether t appears, and linearity.",
+      "explain": "Only ẋ appears, t does not appear on the right, and x² is not linear in x.",
+      "ladder": [
+       {
+        "prompt": "Is x² linear in x?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "bu-compare",
+      "kind": "one",
+      "prompt": "At x = 10, compare the rate of ẋ = x² with the rate of ẋ = x.",
+      "choices": [
+       "100 against 10: for large x the square grows much faster",
+       "Both are 10",
+       "10 against 100",
+       "Both are 100"
+      ],
+      "correct": 0,
+      "hint": "Evaluate both rates.",
+      "explain": "The larger x is, the faster x² grows compared with x. This is what will make the solution explode.",
+      "ladder": [
+       {
+        "prompt": "Evaluate x² and x at x = 10.",
+        "answer": "100 and 10."
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "Separating variables gives x(t) = x₀/(1 − x₀t); for x₀ > 0 the solution explodes at t = 1/x₀.",
+    "questions": [
+     {
+      "id": "bu-zero",
+      "kind": "one",
+      "prompt": "To separate variables we divide by x². Which solution must be checked separately?",
+      "choices": [
+       "x ≡ 0",
+       "x ≡ 1",
+       "None",
+       "x = t"
+      ],
+      "correct": 0,
+      "hint": "Which constant makes the denominator vanish?",
+      "explain": "Division is impossible where x = 0, and the constant 0 is a solution. Every other solution never takes the value 0.",
+      "ladder": [
+       {
+        "prompt": "Is x ≡ 0 a solution?",
+        "answer": "Yes: both sides are 0."
+       }
+      ]
+     },
+     {
+      "id": "bu-sep",
+      "kind": "one",
+      "prompt": "Separating variables, ∫ dx/x² = ∫ dt gives which relation?",
+      "choices": [
+       "−1/x = t + C",
+       "ln x² = t + C",
+       "x³/3 = t + C",
+       "1/x = t + C"
+      ],
+      "correct": 0,
+      "hint": "Integrate x^{−2}.",
+      "explain": "An antiderivative of x^{−2} is −x^{−1}.",
+      "ladder": [
+       {
+        "prompt": "What is an antiderivative of x^{−2}?",
+        "answer": "−x^{−1}."
+       }
+      ]
+     },
+     {
+      "id": "bu-sol",
+      "kind": "one",
+      "prompt": "Which is the solution with x(0) = x₀?",
+      "choices": [
+       "x(t) = x₀/(1 − x₀t)",
+       "x(t) = 1/(x₀ − t)",
+       "x(t) = x₀eᵗ",
+       "x(t) = x₀ + t"
+      ],
+      "correct": 0,
+      "hint": "Find C from t = 0, then solve for x.",
+      "explain": "From −1/x = t + C and t = 0, C = −1/x₀. Then x = 1/(1/x₀ − t) = x₀/(1 − x₀t). For x₀ = 0 the formula also gives the zero solution.",
+      "ladder": [
+       {
+        "prompt": "Use t = 0 in −1/x = t + C.",
+        "answer": "C = −1/x₀."
+       },
+       {
+        "prompt": "Solve −1/x = t − 1/x₀ for x.",
+        "answer": "x = 1/(1/x₀ − t) = x₀/(1 − x₀t)."
+       },
+       {
+        "prompt": "Check: differentiate x₀/(1 − x₀t).",
+        "choices": [
+         "x₀²/(1 − x₀t)² = x² ✓",
+         "x₀/(1 − x₀t)²"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "bu-time",
+      "kind": "one",
+      "prompt": "If x(0) = 2, when does the solution explode?",
+      "choices": [
+       "At t = 1/2",
+       "At t = 2",
+       "Never",
+       "At t = ln 2"
+      ],
+      "correct": 0,
+      "hint": "When does the denominator vanish?",
+      "explain": "x(t) = 2/(1 − 2t), whose denominator vanishes at t = 1/2.",
+      "ladder": [
+       {
+        "prompt": "Write the solution with x₀ = 2.",
+        "answer": "x(t) = 2/(1 − 2t)."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is 0.",
+    "questions": [
+     {
+      "id": "bu-eq",
+      "kind": "one",
+      "prompt": "Which constants are solutions?",
+      "choices": [
+       "Only x ≡ 0",
+       "Every constant",
+       "x ≡ 1",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "A constant has zero derivative.",
+      "explain": "A constant solution needs x² = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve x² = 0.",
+        "answer": "x = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "The arrows point right on both sides of 0: negative solutions creep up to 0, positive ones run away.",
+    "questions": [
+     {
+      "id": "bu-arrows",
+      "kind": "arrows",
+      "prompt": "Set the direction of motion on each side of 0.",
+      "intervals": [
+       "x < 0",
+       "x > 0"
+      ],
+      "correct": "→→",
+      "hint": "What is the sign of x²?",
+      "explain": "x² > 0 for every x ≠ 0: solutions increase on both sides.",
+      "ladder": [
+       {
+        "prompt": "Sign of x² for x < 0?",
+        "choices": [
+         "Positive: move right",
+         "Negative: move left"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "bu-neg",
+      "kind": "one",
+      "prompt": "Start at x₀ = −1. What happens as t increases?",
+      "choices": [
+       "x increases toward 0 and never reaches it",
+       "x explodes to −∞",
+       "x crosses 0 and explodes",
+       "x stays at −1"
+      ],
+      "correct": 0,
+      "hint": "Use the formula with x₀ = −1.",
+      "explain": "x(t) = −1/(1 + t), defined for all t ≥ 0, increasing to 0.",
+      "ladder": [
+       {
+        "prompt": "Write the solution.",
+        "answer": "x(t) = −1/(1 + t)."
+       }
+      ]
+     },
+     {
+      "id": "bu-stab",
+      "kind": "one",
+      "prompt": "Is the equilibrium 0 stable?",
+      "choices": [
+       "No: it attracts from the left, but small positive starts run away",
+       "Yes, asymptotically stable",
+       "Yes, stable but not asymptotically"
+      ],
+      "correct": 0,
+      "hint": "What happens to a small positive start?",
+      "explain": "Arbitrarily small x₀ > 0 leaves every neighbourhood of 0 (and even explodes at t = 1/x₀), so 0 is unstable.",
+      "ladder": [
+       {
+        "prompt": "Where does x₀ = 0.01 go?",
+        "answer": "Right, and it explodes at t = 100."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "What fails: x² is locally Lipschitz but not globally. What it costs: uniqueness stays, global existence is lost; solutions can explode in finite time, and then |x| → ∞.",
+    "questions": [
+     {
+      "id": "bu-what-fails",
+      "kind": "one",
+      "prompt": "Which hypothesis fails for ẋ = x², and what does that cost?",
+      "choices": [
+       "x² is locally Lipschitz but not globally: uniqueness stays, but solutions may not exist for all time",
+       "x² is not continuous: no solution exists",
+       "x² is not even locally Lipschitz: uniqueness fails",
+       "Nothing fails: every solution exists for all time"
+      ],
+      "correct": 0,
+      "hint": "Separate the local condition (near each point) from the global one (on all of ℝ).",
+      "explain": "Locally Lipschitz gives existence and uniqueness near every point. Only the global Lipschitz condition fails, and with it the guarantee of solutions for all t: x(t) = 1/(1 − t) explodes at t = 1. Compare ẋ = ∛x, where the local condition fails and uniqueness is lost instead.",
+      "ladder": [
+       {
+        "prompt": "Is x² Lipschitz on a bounded interval |x| ≤ R?",
+        "answer": "Yes: |x² − y²| = |x + y||x − y| ≤ 2R|x − y|."
+       },
+       {
+        "prompt": "Is there one constant that works on all of ℝ?",
+        "answer": "No: 2R grows without bound as R grows."
+       },
+       {
+        "prompt": "Which conclusion needs only the local condition, and which needs the global one?",
+        "answer": "Uniqueness needs only the local one, so it holds. Existence for all t needs more, and here it fails."
+       }
+      ]
+     },
+     {
+      "id": "bu-vs-cr",
+      "kind": "one",
+      "prompt": "Compare ẋ = x² with ẋ = ∛x. Which statement is right?",
+      "choices": [
+       "x² keeps uniqueness but loses global existence; ∛x keeps existence but loses uniqueness",
+       "Both lose uniqueness",
+       "Both lose existence",
+       "x² loses uniqueness; ∛x loses global existence"
+      ],
+      "correct": 0,
+      "hint": "Ask which Lipschitz condition fails in each case.",
+      "explain": "x² is locally Lipschitz everywhere, so solutions are unique, but they can explode. ∛x is continuous but not Lipschitz at 0, so solutions exist (Peano) and never explode, but from 0 they are not unique.",
+      "ladder": [
+       {
+        "prompt": "For x²: which Lipschitz condition fails?",
+        "answer": "Only the global one."
+       },
+       {
+        "prompt": "For ∛x: which fails?",
+        "answer": "The local one, at 0: |∛x|/|x| = |x|^{−2/3} is unbounded near 0."
+       }
+      ]
+     },
+     {
+      "id": "bu-lip",
+      "kind": "one",
+      "prompt": "Is F(x) = x² Lipschitz?",
+      "choices": [
+       "Locally yes, globally no",
+       "Globally yes",
+       "Not even locally",
+       "Only for x < 0"
+      ],
+      "correct": 0,
+      "hint": "Factor x² − y².",
+      "explain": "|x² − y²| = |x + y| |x − y|, and |x + y| is bounded on bounded sets but not on ℝ.",
+      "ladder": [
+       {
+        "prompt": "Factor x² − y².",
+        "answer": "(x + y)(x − y)."
+       },
+       {
+        "prompt": "Is |x + y| bounded for |x|, |y| ≤ R?",
+        "choices": [
+         "Yes, by 2R",
+         "No"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "bu-unique",
+      "kind": "one",
+      "prompt": "Is the solution with x(0) = 1 unique?",
+      "choices": [
+       "Yes: local Lipschitz continuity is enough for uniqueness",
+       "No, because it explodes",
+       "No, because F is not globally Lipschitz"
+      ],
+      "correct": 0,
+      "hint": "Which hypothesis gives uniqueness?",
+      "explain": "Uniqueness needs only a local Lipschitz condition. Blow-up is about the length of the interval, not about uniqueness.",
+      "ladder": [
+       {
+        "prompt": "Which condition does the uniqueness theorem need?",
+        "answer": "F locally Lipschitz in x."
+       }
+      ]
+     },
+     {
+      "id": "bu-interval",
+      "kind": "one",
+      "prompt": "What is the maximal interval of the solution with x(0) = 1?",
+      "choices": [
+       "(−∞, 1)",
+       "ℝ",
+       "(0, 1)",
+       "(−1, 1)"
+      ],
+      "correct": 0,
+      "hint": "Where is 1/(1 − t) defined, on the side containing t = 0?",
+      "explain": "x(t) = 1/(1 − t) is defined for t < 1 and explodes as t → 1⁻. Backward in time it decreases to 0 and exists for ever.",
+      "ladder": [
+       {
+        "prompt": "Where is the denominator 1 − t zero?",
+        "answer": "At t = 1."
+       }
+      ]
+     },
+     {
+      "id": "bu-continuation",
+      "kind": "one",
+      "prompt": "What does the continuation theorem say happens at the end of a finite maximal interval?",
+      "choices": [
+       "The solution leaves every bounded set: here x → ∞",
+       "The solution reaches an equilibrium",
+       "The vector field becomes discontinuous"
+      ],
+      "correct": 0,
+      "hint": "Could a bounded solution stop?",
+      "explain": "For a locally Lipschitz field on ℝ, a solution that stays bounded can always be continued. So a finite end forces |x(t)| → ∞.",
+      "ladder": [
+       {
+        "prompt": "If x stayed bounded as t → 1, what could we do?",
+        "answer": "Extend the solution past t = 1, contradicting maximality."
+       }
+      ]
+     },
+     {
+      "id": "bu-tan",
+      "kind": "one",
+      "prompt": "Compare ẋ = 1 + x² with x(0) = 0 (also in the notes). When does its solution explode?",
+      "choices": [
+       "At t = π/2",
+       "At t = 1",
+       "Never",
+       "At t = π"
+      ],
+      "correct": 0,
+      "hint": "Integrate dx/(1 + x²).",
+      "explain": "Separating variables gives arctan x = t, so x = tan t, which explodes at t = π/2.",
+      "ladder": [
+       {
+        "prompt": "What is ∫ dx/(1 + x²)?",
+        "answer": "arctan x."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "F′(0) = 0: linearization says nothing about 0.",
+    "questions": [
+     {
+      "id": "bu-lin",
+      "kind": "one",
+      "prompt": "What does linearization at 0 say?",
+      "choices": [
+       "Nothing: F′(0) = 0",
+       "Stable",
+       "Unstable"
+      ],
+      "correct": 0,
+      "hint": "Compute F′(0).",
+      "explain": "F′(x) = 2x vanishes at 0. The phase line shows 0 attracts from one side and repels on the other.",
+      "ladder": [
+       {
+        "prompt": "Differentiate x².",
+        "answer": "2x, which is 0 at x = 0."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = x². A solution starts at x(0) = 1. What will it do?",
+   "choices": [
+    "Become infinite at a finite time",
+    "Grow without bound as t → ∞, but stay finite",
+    "Level off at a constant",
+    "Decay to 0"
+   ],
+   "correct": 0,
+   "revealTopic": 1,
+   "reveal": "The solution is x(t) = 1/(1 − t). It is defined only for t < 1 and explodes as t → 1. x² is locally Lipschitz, so the solution is unique, but not globally Lipschitz, so it need not last for ever."
+  },
+  "draft": true
+ },
+ {
+  "id": "cuberoot",
+  "title": "Non-uniqueness",
+  "eq": "ẋ = ∛x",
+  "shelf": "simple",
+  "form": "wild",
+  "price": 1,
+  "latin": "Ambigua multiplex",
+  "flower": "cuberoot",
+  "leaf": "trifoliate",
+  "leafL": 70,
+  "R": 80,
+  "rosetteL": 90,
+  "rosetteW": 20,
+  "C": {
+   "leafLight": "#9fae7a",
+   "leafDark": "#5b6e4a",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#5f9aa8",
+   "petalLight": "#d3e8ec",
+   "petalDeep": "#336b78",
+   "bark": "#8b7258"
+  },
+  "meaning": "A rate equal to the real cube root of the quantity. ∛x is continuous but not Lipschitz at 0: solutions exist, but from 0 they are not unique; a solution can leave 0 at any moment it likes.",
+  "topics": {
+   "0": {
+    "know": "First order and autonomous. x^{1/3} is the real cube root; near 0 it is much larger than x itself.",
+    "questions": [
+     {
+      "id": "cr-kind",
+      "kind": "one",
+      "prompt": "What kind of equation is ẋ = ∛x?",
+      "choices": [
+       "First order, autonomous, nonlinear",
+       "First order, linear",
+       "First order, non-autonomous",
+       "Second order"
+      ],
+      "correct": 0,
+      "hint": "Check the order, whether t appears, and linearity.",
+      "explain": "Only ẋ appears, t does not appear on the right, and x^{1/3} is not linear in x.",
+      "ladder": [
+       {
+        "prompt": "Does the right-hand side depend on t?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "cr-ratio",
+      "kind": "one",
+      "prompt": "At x = 0.001, what is the rate ẋ?",
+      "choices": [
+       "0.1, a hundred times x itself",
+       "0.001",
+       "0.000001",
+       "0"
+      ],
+      "correct": 0,
+      "hint": "Take the cube root.",
+      "explain": "The cube root of 0.001 is 0.1. Near 0 the rate is huge compared with x: this is what lets a solution leave 0.",
+      "ladder": [
+       {
+        "prompt": "What is the cube root of 0.001?",
+        "answer": "0.1."
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "Away from 0, separating variables gives x(t) = ±(2(t − t₀)/3)^{3/2} for t ≥ t₀.",
+    "questions": [
+     {
+      "id": "cr-sep",
+      "kind": "one",
+      "prompt": "Separating variables, ∫ x^{−1/3} dx = ∫ dt gives which relation (for x > 0)?",
+      "choices": [
+       "(3/2)x^{2/3} = t + C",
+       "(2/3)x^{3/2} = t + C",
+       "3x^{2/3} = t + C",
+       "ln x = t + C"
+      ],
+      "correct": 0,
+      "hint": "Raise the power by one and divide.",
+      "explain": "An antiderivative of x^{−1/3} is x^{2/3}/(2/3) = (3/2)x^{2/3}.",
+      "ladder": [
+       {
+        "prompt": "What is an antiderivative of x^{−1/3}?",
+        "answer": "(3/2)x^{2/3}."
+       }
+      ]
+     },
+     {
+      "id": "cr-sol",
+      "kind": "one",
+      "prompt": "Which function solves ẋ = x^{1/3} with x(0) = 0 and x(t) > 0 for t > 0?",
+      "choices": [
+       "(2t/3)^{3/2}",
+       "(t/3)³",
+       "t^{3/2}",
+       "eᵗ − 1"
+      ],
+      "correct": 0,
+      "hint": "Solve (3/2)x^{2/3} = t for x, or check each candidate.",
+      "explain": "From (3/2)x^{2/3} = t, x = (2t/3)^{3/2}. Check: its derivative is (2t/3)^{1/2}, the cube root of x. (The notes' (t/3)³ solves ẋ = x^{2/3}.)",
+      "ladder": [
+       {
+        "prompt": "Differentiate (2t/3)^{3/2}.",
+        "answer": "(3/2)(2t/3)^{1/2} · (2/3) = (2t/3)^{1/2}."
+       },
+       {
+        "prompt": "Take the cube root of (2t/3)^{3/2}.",
+        "answer": "(2t/3)^{1/2}. They agree."
+       }
+      ]
+     },
+     {
+      "id": "cr-glue",
+      "kind": "one",
+      "prompt": "Which of these is also a solution with x(0) = 0?",
+      "choices": [
+       "x = 0 for t ≤ 5 and x = (2(t − 5)/3)^{3/2} for t ≥ 5",
+       "x = (2(t + 5)/3)^{3/2}",
+       "x = 5t",
+       "x = −t"
+      ],
+      "correct": 0,
+      "hint": "Check each piece and the joining point.",
+      "explain": "Both pieces solve the equation, and at t = 5 they meet with value 0 and derivative 0, so the glued function is differentiable and solves the equation everywhere.",
+      "ladder": [
+       {
+        "prompt": "Does each piece solve the equation?",
+        "answer": "Yes: 0 does, and a time shift of a solution of an autonomous equation is a solution."
+       },
+       {
+        "prompt": "At t = 5, compare the values and derivatives of the two pieces.",
+        "answer": "Both are 0, so the joined function is differentiable there."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is 0.",
+    "questions": [
+     {
+      "id": "cr-eq",
+      "kind": "one",
+      "prompt": "Which constants are solutions?",
+      "choices": [
+       "Only x ≡ 0",
+       "Every constant",
+       "x ≡ 1 and x ≡ −1",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "A constant has zero derivative.",
+      "explain": "x^{1/3} = 0 only at x = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve x^{1/3} = 0.",
+        "answer": "x = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "The arrows point away from 0 on both sides; solutions grow like t^{3/2}, without exploding.",
+    "questions": [
+     {
+      "id": "cr-arrows",
+      "kind": "arrows",
+      "prompt": "Set the direction of motion on each side of 0.",
+      "intervals": [
+       "x < 0",
+       "x > 0"
+      ],
+      "correct": "←→",
+      "hint": "What sign does x^{1/3} have?",
+      "explain": "The real cube root has the sign of x: solutions move away from 0 on both sides.",
+      "ladder": [
+       {
+        "prompt": "Sign of x^{1/3} for x < 0?",
+        "choices": [
+         "Negative: move left",
+         "Positive: move right"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "cr-grow",
+      "kind": "one",
+      "prompt": "Start at x₀ = 1. What does the solution do as t → ∞?",
+      "choices": [
+       "It grows without bound, like t^{3/2}, but never explodes",
+       "It explodes at a finite time",
+       "It levels off",
+       "It returns to 0"
+      ],
+      "correct": 0,
+      "hint": "Solve with C from x(0) = 1.",
+      "explain": "x(t) = (1 + 2t/3)^{3/2}, finite at every time.",
+      "ladder": [
+       {
+        "prompt": "From (3/2)x^{2/3} = t + C and x(0) = 1, find C.",
+        "answer": "C = 3/2, so x = (1 + 2t/3)^{3/2}."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "What fails: ∛x is continuous but not Lipschitz near 0, not even locally. What it costs: existence stays (Peano), uniqueness is lost at 0. Away from 0 solutions are unique, and none explodes.",
+    "questions": [
+     {
+      "id": "cr-what-fails",
+      "kind": "one",
+      "prompt": "Which hypothesis fails for ẋ = ∛x, and what does that cost?",
+      "choices": [
+       "∛x is continuous but not Lipschitz near 0: solutions still exist, but from 0 they are not unique",
+       "∛x is not continuous: no solution exists from 0",
+       "∛x is locally Lipschitz but not globally: solutions explode",
+       "Nothing fails"
+      ],
+      "correct": 0,
+      "hint": "Look at the difference quotient of ∛x at 0.",
+      "explain": "Continuity alone gives existence (Peano), but without a Lipschitz condition near 0 uniqueness is lost: 0 and (2t/3)^{3/2} both start at 0. Away from 0, ∛x is C¹, so there solutions are unique. Compare ẋ = x², where only the global condition fails and uniqueness survives.",
+      "ladder": [
+       {
+        "prompt": "Is ∛x continuous?",
+        "answer": "Yes, on all of ℝ: so Peano gives existence."
+       },
+       {
+        "prompt": "Compute |∛x − ∛0|/|x − 0|. Is it bounded near 0?",
+        "answer": "It is |x|^{−2/3}, which tends to ∞: no Lipschitz constant works near 0."
+       },
+       {
+        "prompt": "So which conclusion is lost?",
+        "answer": "Uniqueness, exactly at 0: several solutions leave the same starting point."
+       }
+      ]
+     },
+     {
+      "id": "cr-vs-x2",
+      "kind": "one",
+      "prompt": "Compare ẋ = ∛x with ẋ = x². Which statement is right?",
+      "choices": [
+       "∛x keeps existence but loses uniqueness; x² keeps uniqueness but loses global existence",
+       "Both lose uniqueness",
+       "Both explode",
+       "∛x explodes; x² is not unique"
+      ],
+      "correct": 0,
+      "hint": "Ask which Lipschitz condition fails in each case.",
+      "explain": "x² is locally Lipschitz everywhere: unique solutions, which may explode. ∛x is not Lipschitz at 0: solutions exist and grow only like t^{3/2}, never exploding, but from 0 they are not unique.",
+      "ladder": [
+       {
+        "prompt": "For ∛x: which Lipschitz condition fails?",
+        "answer": "The local one, at 0."
+       },
+       {
+        "prompt": "For x²: which fails?",
+        "answer": "Only the global one."
+       }
+      ]
+     },
+     {
+      "id": "cr-count",
+      "kind": "one",
+      "prompt": "How many solutions satisfy x(0) = 0?",
+      "choices": [
+       "Infinitely many",
+       "Exactly one",
+       "Two",
+       "Three"
+      ],
+      "correct": 0,
+      "hint": "Name a few, then use waiting times.",
+      "explain": "x ≡ 0 and ±(2t/3)^{3/2} for t ≥ 0, and the same curves started after any waiting time at 0. The past is not determined either.",
+      "ladder": [
+       {
+        "prompt": "Name three solutions with x(0) = 0.",
+        "answer": "0, (2t/3)^{3/2} and −(2t/3)^{3/2} for t ≥ 0."
+       },
+       {
+        "prompt": "How do you make more?",
+        "answer": "Wait at 0 until any time t₀, then leave along ±(2(t − t₀)/3)^{3/2}."
+       }
+      ]
+     },
+     {
+      "id": "cr-lip",
+      "kind": "one",
+      "prompt": "Which hypothesis of the existence and uniqueness theorem fails at 0?",
+      "choices": [
+       "The Lipschitz condition",
+       "Continuity",
+       "Autonomy",
+       "Differentiability in t"
+      ],
+      "correct": 0,
+      "hint": "Compute the difference quotient at 0.",
+      "explain": "|F(x) − F(0)|/|x − 0| = |x|^{−2/3} → ∞ as x → 0: no Lipschitz constant works near 0.",
+      "ladder": [
+       {
+        "prompt": "Compute |F(x) − F(0)|/|x|.",
+        "answer": "|x|^{1/3}/|x| = |x|^{−2/3}."
+       },
+       {
+        "prompt": "What happens to it as x → 0?",
+        "choices": [
+         "It tends to ∞",
+         "It tends to 0",
+         "It stays bounded"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "cr-peano",
+      "kind": "one",
+      "prompt": "Why does at least one solution with x(0) = 0 exist?",
+      "choices": [
+       "Peano's theorem: continuity of F is enough for existence",
+       "Picard's theorem",
+       "Because F(0) = 0 only"
+      ],
+      "correct": 0,
+      "hint": "Which theorem needs only continuity?",
+      "explain": "x^{1/3} is continuous, so Peano's theorem gives existence. Without a Lipschitz condition it gives no uniqueness.",
+      "ladder": [
+       {
+        "prompt": "Is x^{1/3} continuous?",
+        "answer": "Yes, on all of ℝ."
+       }
+      ]
+     },
+     {
+      "id": "cr-back",
+      "kind": "one",
+      "prompt": "Start at x(0) = 1 and go backward in time. When does the past stop being determined?",
+      "choices": [
+       "At t = −3/2, when the solution reaches 0",
+       "Never",
+       "Immediately",
+       "At t = −1"
+      ],
+      "correct": 0,
+      "hint": "When does the solution through 1 reach 0?",
+      "explain": "x(t) = (1 + 2t/3)^{3/2} reaches 0 at t = −3/2. Before that, it could have waited at 0 for any time, or come from negative values.",
+      "ladder": [
+       {
+        "prompt": "When is 1 + 2t/3 = 0?",
+        "answer": "t = −3/2."
+       },
+       {
+        "prompt": "Near x = 1 is F Lipschitz?",
+        "answer": "Yes: there F is C¹, so the solution is unique as long as it stays away from 0."
+       }
+      ]
+     },
+     {
+      "id": "cr-minus",
+      "kind": "one",
+      "prompt": "Now compare ẋ = −x^{1/3} with x(0) = 1 (from the notes). Is the forward solution unique?",
+      "choices": [
+       "Yes: it reaches 0 at t = 3/2 and stays there",
+       "No: it can leave 0 again",
+       "It never reaches 0"
+      ],
+      "correct": 0,
+      "hint": "Is F(x) = −x^{1/3} increasing or decreasing?",
+      "explain": "Here F is decreasing, which gives forward uniqueness even without a Lipschitz condition. The solution is (1 − 2t/3)^{3/2} until t = 3/2, then 0.",
+      "ladder": [
+       {
+        "prompt": "Is −x^{1/3} increasing or decreasing?",
+        "answer": "Decreasing."
+       },
+       {
+        "prompt": "When does (1 − 2t/3)^{3/2} reach 0?",
+        "answer": "At t = 3/2."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "x^{1/3} is not differentiable at 0, so linearization is not available there.",
+    "questions": [
+     {
+      "id": "cr-lin",
+      "kind": "one",
+      "prompt": "Can we linearize at the equilibrium 0?",
+      "choices": [
+       "No: F is not differentiable at 0",
+       "Yes: F′(0) = 0",
+       "Yes: F′(0) = 1/3"
+      ],
+      "correct": 0,
+      "hint": "Differentiate x^{1/3}.",
+      "explain": "F′(x) = (1/3)x^{−2/3} → ∞ as x → 0.",
+      "ladder": [
+       {
+        "prompt": "Differentiate x^{1/3} for x ≠ 0.",
+        "answer": "(1/3)x^{−2/3}, which is unbounded near 0."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = ∛x. A solution starts at x(0) = 0. What will it do?",
+   "choices": [
+    "The equation does not decide: it may stay at 0 for any length of time, then leave upward or downward",
+    "It stays at 0 for ever",
+    "It leaves 0 immediately, upward",
+    "It oscillates around 0"
+   ],
+   "correct": 0,
+   "revealTopic": 5,
+   "reveal": "x ≡ 0, (2t/3)^{3/2}, −(2t/3)^{3/2}, and any of these delayed by a waiting time at 0 are all solutions with x(0) = 0. ∛x is continuous but not Lipschitz at 0: existence stays, uniqueness fails."
+  },
+  "draft": true
+ },
+ {
+  "id": "mystery-1",
+  "mystery": 1,
+  "title": "Logistic growth toward 1",
+  "eq": "ẋ = 2x(1 − x)",
+  "latin": "Arcanum logisticum",
+  "flower": "logistic",
+  "shelf": "mystery",
+  "form": "wild",
+  "price": 1,
+  "leaf": "runcinate",
+  "R": 80,
+  "rosetteL": 100,
+  "rosetteW": 20,
+  "leafL": 66,
+  "leafW": 13,
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#d98fb0",
+   "petalLight": "#f6dde8",
+   "petalDeep": "#a35377",
+   "bark": "#8b7258"
+  },
+  "meaning": "A logistic equation with carrying capacity 1; the factor 2 sets its time scale.",
+  "topics": {
+   "0": {
+    "know": "One quantity x; its rate depends only on x, and the label says it is a quadratic polynomial in x.",
+    "questions": [
+     {
+      "id": "m1-auto",
+      "kind": "one",
+      "prompt": "The packet's label says: \"One quantity x. Its rate of change depends only on its current value.\" A sample put in at noon behaves exactly like one put in at midnight with the same value, twelve hours later. Why?",
+      "choices": [
+       "The equation is autonomous, so a time shift of a solution is a solution",
+       "Because the rate is constant",
+       "Because x does not change",
+       "It is a coincidence"
+      ],
+      "correct": 0,
+      "hint": "What does \"depends only on the current value\" mean for t?",
+      "explain": "If the rate depends only on x, then x(t − 12) solves the same equation as x(t).",
+      "ladder": [
+       {
+        "prompt": "If ẋ = F(x) and x(t) is a solution, what about y(t) = x(t − 12)?",
+        "answer": "ẏ(t) = ẋ(t − 12) = F(x(t − 12)) = F(y(t)): also a solution."
+       }
+      ]
+     },
+     {
+      "id": "m1-form",
+      "kind": "one",
+      "prompt": "The label adds: \"the rate is a polynomial of degree 2 in x.\" Which form must the equation have?",
+      "choices": [
+       "ẋ = ax² + bx + d with constants a ≠ 0, b, d",
+       "ẋ = ax + b",
+       "ẋ = ax³",
+       "ẋ = a t²"
+      ],
+      "correct": 0,
+      "hint": "Write a general polynomial of degree 2.",
+      "explain": "A polynomial of degree 2 in x, with constant coefficients since the rate depends only on x.",
+      "ladder": [
+       {
+        "prompt": "Write a general polynomial of degree 2 in x.",
+        "answer": "ax² + bx + d with a ≠ 0."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "Samples at 0 and at 1 stay put: the rate is a·x(1 − x) for some constant a ≠ 0.",
+    "questions": [
+     {
+      "id": "m1-eq",
+      "kind": "one",
+      "prompt": "Samples started at 0 and at 1 stay exactly where they are. Which rates are possible, with a constant a ≠ 0?",
+      "choices": [
+       "a·x(1 − x)",
+       "a(1 − x)²",
+       "a·x²",
+       "a(x − 2)(x − 1)"
+      ],
+      "correct": 0,
+      "hint": "Constant samples are zeros of the rate.",
+      "explain": "Samples that stay put are equilibria, so the quadratic vanishes at 0 and at 1. A quadratic with these two zeros is a·x(1 − x).",
+      "ladder": [
+       {
+        "prompt": "A sample that stays put: what is the rate there?",
+        "answer": "0: it is an equilibrium."
+       },
+       {
+        "prompt": "Which quadratics vanish at 0 and at 1?",
+        "answer": "a·x(1 − x) for a constant a ≠ 0 (a·x(x − 1) is the same family with −a)."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "A sample at 0.8 rises toward 1 and one at 1.2 falls toward 1, so a > 0; the rate 1/2 at x = 1/2 gives a = 2.",
+    "questions": [
+     {
+      "id": "m1-arrows",
+      "kind": "arrows",
+      "prompt": "Two samples start at 0.8 and 1.2. The first rises toward 1 and the second falls toward 1. Set the arrows these observations show.",
+      "intervals": [
+       "0 < x < 1",
+       "x > 1"
+      ],
+      "correct": "→←",
+      "hint": "Rising means moving right.",
+      "explain": "A rising sample moves right on the phase line, a falling one moves left.",
+      "ladder": [
+       {
+        "prompt": "The sample at 0.8 rises. Which way does it move on the phase line?",
+        "choices": [
+         "Right",
+         "Left"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "m1-sign",
+      "kind": "one",
+      "prompt": "So the rate is a·x(1 − x). What sign must a have?",
+      "choices": [
+       "a > 0",
+       "a < 0",
+       "Either"
+      ],
+      "correct": 0,
+      "hint": "Evaluate x(1 − x) at 0.8.",
+      "explain": "At 0.8 the sample rises, and 0.8 · (1 − 0.8) = 0.16 > 0, so a · 0.16 > 0.",
+      "ladder": [
+       {
+        "prompt": "Evaluate x(1 − x) at x = 0.8.",
+        "answer": "0.16 > 0."
+       }
+      ]
+     },
+     {
+      "id": "m1-name",
+      "kind": "one",
+      "prompt": "A last measurement: at x = 1/2 the rate is 1/2. Which equation is in the packet?",
+      "choices": [
+       "ẋ = 2x(1 − x)",
+       "ẋ = x(1 − x)",
+       "ẋ = 4x(1 − x)",
+       "ẋ = 2x(x − 1)"
+      ],
+      "correct": 0,
+      "hint": "Evaluate a·x(1 − x) at x = 1/2.",
+      "explain": "At x = 1/2 the rate is a/4, so a/4 = 1/2 and a = 2. Mystery solved: ẋ = 2x(1 − x), logistic growth toward 1.",
+      "ladder": [
+       {
+        "prompt": "Evaluate a·x(1 − x) at x = 1/2.",
+        "answer": "a/4."
+       },
+       {
+        "prompt": "Solve a/4 = 1/2.",
+        "answer": "a = 2."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "You cannot see the equation. A sample starts at x(0) = 0.1. What will it do in the long run?",
+   "choices": [
+    "Settle down to a rest state",
+    "Grow without bound",
+    "Keep moving for ever, round and round",
+    "Explode at a finite time"
+   ],
+   "correct": 0,
+   "revealTopic": 3,
+   "reveal": "It rises and settles at 1: the packet held ẋ = 2x(1 − x)."
+  },
+  "draft": true
+ },
+ {
+  "id": "mystery-2",
+  "mystery": 2,
+  "title": "Relaxation toward 2",
+  "eq": "ẋ = 2 − x",
+  "latin": "Arcanum relaxans",
+  "flower": "decay",
+  "shelf": "mystery",
+  "form": "wild",
+  "price": 1,
+  "leaf": "linear",
+  "R": 70,
+  "rosetteL": 140,
+  "rosetteW": 8,
+  "leafL": 86,
+  "leafW": 7,
+  "C": {
+   "leafLight": "#a1b08a",
+   "leafDark": "#5f7258",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#9cb85a",
+   "petalLight": "#e6efcf",
+   "petalDeep": "#5f7a2b",
+   "bark": "#8b7258"
+  },
+  "meaning": "A quantity relaxes toward the level 2 at a rate proportional to the remaining difference.",
+  "topics": {
+   "0": {
+    "know": "The label says the rate is an affine function of x: ẋ = p + qx.",
+    "questions": [
+     {
+      "id": "m2-kind",
+      "kind": "one",
+      "prompt": "The label says: \"One quantity x. Its rate of change is p + qx, for two constants p and q.\" What kind of equation is in the packet?",
+      "choices": [
+       "First order, linear (affine), autonomous",
+       "First order, nonlinear",
+       "Second order",
+       "Non-autonomous"
+      ],
+      "correct": 0,
+      "hint": "Is p + qx linear in x? Does it contain t?",
+      "explain": "p + qx is affine in x, and t does not appear.",
+      "ladder": [
+       {
+        "prompt": "Does p + qx depend on t?",
+        "choices": [
+         "No",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "A sample at 2 never moves: p + 2q = 0, so the rate is q(x − 2).",
+    "questions": [
+     {
+      "id": "m2-eq",
+      "kind": "one",
+      "prompt": "A sample released at x = 2 never moves. What does this tell you?",
+      "choices": [
+       "p + 2q = 0, so the rate is q(x − 2)",
+       "p = 2",
+       "q = 2",
+       "p = q"
+      ],
+      "correct": 0,
+      "hint": "What is the rate at an equilibrium?",
+      "explain": "A sample that never moves is at an equilibrium, so the rate vanishes there: p + 2q = 0, that is p = −2q.",
+      "ladder": [
+       {
+        "prompt": "What is the rate at x = 2?",
+        "answer": "p + 2q, and it must be 0."
+       },
+       {
+        "prompt": "Substitute p = −2q into p + qx.",
+        "answer": "q(x − 2)."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "A sample at 5 moves left, so q < 0 and 2 attracts from both sides.",
+    "questions": [
+     {
+      "id": "m2-arrows",
+      "kind": "arrows",
+      "prompt": "A sample released at 5 moves left. The equilibrium is 2. Set the arrows.",
+      "intervals": [
+       "x < 2",
+       "x > 2"
+      ],
+      "correct": "→←",
+      "hint": "Find the sign of q first.",
+      "explain": "The rate is q(x − 2). At 5 it is 3q < 0, so q < 0: positive below 2, negative above it.",
+      "ladder": [
+       {
+        "prompt": "The rate at 5 is q(5 − 2) = 3q, and the sample moves left. What is the sign of q?",
+        "answer": "Negative."
+       },
+       {
+        "prompt": "Then for x < 2, the sign of q(x − 2)?",
+        "choices": [
+         "Positive: move right",
+         "Negative: move left"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "m2-stab",
+      "kind": "one",
+      "prompt": "What kind of equilibrium is 2?",
+      "choices": [
+       "Asymptotically stable",
+       "Unstable",
+       "Stable but not asymptotically"
+      ],
+      "correct": 0,
+      "hint": "Look at the arrows.",
+      "explain": "Samples on both sides move toward 2.",
+      "ladder": [
+       {
+        "prompt": "Where do samples near 2 go?",
+        "answer": "Toward 2, from both sides."
+       }
+      ]
+     }
+    ]
+   },
+   "8": {
+    "know": "V = (x − 2)² satisfies V̇ = −2V, so q = −1 and p = 2: the packet held ẋ = 2 − x.",
+    "questions": [
+     {
+      "id": "m2-name",
+      "kind": "one",
+      "prompt": "Measurements show that V = (x − 2)² satisfies V̇ = −2V along every sample. Which equation is in the packet?",
+      "choices": [
+       "ẋ = 2 − x",
+       "ẋ = 4 − 2x",
+       "ẋ = x − 2",
+       "ẋ = 2 − 2x"
+      ],
+      "correct": 0,
+      "hint": "Compute V̇ using ẋ = q(x − 2).",
+      "explain": "With ẋ = q(x − 2), V̇ = 2(x − 2)ẋ = 2q(x − 2)² = 2qV. So 2q = −2, q = −1 and p = 2. Mystery solved: ẋ = 2 − x.",
+      "ladder": [
+       {
+        "prompt": "Compute V̇ = 2(x − 2)ẋ with ẋ = q(x − 2).",
+        "answer": "2q(x − 2)² = 2qV."
+       },
+       {
+        "prompt": "Compare with V̇ = −2V.",
+        "answer": "q = −1, and p = −2q = 2."
+       }
+      ]
+     },
+     {
+      "id": "m2-lyap",
+      "kind": "one",
+      "prompt": "What does V̇ = −2V < 0 (away from 2) prove on its own, without knowing the equation?",
+      "choices": [
+       "2 is asymptotically stable",
+       "2 is unstable",
+       "Nothing"
+      ],
+      "correct": 0,
+      "hint": "Recall Lyapunov's theorem.",
+      "explain": "V is a Lyapunov function: positive away from 2, zero at 2, strictly decreasing along samples.",
+      "ladder": [
+       {
+        "prompt": "Which properties of V are needed?",
+        "answer": "V > 0 away from 2, V(2) = 0, and V̇ < 0 away from 2."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "You cannot see the equation. A sample starts at x(0) = 5. What will it do in the long run?",
+   "choices": [
+    "Settle down to a rest state",
+    "Grow without bound",
+    "Keep moving for ever, round and round",
+    "Explode at a finite time"
+   ],
+   "correct": 0,
+   "revealTopic": 8,
+   "reveal": "It decreases and settles at 2: the packet held ẋ = 2 − x."
+  },
+  "draft": true
+ },
+ {
+  "id": "mystery-3",
+  "mystery": 3,
+  "title": "A hardening spring",
+  "eq": "ẋ = y,  ẏ = −x − x³",
+  "latin": "Arcanum elasticum",
+  "flower": "oscillator",
+  "shelf": "mystery",
+  "form": "wild",
+  "price": 1,
+  "leaf": "heart",
+  "R": 78,
+  "leafL": 58,
+  "leafW": 22,
+  "rosetteL": 66,
+  "rosetteW": 28,
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#e0a33a",
+   "petalLight": "#f8e2b4",
+   "petalDeep": "#a8701a",
+   "bark": "#8b7258"
+  },
+  "meaning": "A mass on a spring that gets stiffer as it is stretched, with no friction.",
+  "topics": {
+   "0": {
+    "know": "A mass on a spring without friction: ẋ = y, ẏ = −f(x) for an unknown spring force f.",
+    "questions": [
+     {
+      "id": "m3-form",
+      "kind": "one",
+      "prompt": "The label says: \"A mass on a spring, position x and velocity y. No friction. The spring force depends only on the position.\" Written as a first-order system, which form is it?",
+      "choices": [
+       "ẋ = y, ẏ = −f(x)",
+       "ẋ = −f(x), ẏ = y",
+       "ẋ = y, ẏ = −f(y)",
+       "ẋ = y, ẏ = −f(x) − y"
+      ],
+      "correct": 0,
+      "hint": "What is ẋ, and what is ẏ?",
+      "explain": "The velocity is ẋ = y; the acceleration ẏ is the force, which depends only on x. The friction term −y is absent.",
+      "ladder": [
+       {
+        "prompt": "What is the derivative of the position?",
+        "answer": "The velocity: ẋ = y."
+       },
+       {
+        "prompt": "Which term would be friction?",
+        "answer": "A term depending on y, like −y. There is none."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only rest state is the origin and the spring pulls back toward 0: f(0) = 0 and x f(x) > 0 for x ≠ 0.",
+    "questions": [
+     {
+      "id": "m3-eq",
+      "kind": "one",
+      "prompt": "The only rest state ever observed is (0, 0), and a mass held at any x ≠ 0 is pulled back toward 0. What does this say about f?",
+      "choices": [
+       "f(0) = 0 and x f(x) > 0 for x ≠ 0",
+       "f(x) = 0 for every x",
+       "f(x) < 0 for x > 0",
+       "f is constant"
+      ],
+      "correct": 0,
+      "hint": "What are the rest states of ẋ = y, ẏ = −f(x)?",
+      "explain": "Rest states have y = 0 and f(x) = 0, so f vanishes only at 0. Pulling back means ẏ = −f(x) has the opposite sign to x.",
+      "ladder": [
+       {
+        "prompt": "What are the rest states?",
+        "answer": "Points (x, 0) with f(x) = 0."
+       },
+       {
+        "prompt": "At x > 0 the mass is pulled back, so ẏ < 0. What is the sign of f(x)?",
+        "answer": "Positive."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "Orbits are closed curves round the origin, traversed clockwise.",
+    "questions": [
+     {
+      "id": "m3-dir",
+      "kind": "one",
+      "prompt": "The observed orbits are closed curves round the origin. A sample passes (0, 1). Which way is it moving there?",
+      "choices": [
+       "To the right",
+       "To the left",
+       "Up",
+       "Down"
+      ],
+      "correct": 0,
+      "hint": "Evaluate ẋ = y and ẏ = −f(x) at (0, 1).",
+      "explain": "At (0, 1), ẋ = y = 1 > 0 and ẏ = −f(0) = 0: it moves right, so orbits are traversed clockwise.",
+      "ladder": [
+       {
+        "prompt": "What are ẋ and ẏ at (0, 1)?",
+        "answer": "ẋ = 1 and ẏ = −f(0) = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "y²/2 + x²/2 + x⁴/4 is conserved, which forces f(x) = x + x³: the packet held ẋ = y, ẏ = −x − x³.",
+    "questions": [
+     {
+      "id": "m3-name",
+      "kind": "one",
+      "prompt": "The quantity y²/2 + x²/2 + x⁴/4 is constant along every observed orbit. Which system is in the packet?",
+      "choices": [
+       "ẋ = y, ẏ = −x − x³",
+       "ẋ = y, ẏ = −x + x³",
+       "ẋ = y, ẏ = −x − x²",
+       "ẋ = y, ẏ = −x"
+      ],
+      "correct": 0,
+      "hint": "Differentiate the quantity along a solution with ẋ = y.",
+      "explain": "d/dt (y²/2 + x²/2 + x⁴/4) = yẏ + (x + x³)ẋ = y(ẏ + x + x³). It vanishes for every y only if ẏ = −x − x³. Mystery solved: a hardening spring.",
+      "ladder": [
+       {
+        "prompt": "Differentiate y²/2 + x²/2 + x⁴/4 along a solution.",
+        "answer": "yẏ + (x + x³)ẋ."
+       },
+       {
+        "prompt": "Use ẋ = y and set the result to 0 for every y.",
+        "answer": "y(ẏ + x + x³) = 0, so ẏ = −x − x³."
+       }
+      ]
+     },
+     {
+      "id": "m3-closed",
+      "kind": "one",
+      "prompt": "Why are all orbits closed?",
+      "choices": [
+       "The energy level sets are closed curves round the origin, with no rest state on them",
+       "Because there is no friction, every system has closed orbits",
+       "Because the system is linear"
+      ],
+      "correct": 0,
+      "hint": "Look at the level sets of the energy.",
+      "explain": "E = y²/2 + x²/2 + x⁴/4 has a strict minimum at the origin and grows to ∞ in every direction, so each positive level is a closed curve without equilibria.",
+      "ladder": [
+       {
+        "prompt": "Where is E smallest?",
+        "answer": "At the origin, where E = 0."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "You cannot see the equations. The mass is pulled aside and released. What will it do in the long run?",
+   "choices": [
+    "Settle down to a rest state",
+    "Grow without bound",
+    "Keep moving for ever, round and round",
+    "Explode at a finite time"
+   ],
+   "correct": 2,
+   "revealTopic": 4,
+   "reveal": "It oscillates for ever: the energy y²/2 + x²/2 + x⁴/4 is conserved. The packet held ẋ = y, ẏ = −x − x³."
+  },
+  "draft": true
  }
 ];

@@ -1,0 +1,53 @@
+// A prescribed velocity, ẋ = t + cos t. DRAFT for the lecturer's review.
+const { Q, show, check, T } = require('../helpers.js');
+module.exports = {
+  anticipation: {
+    prompt: 'Look only at ẋ = t + cos t. A solution starts at x(0) = 0. What will it do in the long run?',
+    choices: ['Grow without bound', 'Settle at a constant value', 'Oscillate for ever around 0', 'Decrease without bound'],
+    correct: 0, revealTopic: 1,
+    reveal: 'The solution is x(t) = t²/2 + sin t. The t²/2 term wins: x grows without bound, with a small wobble from sin t.'
+  },
+  topics: {
+    0: T('First order and non-autonomous: the rate depends on t only, not on x.',
+      Q('pv-kind', 'What kind of equation is ẋ = t + cos t?', ['First order, non-autonomous; the rate depends only on t', 'First order, autonomous', 'Second order', 'First order, the rate depends on x and t'], 0,
+        'The right-hand side t + cos t contains t and no x.',
+        'Which variables appear on the right-hand side?',
+        [check('Does the right-hand side depend on x?', ['No', 'Yes'], 0),
+         check('Does it depend on t?', ['Yes', 'No'], 0)]),
+      Q('pv-slope', 'At t = 0, one solution is at x = 1 and another is at x = 4. How do their slopes compare?', ['Both slopes equal 1', 'The second slope is four times as large', 'Both slopes equal 0'], 0,
+        'The rate uses only t. At t = 0 both slopes equal 0 + cos 0 = 1.',
+        'Does the slope depend on the height?',
+        [show('Evaluate t + cos t at t = 0.', '0 + 1 = 1, whatever x is.')]),
+      Q('pv-shift', 'If x(t) is a solution, which of these is also a solution?', ['x(t) + 5', 'x(t + 5)', '5x(t)', 'x(t) − t'], 0,
+        'The rate does not depend on x, so vertical translates of a solution are solutions. A time shift is not, because the equation depends on t.',
+        'Differentiate each candidate and compare with t + cos t.',
+        [show('Differentiate x(t) + 5.', 'ẋ(t) = t + cos t: a solution.'),
+         show('Differentiate x(t + 5).', 'ẋ(t + 5) = t + 5 + cos(t + 5), which is not t + cos t.')])),
+    1: T('Integrating gives x(t) = x₀ + t²/2 + sin t.',
+      Q('pv-sol', 'Which solution passes through x(0) = 2?', ['x(t) = t²/2 + sin t + 2', 'x(t) = t²/2 − sin t + 2', 'x(t) = t²/2 + cos t + 1', 'x(t) = t + sin t + 2'], 0,
+        'An antiderivative of t + cos t is t²/2 + sin t. Adding a constant C and evaluating at 0 gives C = 2.',
+        'Integrate t + cos t.',
+        [show('Find an antiderivative of t + cos t.', 't²/2 + sin t.'),
+         show('Use x(0) = 2.', '0 + 0 + C = 2, so C = 2.')]),
+      Q('pv-incr', 'Is every solution increasing for t > 0?', ['Yes: t + cos t > 0 for t > 0', 'No: it decreases whenever cos t < 0', 'Only for t > π'], 0,
+        'For 0 < t ≤ 1, cos t > 0, so t + cos t > 0. For t > 1, t + cos t ≥ t − 1 > 0.',
+        'Split into 0 < t ≤ 1 and t > 1.',
+        [show('For 0 < t ≤ 1, what is the sign of cos t?', 'Positive, since 1 < π/2.'),
+         show('For t > 1, bound t + cos t from below.', 't + cos t ≥ t − 1 > 0.')])),
+    2: T('There are no equilibria: t + cos t is not identically zero.',
+      Q('pv-eq', 'Is there a constant solution?', ['No: it would need t + cos t = 0 for every t', 'Yes, x ≡ 0', 'Yes, at the times where cos t = −t'], 0,
+        'A constant solution has ẋ = 0 at every time, but t + cos t equals 1 at t = 0.',
+        'What is ẋ for a constant function?',
+        [show('If x ≡ C, what is ẋ?', '0 at every time t.'),
+         show('Is t + cos t = 0 for every t?', 'No: at t = 0 it equals 1.')])),
+    5: T('F(t, x) = t + cos t does not depend on x: it is Lipschitz in x with constant 0, solutions exist for all t, and any two differ by a constant.',
+      Q('pv-cross', 'Can two solution graphs cross?', ['No: any two solutions differ by a constant', 'Yes, where cos t = −t', 'Yes, at t = 0'], 0,
+        'If x and z are solutions, d/dt (x − z) = 0, so x − z is constant. Two different solutions never meet. This is uniqueness, seen directly.',
+        'Differentiate the difference of two solutions.',
+        [show('Let x and z be solutions. What is d/dt (x − z)?', '(t + cos t) − (t + cos t) = 0.')]),
+      Q('pv-lip', 'What is the Lipschitz constant of F(t, x) = t + cos t with respect to x?', ['0', '1', 't', 'There is none'], 0,
+        '|F(t, x) − F(t, y)| = 0 for all x and y.',
+        'Compute |F(t, x) − F(t, y)|.',
+        [show('Compute |F(t, x) − F(t, y)|.', '|t + cos t − t − cos t| = 0.')]))
+  }
+};

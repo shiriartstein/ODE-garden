@@ -1,7 +1,11 @@
 // ---------------- ODE Garden: the playable garden ----------------
 const SEEDS = window.SEEDS || [], COURSE = window.COURSE || { lecture: 6, passcode: 'pendulum' };
 const SEED = id => SEEDS.find(s => s.id === id);
-const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams']];
+// A mystery packet hides its name and equation until its last clue is answered.
+const solved = sd => !sd.mystery || Object.values(sd.topics).every(t => t.questions.every(q => ST.ans[q.id]));
+const nameOf = sd => solved(sd) ? sd.latin : `Mystery packet No. ${sd.mystery}`;
+const eqOf = sd => solved(sd) ? sd.eq : 'Equation hidden: work from the clues';
+const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams'], ['mystery', 'Mystery packets']];
 const FORM_NAME = { wild: 'wildflower', shrub: 'shrub', tree: 'tree' }, SCALE = { wild: .5, shrub: .52, tree: .7 };
 const KEY = 'odeGarden2';
 const coinSVG = '<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg>';
@@ -10,6 +14,8 @@ let ST = { coins: 3, plants: [], bag: [], ans: {}, guess: {}, preview: null };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.plants)) ST = { ...ST, ...s }; } catch (e) { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
 const lectureNow = () => ST.preview ?? COURSE.lecture;
+// mx: escape, then show ^{…} as a superscript (questions are written as e^{−t}, x^{1/3}).
+const mx = v => esc(v).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id), sceneEl = $('scene'), inner = $('inner'), layer = $('plants'), fx = $('fx');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -66,7 +72,7 @@ function swap(pl, ms = 600) {
 }
 function mount(entry) {
   const pl = model(entry); pl.el = document.createElement('div'); pl.el.className = 'plant';
-  pl.el.innerHTML = `<div class="sway"><div class="imgs"></div></div><button class="hit" type="button" aria-label="${esc(pl.latin)}: open its card, or drag to replant"></button>`;
+  pl.el.innerHTML = `<div class="sway"><div class="imgs"></div></div><button class="hit" type="button" aria-label="${esc(nameOf(pl.sd))}: open its card, or drag to replant"></button>`;
   layer.append(pl.el); pl.imgs = pl.el.querySelector('.imgs'); pl.swayEl = pl.el.querySelector('.sway'); pl.phase = Math.random() * 6;
   place(pl); bindDrag(pl); return swap(pl, 0);
 }
@@ -87,7 +93,7 @@ const cloneCanvas = c => { const n = document.createElement('canvas'); n.width =
 // ---- planting: choose a spot, then a sealed guess ----
 const POND = [1330, 760, 190, 74];
 let planting = null;
-function startPlanting(id) { planting = id; sceneEl.classList.add('planting'); $('plantbar').hidden = false; $('plantwhat').textContent = SEED(id).latin; hud(); closeCard(); }
+function startPlanting(id) { planting = id; sceneEl.classList.add('planting'); $('plantbar').hidden = false; $('plantwhat').textContent = nameOf(SEED(id)); hud(); closeCard(); }
 function stopPlanting() { planting = null; sceneEl.classList.remove('planting'); $('plantbar').hidden = true; hud(); }
 $('plantcancel').onclick = () => { stopPlanting(); toast('The seed stays in your bag. Plant it from the seed store.'); };
 $('zone').addEventListener('click', e => {
@@ -99,9 +105,9 @@ $('zone').addEventListener('click', e => {
 });
 function askGuess(id, x, y) {
   const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
-  d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${esc(sd.eq)}</p><p>${esc(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCD'[i]}</span>${esc(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
-    <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${esc(topic)} on this plant. There is no penalty for being wrong.</p>
+  d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCD'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
     <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
   let pick = null; const go = d.querySelector('[data-go]');
   d.querySelectorAll('.choice').forEach(b => b.onclick = () => { pick = +b.dataset.i; d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', o === b)); go.disabled = false; });
@@ -110,7 +116,7 @@ function askGuess(id, x, y) {
   go.onclick = async () => {
     ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
     ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); d.close(); stopPlanting();
-    await mount(entry); toast(`${sd.latin} is planted. Open it to answer its first question.`); hud(); rest();
+    await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
   };
   d.showModal();
 }
@@ -121,11 +127,11 @@ const leafIcon = st => `<svg viewBox="0 0 30 16" width="26" height="14" aria-hid
 function openCard(pl) {
   openPl = pl; const sd = pl.sd, L = lectureNow(), c = $('card'), a = sd.anticipation, g = ST.guess[sd.id];
   const rows = topicKeys(sd).map(ci => { const n = questionsOf(sd, ci).length, d = answeredIn(sd, ci), st = ci >= L ? 'pencil' : d === n ? 'colour' : 'ink';
-    return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}${st === 'colour' ? `<small>${esc(sd.topics[ci].know)}</small>` : ''}</span><em>${st === 'pencil' ? `after lecture ${ci + 1}` : st === 'colour' ? 'complete' : `${d} of ${n}`}</em></li>`; }).join('');
+    return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}${st === 'colour' ? `<small>${mx(sd.topics[ci].know)}</small>` : ''}</span><em>${st === 'pencil' ? `after lecture ${ci + 1}` : st === 'colour' ? 'complete' : `${d} of ${n}`}</em></li>`; }).join('');
   const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
-  const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${esc(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${esc(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
+  const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${mx(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${mx(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
   const open = openQuestions(sd);
-  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub"><span class="eq">${esc(sd.eq)}</span></p>${allDone(pl) && sd.meaning ? `<div class="bloomnote"><b>${esc(sd.title)}.</b> ${esc(sd.meaning)}</div>` : ''}${guess}<ul>${rows}</ul>
+  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${mx(nameOf(sd))}</h2><p class="sub"><span class="eq">${mx(eqOf(sd))}</span></p>${allDone(pl) && sd.meaning ? `<div class="bloomnote"><b>${mx(sd.title)}.</b> ${mx(sd.meaning)}</div>` : ''}${guess}<ul>${rows}</ul>
     <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>
     ${sd.draft ? '<p class="note">The questions for this seed are a draft for the lecturer’s review.</p>' : ''}<p class="note">Drag the plant to replant it.</p>`;
   c.hidden = false; c.querySelector('.x').onclick = closeCard; c.querySelector('.go').onclick = () => { closeCard(); openQuiz(pl); };
@@ -134,7 +140,7 @@ function closeCard() { $('card').hidden = true; openPl = null; }
 
 // ---- questions, with hints and ladders ----
 let quiz = null;
-function openQuiz(pl) { quiz = { pl, grew: [] }; nextQuestion(); $('quiz').showModal(); }
+function openQuiz(pl) { quiz = { pl, grew: [], wasSolved: solved(pl.sd) }; nextQuestion(); $('quiz').showModal(); }
 $('quiz').addEventListener('close', () => { if (quiz) finishQuiz(); });
 function nextQuestion() {
   const { pl } = quiz, open = openQuestions(pl.sd); if (!open.length) return finishQuiz();
@@ -142,13 +148,13 @@ function nextQuestion() {
   quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?');
   const d = $('quiz');
   let body = '';
-  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${esc(c)}</button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
-  else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${esc(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
+  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
+  else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${mx(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
   else body = `<label class="note" for="qtext">Write your reasoning, then compare it with a worked answer.</label><textarea id="qtext" rows="4"></textarea>`;
-  const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${esc(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${esc(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${esc(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';
-  d.innerHTML = `<div class="qtop"><div class="qhead"><span><b>${esc(sd.latin)}</b> · ${TOPICS[ci]} · real question ${k + 1} of ${all.length}</span><span class="badge">${coinSVG} 1 coin</span><button class="x" type="button" data-close aria-label="Close">×</button></div>
-    <div class="eqbar"><span class="eq">${esc(sd.eq)}</span></div></div>
-    <h2>${esc(q.prompt)}</h2>${body}<div id="fb" role="status"></div>
+  const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${mx(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${mx(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${mx(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';
+  d.innerHTML = `<div class="qtop"><div class="qhead"><span><b>${mx(nameOf(sd))}</b> · ${TOPICS[ci]} · real question ${k + 1} of ${all.length}</span><span class="badge">${coinSVG} 1 coin</span><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="eqbar"><span class="eq">${mx(eqOf(sd))}</span></div></div>
+    <h2>${mx(q.prompt)}</h2>${body}<div id="fb" role="status"></div>
     <div class="row"><button class="link" type="button" data-hint ${q.hint ? '' : 'hidden'}>Show hint</button><button class="btn main" type="button" data-check ${q.kind === 'write' ? '' : 'disabled'}>${q.kind === 'write' ? 'Compare with the worked answer' : 'Check answer'}</button></div>${ladder}`;
   const check = d.querySelector('[data-check]');
   d.querySelector('[data-close]').onclick = finishQuiz;
@@ -157,7 +163,7 @@ function nextQuestion() {
     d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', q.kind === 'many' ? quiz.pick.includes(+o.dataset.i) : +o.dataset.i === i)); check.disabled = q.kind === 'many' ? !quiz.pick.length : false; $('fb').innerHTML = '';
   });
   d.querySelectorAll('.arrow').forEach(b => b.onclick = () => { const i = +b.dataset.a; quiz.arrows[i] = quiz.arrows[i] === '→' ? '←' : '→'; b.textContent = quiz.arrows[i]; check.disabled = quiz.arrows.includes('?'); $('fb').innerHTML = ''; });
-  const hint = d.querySelector('[data-hint]'); hint.onclick = () => { $('fb').innerHTML = `<div class="hintbox">${esc(q.hint)}</div>`; };
+  const hint = d.querySelector('[data-hint]'); hint.onclick = () => { $('fb').innerHTML = `<div class="hintbox">${mx(q.hint)}</div>`; };
   const lb = d.querySelector('[data-ladder]'), lad = d.querySelector('.ladder');
   if (lb) lb.onclick = () => { lad.hidden = !lad.hidden; lb.textContent = lad.hidden ? `Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}` : 'Hide the ladder'; };
   d.querySelectorAll('.ladder li').forEach(li => { const s = q.ladder[+li.dataset.step], res = li.querySelector('.res');
@@ -165,29 +171,30 @@ function nextQuestion() {
     const sh = li.querySelector('.show'); if (sh) sh.onclick = () => { res.hidden = false; sh.remove(); }; });
   check.onclick = () => {
     if (q.kind === 'write') {
-      $('fb').innerHTML = `<div class="worked"><b>Worked answer.</b> ${esc(q.explain)}</div><p>Did your reasoning reach this?</p><div class="row"><button class="btn" type="button" data-no>Not yet</button><button class="btn main" type="button" data-yes>Yes, I had it</button></div>`;
+      $('fb').innerHTML = `<div class="worked"><b>Worked answer.</b> ${mx(q.explain)}</div><p>Did your reasoning reach this?</p><div class="row"><button class="btn" type="button" data-no>Not yet</button><button class="btn main" type="button" data-yes>Yes, I had it</button></div>`;
       check.hidden = true; $('fb').querySelector('[data-yes]').onclick = () => correct(); $('fb').querySelector('[data-no]').onclick = () => wrong(); return;
     }
     const ok = q.kind === 'one' ? quiz.pick === q.correct : q.kind === 'many' ? [...quiz.pick].sort().join() === [...q.correct].sort().join() : quiz.arrows.join('') === q.correct;
     ok ? correct() : wrong();
   };
   function wrong() {
-    $('fb').innerHTML = `<div class="hintbox"><b>Not yet.</b> ${lad ? 'The ladder below breaks it into small steps.' : q.hint ? esc(q.hint) : 'Have another look and try again.'} There is no penalty.</div>`;
+    $('fb').innerHTML = `<div class="hintbox"><b>Not yet.</b> ${lad ? 'The ladder below breaks it into small steps.' : q.hint ? mx(q.hint) : 'Have another look and try again.'} There is no penalty.</div>`;
     if (lad && lad.hidden) lb.click(); check.hidden = false;
   }
   function correct() {
     const pl = quiz.pl, i = pl.topics.findIndex(t => t[0] === ci); quiz.grew.push(pl.leafPos && pl.leafPos[i + ':' + answeredIn(sd, ci)]);
     ST.ans[q.id] = 1; ST.coins++; save(); hud();
     const more = openQuestions(sd).length, doneTopic = answeredIn(sd, ci) === all.length;
-    $('fb').innerHTML = `<div class="worked ok"><b>Correct · +1 coin${doneTopic ? `. ${TOPICS[ci]} is complete on this plant` : ''}.</b> ${esc(q.explain)}</div><div class="row"><button class="btn" type="button" data-back>Back to the garden</button>${more ? '<button class="btn main" type="button" data-next>Next question</button>' : ''}</div>`;
+    $('fb').innerHTML = `<div class="worked ok"><b>Correct · +1 coin${doneTopic ? `. ${TOPICS[ci]} is complete on this plant` : ''}.</b> ${mx(q.explain)}</div><div class="row"><button class="btn" type="button" data-back>Back to the garden</button>${more ? '<button class="btn main" type="button" data-next>Next question</button>' : ''}</div>`;
     d.querySelectorAll('.choice,.arrow,[data-check],[data-hint]').forEach(b => b.disabled = true); check.hidden = true;
     $('fb').querySelector('[data-back]').onclick = finishQuiz; const nx = $('fb').querySelector('[data-next]'); if (nx) nx.onclick = nextQuestion;
   }
 }
 async function finishQuiz() {
-  const d = $('quiz'); if (d.open) d.close(); if (!quiz) return; const { pl, grew } = quiz; quiz = null;
+  const d = $('quiz'); if (d.open) d.close(); if (!quiz) return; const { pl, grew, wasSolved } = quiz; quiz = null;
   if (!grew.length) return; grew.forEach(p => splash(pl, p, pl.C.leafLight)); await swap(pl, 1000);
-  if (allDone(pl)) toast(`${pl.latin} is in bloom.`); else toast(`${pl.latin} grew: ${grew.length} new ${grew.length === 1 ? 'leaf' : 'leaves'}.`);
+  if (pl.sd.mystery && solved(pl.sd) && !wasSolved) toast(`Mystery solved: ${pl.sd.eq}. Its name is ${pl.sd.latin}.`);
+  else if (allDone(pl)) toast(`${nameOf(pl.sd)} is in bloom.`); else toast(`${nameOf(pl.sd)} grew: ${grew.length} new ${grew.length === 1 ? 'leaf' : 'leaves'}.`);
 }
 function splash(pl, p, col) {
   if (!p) return; const [x, y] = toScene(pl, p), d = document.createElement('div'); d.className = 'splash';

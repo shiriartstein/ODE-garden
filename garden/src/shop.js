@@ -2,7 +2,7 @@
 // Each shelf holds one kind of seed; each seed is a paper packet with its flower painted on the front.
 // Pictures are painted once into canvases (textures become CSS backgrounds), like the garden.
 const SHOP_K = () => Math.min(2, window.devicePixelRatio || 1);
-const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins' };
+const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins', mystery: 'wildflowers · 1 coin' };
 
 function grainSVG(L, T, key, base, dark, opts = {}) {
   // wood seen along its length L (grain runs along x), thickness T
@@ -49,7 +49,21 @@ function signSVG() {
 
 // the front of a seed packet; exam packets are a little larger
 const PACKET = { wild: [150, 210], shrub: [150, 210], tree: [164, 228] };
+// a mystery packet: plain brown paper tied with string, nothing printed on it
+function mysteryPacketSVG(sd) {
+  const [W, H] = PACKET[sd.form], r = rng(sd.id + 'packet'), j = () => f((r() - .5) * 1.6), paper = '#c8a676';
+  const body = `M4 ${18 + +j()} L${W / 2} ${17 + +j()} L${W - 4} ${18 + +j()} L${W - 4 + +j()} ${H - 4} L${W / 2} ${H - 3 + +j()} L${4 + +j()} ${H - 4}Z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${DEFS2}
+  <path d="M8 6 L${W - 8} 6 L${W - 4} 19 L4 19Z" fill="${mix(paper, '#5a3e1c', .3)}" stroke="${INK}" stroke-width=".7" filter="url(#ink)"/>
+  <path d="${body}" fill="${paper}" filter="url(#wash)"/><path d="${body}" fill="none" stroke="${INK}" stroke-width=".8" filter="url(#ink)"/>
+  <path d="M5 20H${W - 5}" stroke="#5a3e1c" stroke-width=".8" opacity=".5"/>
+  <rect x="11" y="27" width="${W - 22}" height="${H - 37}" fill="none" stroke="#5a3e1c" stroke-width=".9" stroke-dasharray="4 3" opacity=".6"/>
+  <path d="M${W * .5} 19V${H - 4}" stroke="#efe3c6" stroke-width="2.2" opacity=".9"/><path d="M4 ${H * .62}H${W - 4}" stroke="#efe3c6" stroke-width="2.2" opacity=".9"/>
+  <circle cx="${W * .5}" cy="${H * .62}" r="5" fill="none" stroke="#efe3c6" stroke-width="2"/>
+  ${[...Array(40)].map(() => `<circle cx="${f(8 + r() * (W - 16))}" cy="${f(22 + r() * (H - 30))}" r="${f(.4 + r() * .8)}" fill="#6b4c26" opacity=".35"/>`).join('')}</svg>`;
+}
 function packetSVG(sd) {
+  if (sd.mystery) return mysteryPacketSVG(sd);
   const [W, H] = PACKET[sd.form], C = sd.C, r = rng(sd.id + 'packet');
   const paper = mix('#f4ead0', C.petalLight, .32), j = () => f((r() - .5) * 1.6);
   const cx = W / 2, cy = H * .47, rx = W * .33, ry = H * .225;
@@ -84,13 +98,13 @@ const coins = n => `${n} ${n === 1 ? 'coin' : 'coins'}`;
 function packetHTML(sd, i) {
   const owned = ST.plants.some(p => p.seed === sd.id), bagged = ST.bag.includes(sd.id), poor = ST.coins < sd.price;
   const [W, H] = PACKET[sd.form], tilt = ((rng(sd.id + 'tilt')() - .5) * 4).toFixed(1);
-  const stamp = owned ? '<span class="stamp">Planted</span>' : bagged ? '<span class="stamp">In your bag</span>' : '';
+  const stamp = owned && sd.mystery && solved(sd) ? '<span class="stamp">Solved</span>' : owned ? '<span class="stamp">Planted</span>' : bagged ? '<span class="stamp">In your bag</span>' : '';
   const label = owned ? 'already in your garden' : bagged ? 'in your bag' : `${coins(sd.price)}${poor ? ', not enough coins yet' : ''}`;
   return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${tilt}deg">
-    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.eq)}: ${label}">
+    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(nameOf(sd))}, ${esc(sd.mystery && !solved(sd) ? 'equation hidden' : sd.eq)}: ${label}">
       <span class="art" data-art="${sd.id}"></span>
-      <span class="pk-latin${sd.latin.length > 18 ? ' sm' : ''}">${esc(sd.latin)}</span>
-      <span class="pk-foot"><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${sd.eq.split(', ').map(p => `<span class="nw">${esc(p)}</span>`).join(', ')}</span></span>
+      ${sd.mystery && !solved(sd) ? `<span class="pk-latin">Mystery No. ${sd.mystery}</span><span class="pk-q" aria-hidden="true">?</span><span class="pk-foot"><span class="pk-eq">Equation hidden</span></span>` : `<span class="pk-latin${sd.latin.length > 18 ? ' sm' : ''}">${esc(sd.latin)}</span>
+      <span class="pk-foot"><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${sd.eq.split(', ').map(p => `<span class="nw">${mx(p)}</span>`).join(', ')}</span></span>`}
       ${sd.shelf === 'exam' ? '<span class="seal">Exam</span>' : ''}${stamp}
     </button>
     <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
@@ -102,7 +116,7 @@ function shopHTML() {
     return `<section class="shelf" aria-label="${name}"><div class="row">${list.map(packetHTML).join('')}</div><div class="plank"><span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span></div></section>`;
   }).join('');
   const bag = ST.bag.length
-    ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(SEED(id).latin)}</i></button></div>`).join('')}</div>`
+    ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(nameOf(SEED(id)))}</i></button></div>`).join('')}</div>`
     : `<p class="slip">Click a packet to read its back. Seeds you buy go straight to your garden to be planted.</p>`;
   return `<div class="sign"><span>The Seed Store</span></div>
   <p class="shoplede">Every packet is an equation from the course. Real questions in your garden earn the coins.</p>
@@ -152,10 +166,11 @@ async function openPacket(id) {
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
   <div class="pback"><div class="pfront" data-big></div><div>
     ${sd.shelf === 'exam' ? '<p class="kicker">From an exam</p>' : ''}
-    <h2>${esc(sd.latin)}</h2><p class="eq big">${esc(sd.eq)}</p>
+    <h2>${esc(nameOf(sd))}</h2><p class="eq big">${mx(eqOf(sd))}</p>
     <dl class="sow">
       <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>
-      <dt>Questions</dt><dd>${seedQs(sd)} real questions over ${ks.length} topics${qNow ? `; ${qNow} can be answered now` : ''}</dd>
+      <dt>${sd.mystery ? 'Clues' : 'Questions'}</dt><dd>${seedQs(sd)} real ${sd.mystery ? 'clue questions' : 'questions'} over ${ks.length} topics${qNow ? `; ${qNow} can be answered now` : ''}</dd>
+      ${sd.mystery ? '<dt>Solved</dt><dd>when the last clue names the equation</dd>' : ''}
       ${later.length ? `<dt>Opens later</dt><dd>${later.map(ci => esc(TOPICS[ci])).join(', ')}</dd>` : ''}
       <dt>Flowers</dt><dd>when every topic on it is answered</dd>
     </dl>

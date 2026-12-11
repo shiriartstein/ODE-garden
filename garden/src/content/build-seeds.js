@@ -1,10 +1,10 @@
-// Builds garden/seeds.js from the existing lesson files (repository root) and content/pendulum.js.
+// Builds garden/seeds.js: names and looks from the seed catalogue (repository root), questions from content/seeds/*.js.
 // Usage: node build-seeds.js <repository root> <output seeds.js>
 const fs = require('fs'), path = require('path');
 const root = process.argv[2], out = process.argv[3];
 global.window = { addEventListener() {} }; global.lessons = {};
-for (const f of ['seed-catalog.js', 'logistic.js', 'decay.js', 'oscillator.js']) eval(fs.readFileSync(path.join(root, f), 'utf8'));
-const catalog = window.gardenSeedCatalog, L = lessons;
+eval(fs.readFileSync(path.join(root, 'seed-catalog.js'), 'utf8'));
+const catalog = window.gardenSeedCatalog;
 
 const pal = (petal, petalLight, petalDeep, leafLight = '#a3ae6e', leafDark = '#617245') => ({ leafLight, leafDark, stem: '#8b9758', ochre: '#d1a33f', pistil: '#a3ad5c', petal, petalLight, petalDeep, bark: '#8b7258' });
 // Look of each seed (from the herbarium plates). Shelf sets form and price.
@@ -26,57 +26,33 @@ const LOOK = {
   'exam-power-center': { latin: 'Clematis paritatis', flower: 'powerCenter', leaf: 'trifoliate', leafL: 80, C: pal('#7d74c2', '#dcd8f2', '#4b4290') },
   'exam-invariant-square': { latin: 'Quadratum invarians', flower: 'invariantSquare', leaf: 'elliptic', C: pal('#e48f86', '#fbe2db', '#b85a52', '#a0ae6a', '#5d6e3d') }
 };
-const SHELF = { simple: ['logistic', 'decay', 'oscillator', 'exponential-growth', 'prescribed-velocity'], variations: ['harvest', 'terminal-velocity', 'damped-spring', 'damped-pendulum'] };
+const SHELF = { simple: ['logistic', 'decay', 'oscillator', 'exponential-growth', 'prescribed-velocity', 'blowup', 'cuberoot'], variations: ['harvest', 'terminal-velocity', 'damped-spring', 'damped-pendulum'] };
 const shelfOf = s => s.category === 'exam' ? 'exam' : SHELF.simple.includes(s.id) ? 'simple' : SHELF.variations.includes(s.id) ? 'variations' : 'other';
 const FORM = { simple: ['wild', 1], other: ['shrub', 2], variations: ['shrub', 2], exam: ['tree', 4] };
 
-// Topic of each existing catalogue question (index → course topic 0–9).
-const CAT_TOPIC = {
-  'prescribed-velocity': [0, 1], 'exponential-growth': [2, 1], 'harvest': [2, 3], 'linear-saddle': [6, 4], 'free-fall': [3, 4],
-  'terminal-velocity': [2, 3], 'damped-spring': [8, 3], 'damped-pendulum': [8, 9], 'predator-prey': [0, 3],
-  'exam-power-oscillator': [2, 8, 7], 'exam-power-center': [4, 8, 7], 'exam-invariant-square': [2, 5, 6]
-};
-// decay and oscillator keep their four-step lessons, as real questions.
-const LESSON_TOPIC = { decay: [2, 2, 5, 1], oscillator: [2, 3, 4, 6] };
-const ARROWS = { decay: { intervals: ['x < 0', 'x > 0'], correct: '→←' } };
+// Seeds whose full question set lives in content/seeds/<id>.js (every seed, from this batch on).
+const fileOf = id => path.join(__dirname, 'seeds', id + '.js');
+const SEEDS_EXTRA = [
+  { id: 'blowup', title: 'Explosion in finite time', equation: 'ẋ = x²', category: 'simple', meaning: 'A quantity whose growth rate is the square of its size. x² is locally Lipschitz, so solutions are unique, but not globally, so they can become infinite in finite time.' },
+  { id: 'cuberoot', title: 'Non-uniqueness', equation: 'ẋ = ∛x', category: 'simple', meaning: 'A rate equal to the real cube root of the quantity. ∛x is continuous but not Lipschitz at 0: solutions exist, but from 0 they are not unique; a solution can leave 0 at any moment it likes.' }
+];
+LOOK['blowup'] = { latin: 'Erumpens finita', flower: 'blowup', leaf: 'elliptic', R: 80, rosetteL: 96, rosetteW: 20, leafL: 64, leafW: 16, C: pal('#e0662f', '#f8c08f', '#a8341a') };
+LOOK['cuberoot'] = { latin: 'Ambigua multiplex', flower: 'cuberoot', leaf: 'trifoliate', leafL: 70, R: 80, rosetteL: 90, rosetteW: 20, C: pal('#5f9aa8', '#d3e8ec', '#336b78', '#9fae7a', '#5b6e4a') };
+const MYSTERY_LOOK = [
+  { leaf: 'runcinate', R: 80, rosetteL: 100, rosetteW: 20, leafL: 66, leafW: 13, C: pal('#d98fb0', '#f6dde8', '#a35377') },
+  { leaf: 'linear', R: 70, rosetteL: 140, rosetteW: 8, leafL: 86, leafW: 7, C: pal('#9cb85a', '#e6efcf', '#5f7a2b', '#a1b08a', '#5f7258') },
+  { leaf: 'heart', R: 78, leafL: 58, leafW: 22, rosetteL: 66, rosetteW: 28, C: pal('#e0a33a', '#f8e2b4', '#a8701a') }
+];
 
-// The logistic lesson: chosen stages become real questions; the others become their ladders.
-const LOG_CHAPTER_TOPIC = { 'Reading the equation': 0, 'Building a phase line': 2, 'From arrows to solutions': 3, 'Why the limit is 1': 5, 'Sketching the family': 3, 'Solving exactly': 1, 'Finding logistic growth': 0 };
-const LOG_REAL = { 0: [1], 4: [2, 3, 5], 9: [6, 7], 10: [11], 13: [12], 15: [14, 16], 19: [17, 18, 20], 21: [], 23: [22], 24: [], 27: [25, 26], 30: [28, 29], 32: [31, 33] };
-const LOG_ARROWS = { 9: { intervals: ['x < 0', '0 < x < c', 'x > c'], correct: '←→←' } };
-
-const asLadder = st => st.choices && st.kind !== 'write' && st.kind !== 'draw' ? { prompt: st.question, choices: st.choices, correct: st.correct } : { prompt: st.question, answer: st.discovery };
-function fromStage(st, id, extra = {}) {
-  const kind = st.kind === 'many' ? 'many' : st.kind === 'arrows' ? 'arrows' : (st.kind === 'write' || st.kind === 'draw') ? 'write' : 'one';
-  return { id, kind, prompt: st.question, choices: st.choices || undefined, correct: st.correct, hint: st.hint, explain: st.discovery, ladder: [], ...extra };
-}
-const firstSentence = s => (s || '').split(/(?<=\.)\s/)[0];
-
-const seeds = catalog.map(c => {
+const seeds = [...catalog, ...SEEDS_EXTRA].map(c => {
   const shelf = shelfOf(c), [form, price] = FORM[shelf], look = LOOK[c.id];
   const seed = { id: c.id, title: c.title, eq: c.equation, shelf, form, price, ...look, meaning: c.meaning, topics: {} };
-  const put = (ci, q) => { (seed.topics[ci] = seed.topics[ci] || { questions: [] }).questions.push(q); };
-  if (c.id === 'ideal-pendulum') {
-    const P = require('./pendulum.js'); seed.topics = P.topics; seed.anticipation = P.anticipation; seed.draft = true;
-  } else if (c.id === 'logistic') {
-    const st = L.logistic.steps;
-    for (const [r, lad] of Object.entries(LOG_REAL)) {
-      const s = st[r], q = fromStage(s, 'log-' + r, LOG_ARROWS[r] ? { kind: 'arrows', ...LOG_ARROWS[r] } : {});
-      if (r === '9') q.prompt = 'The equilibria of ẋ = kx(c − x) are 0 and c. For this step, extend the model to negative x. Tap each interval to set the direction of motion as time increases.';
-      q.ladder = lad.map(j => asLadder(st[j])); put(LOG_CHAPTER_TOPIC[s.chapter], q);
-    }
-  } else if (LESSON_TOPIC[c.id]) {
-    L[c.id].steps.forEach((s, i) => put(LESSON_TOPIC[c.id][i], fromStage(s, c.id + '-' + i, s.choices ? {} : { kind: 'arrows', ...ARROWS[c.id] })));
-  } else {
-    c.questions.forEach((q, i) => put(CAT_TOPIC[c.id][i], { id: c.id + '-' + i, kind: 'one', prompt: q.prompt, choices: q.choices, correct: q.answer, explain: q.explanation, ladder: [] }));
-  }
-  for (const t of Object.values(seed.topics)) if (!t.know) t.know = firstSentence(t.questions[t.questions.length - 1].explain);
-  if (!seed.anticipation) {
-    const ks = Object.keys(seed.topics).map(Number);
-    seed.anticipation = { prompt: `Look only at ${c.equation}. What do you expect its solutions to do in the long run?`, revealTopic: ks.includes(3) ? 3 : ks.includes(2) ? 2 : Math.max(...ks), reveal: c.equilibria };
-  }
+  if (!fs.existsSync(fileOf(c.id))) throw new Error('missing content file for ' + c.id);
+  const P = require(fileOf(c.id)); seed.topics = P.topics; seed.anticipation = P.anticipation; seed.draft = true;
   return seed;
 });
+for (const [i, m] of require(path.join(__dirname, 'seeds', 'mysteries.js')).entries())
+  seeds.push({ id: m.id, mystery: m.number, title: m.title, eq: m.eq, latin: m.latin, flower: m.flower, shelf: 'mystery', form: 'wild', price: 1, ...MYSTERY_LOOK[i], meaning: m.meaning, topics: m.topics, anticipation: m.anticipation, draft: true });
 const n = seeds.reduce((a, s) => a + Object.values(s.topics).reduce((b, t) => b + t.questions.length, 0), 0);
 fs.writeFileSync(out, '// Seeds of the ODE Garden: generated by garden/src/content/build-seeds.js, then editable by hand.\nwindow.SEEDS = ' + JSON.stringify(seeds, null, 1) + ';\n');
 console.log(seeds.length, 'seeds,', n, 'real questions');

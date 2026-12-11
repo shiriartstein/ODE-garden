@@ -1,0 +1,50 @@
+// Exam seed: ẋ = y, ẏ = −xⁿ, ż = −z, for integers n ≥ 0. DRAFT for the lecturer's review.
+const { Q, show, check, T } = require('../helpers.js');
+module.exports = {
+  anticipation: {
+    prompt: 'Look only at ẋ = y, ẏ = −xⁿ, ż = −z. Take n = 3 and start near the origin, with z₀ ≠ 0. What will the solution do in the long run?',
+    choices: ['z decays to 0 while (x, y) keeps circling on a closed orbit', 'Everything converges to the origin', 'It leaves every neighbourhood of the origin', 'It stops at its starting point'],
+    correct: 0, revealTopic: 8,
+    reveal: 'z = z₀e^{−t} decays on its own, while the planar energy y²/2 + x⁴/4 is conserved: (x, y) stays on its closed level curve.'
+  },
+  topics: {
+    0: T('The z-equation is decoupled: z = z₀e^{−t}, whatever x and y do.',
+      Q('epo-decoupled', 'What can you say about z(t) without solving for x and y?', ['z = z₀e^{−t}', 'z depends on n', 'z is constant', 'z grows like eᵗ'], 0,
+        'ż = −z involves only z.',
+        'Which variables appear in the z-equation?',
+        [show('Solve ż = −z.', 'z = z₀e^{−t}.')])),
+    2: T('For n = 0 there are no equilibria; for n ≥ 1 the origin is the only one.',
+      Q('epo-n0', 'When n = 0, read x⁰ as the constant 1. How many equilibria are there?', ['None', 'Only the origin', 'The whole z-axis', 'Infinitely many'], 0,
+        'The second component of the vector field is −1 at every point.',
+        'Look at ẏ.',
+        [show('What is ẏ when n = 0?', '−1, everywhere.')]),
+      Q('epo-n1', 'For n ≥ 1, which points are equilibria?', ['Only the origin', 'The whole z-axis', 'The plane z = 0', 'The x-axis'], 0,
+        'y = 0, xⁿ = 0 and z = 0 force the origin.',
+        'All three components must vanish.',
+        [show('What do y = 0, xⁿ = 0, −z = 0 give?', 'x = y = z = 0.')])),
+    4: T('In the plane z = 0, E = y²/2 + x^{n+1}/(n+1) is conserved.',
+      Q('epo-energy', 'Which quantity is conserved by the (x, y) motion?', ['y²/2 + x^{n+1}/(n+1)', 'y²/2 + xⁿ/n', 'x² + y²', 'y²/2 − x^{n+1}/(n+1)'], 0,
+        'd/dt (y²/2 + x^{n+1}/(n+1)) = yẏ + xⁿẋ = −yxⁿ + xⁿy = 0.',
+        'Differentiate each candidate along a solution.',
+        [show('Compute d/dt (y²/2 + x^{n+1}/(n+1)).', 'yẏ + xⁿẋ = y(−xⁿ) + xⁿy = 0.')])),
+    7: T('For n = 1 the linearization has eigenvalues ±i and −1; for n ≥ 2 it has 0, 0, −1. In both cases it is not hyperbolic and decides nothing.',
+      Q('epo-lin', 'For n ≥ 2, what are the eigenvalues of the linearization at the origin?', ['0, 0 and −1', '±i and −1', '1, −1 and −1', '0, 0 and 0'], 0,
+        'D F = (0 1 0 ; −n x^{n−1} 0 0 ; 0 0 −1), which at the origin is (0 1 0 ; 0 0 0 ; 0 0 −1) when n ≥ 2.',
+        'Compute the Jacobian at the origin.',
+        [show('What is ∂(−xⁿ)/∂x at x = 0 for n ≥ 2?', '−n·0^{n−1} = 0.')]),
+      Q('epo-unstable', 'For n = 2, start at (−ε, 0, 0) with ε > 0. Which observation proves instability?', ['ẏ = −x² ≤ −ε² while x ≤ −ε, so x is driven further left without bound', 'Both planar eigenvalues are zero', 'z is constant'], 0,
+        'y becomes negative and x decreases, so x ≤ −ε and ẏ ≤ −ε² for all later times. However small ε is, the solution leaves a fixed neighbourhood of the origin.',
+        'Follow the signs of ẏ and ẋ.',
+        [show('At the start, what is ẏ?', '−ε² < 0, so y becomes negative.'),
+         show('Then what does x do?', 'ẋ = y < 0, so x decreases and stays ≤ −ε.')])),
+    8: T('For odd n, V = y²/2 + x^{n+1}/(n+1) + z²/2 has V̇ = −z² ≤ 0: the origin is stable but not asymptotically stable.',
+      Q('epo-odd', 'For odd n ≥ 1, what happens if z₀ = 0 and (x₀, y₀) is small and nonzero?', ['The trajectory stays on a small closed orbit in z = 0', 'It converges to the origin', 'It leaves every neighbourhood of the origin'], 0,
+        'For odd n, n + 1 is even, so the planar energy has a strict minimum at the origin and its small levels are closed curves with no equilibria on them.',
+        'Look at the level sets of the planar energy.',
+        [show('Is x^{n+1} ≥ 0 when n is odd?', 'Yes: n + 1 is even.')]),
+      Q('epo-lyap', 'For odd n, with V = y²/2 + x^{n+1}/(n+1) + z²/2, what does Lyapunov\'s method give?', ['V̇ = −z² ≤ 0: the origin is stable', 'V̇ < 0: asymptotically stable', 'V̇ > 0: unstable'], 0,
+        'V is positive definite and V̇ = −z² ≤ 0, so the origin is stable. It is not asymptotically stable, because the closed orbits in z = 0 do not approach it.',
+        'Compute V̇.',
+        [show('Compute V̇.', '0 from the planar part, plus zż = −z².')]))
+  }
+};

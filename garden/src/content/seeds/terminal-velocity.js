@@ -1,0 +1,51 @@
+// Terminal velocity, v̇ = −g − cv with g, c > 0. DRAFT for the lecturer's review.
+const { Q, A, show, check, T } = require('../helpers.js');
+module.exports = {
+  anticipation: {
+    prompt: 'Look only at v̇ = −g − cv. A particle is dropped from rest, v(0) = 0. What will its velocity do in the long run?',
+    choices: ['Approach −g/c', 'Decrease without bound', 'Return to 0', 'Oscillate around −g/c'],
+    correct: 0, revealTopic: 2,
+    reveal: 'Drag grows with speed until it balances gravity: v tends to the equilibrium −g/c, the terminal velocity.'
+  },
+  topics: {
+    0: T('First order, linear and autonomous; at v = 0 the particle accelerates downward at rate g.',
+      Q('tv-kind', 'What kind of equation is v̇ = −g − cv?', ['First order, linear (affine), autonomous', 'First order, nonlinear', 'Second order', 'Non-autonomous'], 0,
+        'Only v̇ appears, the right-hand side is affine in v, and t does not appear.',
+        'Check the order, linearity, and whether t appears.',
+        [check('Is −g − cv linear (affine) in v?', ['Yes', 'No'], 0)]),
+      Q('tv-start', 'Dropped from rest, v = 0. What is v̇ at that moment?', ['−g', '0', '−c', 'g'], 0,
+        'At v = 0 the drag term vanishes: only gravity acts.',
+        'Substitute v = 0.',
+        [show('Evaluate −g − cv at v = 0.', '−g.')])),
+    1: T('v(t) = −g/c + (v₀ + g/c)e^{−ct}.',
+      Q('tv-sol', 'Which is the solution with v(0) = v₀?', ['v = −g/c + (v₀ + g/c)e^{−ct}', 'v = v₀e^{−ct} − g/c', 'v = v₀ − gt', 'v = −g/c + v₀e^{ct}'], 0,
+        'Let u = v + g/c. Then u̇ = v̇ = −cu, so u = u₀e^{−ct} with u₀ = v₀ + g/c.',
+        'Shift v by its equilibrium.',
+        [show('Let u = v + g/c. What equation does u satisfy?', 'u̇ = −g − c(u − g/c) = −cu.'),
+         show('Solve it and go back to v.', 'u = (v₀ + g/c)e^{−ct}, so v = −g/c + (v₀ + g/c)e^{−ct}.')])),
+    2: T('The only equilibrium is v = −g/c: gravity and drag balance.',
+      Q('tv-eq', 'When gravity and drag balance, what is the velocity?', ['−g/c', 'g/c', '−c/g', '0'], 0,
+        'Set −g − cv = 0. The minus sign means the motion is downward.',
+        'Set the rate to zero.',
+        [show('Solve −g − cv = 0.', 'v = −g/c.')])),
+    3: T('The arrows point toward −g/c from both sides: it attracts every initial velocity.',
+      A('tv-arrows', 'Set the direction of change of v on each side of −g/c.', ['v < −g/c', 'v > −g/c'], '→←',
+        '−g − cv is a decreasing affine function vanishing at −g/c: positive below it, negative above it.',
+        'Evaluate the rate at a point on each side.',
+        [check('Sign of −g − cv at v = 0, above −g/c?', ['Negative: move left', 'Positive: move right'], 0)]),
+      Q('tv-fast', 'Suppose the initial downward speed exceeds g/c. What happens next?', ['The downward speed decreases toward g/c', 'The downward speed increases without bound', 'The velocity reaches 0 and reverses'], 0,
+        'Here v < −g/c, so v̇ > 0: v increases toward −g/c, so the speed decreases.',
+        'Which side of the equilibrium are you on?',
+        [show('Downward speed greater than g/c means v < −g/c. What is the sign of v̇?', 'Positive.')])),
+    5: T('Solutions are unique, so the velocity never reaches −g/c exactly unless it starts there.',
+      Q('tv-never', 'Dropped from rest, does the particle ever reach exactly the terminal velocity?', ['No: it would have to meet the constant solution −g/c', 'Yes, at t = 1/c', 'Yes, at t = g/c'], 0,
+        'If v(T) = −g/c, uniqueness would force v ≡ −g/c, contradicting v(0) = 0. The formula agrees: (g/c)e^{−ct} is never 0.',
+        'Which solution has the value −g/c at all times?',
+        [show('Which constant solution passes through −g/c?', 'v ≡ −g/c.')])),
+    8: T('V = (v + g/c)² satisfies V̇ = −2cV < 0 away from −g/c: a Lyapunov function proving asymptotic stability.',
+      Q('tv-lyap', 'Let V = (v + g/c)². What is V̇?', ['−2cV', '−cV', '2cV', '0'], 0,
+        'V̇ = 2(v + g/c)v̇ = 2(v + g/c)(−c)(v + g/c) = −2cV, since −g − cv = −c(v + g/c).',
+        'Factor −g − cv.',
+        [show('Factor −g − cv.', '−c(v + g/c).'), show('Compute V̇ = 2(v + g/c)v̇.', '−2c(v + g/c)² = −2cV.')]))
+  }
+};

@@ -87,6 +87,18 @@ lecturer can preview later lectures, give coins, answer everything and empty the
 trying the game, which change only the browser they are used in. What students see is set by
 `lecture:` in `garden/course.js`. The passcode is not real security: the file is public.
 
+## Mystery packets
+
+A shelf of plain brown packets marked only with a number. The equation is hidden: each topic, as it is
+taught, gives clue questions built on observations (a sample that stays put, one that rises, a quantity
+that stays constant), and the last clue names the equation. Then the plant shows its name and equation,
+and flowers. Mysteries hold new equations only, never one sold on the shelves.
+
+## Reviewing questions
+
+Every question is checked by a script first (`garden/src/content/lint.js`), then reviewed by the lecturer
+in a review sheet, one row per question, with a verdict and a comment.
+
 ## Later
 
 - **Weeds** grow on plants that have not been practised for a while, and are cleared by quick
