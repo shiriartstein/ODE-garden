@@ -16,8 +16,19 @@ let S = 1;
 const fit = () => { S = sceneEl.clientWidth / SW; inner.style.transform = `scale(${S})`; sceneEl.style.height = SH * S + 'px'; };
 const sceneObs = new ResizeObserver(fit); sceneObs.observe(sceneEl);
 const url = svg => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-$('sky').src = url(skySVG()); $('ground').src = url(gardenSVG()); $('paper').src = url(paperSVG());
-document.querySelectorAll('.cloud').forEach((c, i) => c.src = url(cloudSVG(i)));
+// Paint an SVG once into a canvas at the size it is shown; afterwards only the canvas moves.
+const RES = () => Math.min(2, Math.max(.6, S * (window.devicePixelRatio || 1)));
+async function raster(svg, w, h, layers = []) {
+  const k = RES(), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d');
+  for (const [src, op] of [[svg, 'source-over'], ...layers]) { const img = new Image(), u = url(src); img.src = u; try { await img.decode(); } catch (e) { await new Promise(r => { img.onload = r; img.onerror = r; }); } ctx.globalCompositeOperation = op; ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); }
+  c.style.width = w + 'px'; c.style.height = h + 'px'; return c;
+}
+async function paintBackdrop() {
+  const bg = await raster(gardenSVG(), SW, SH, [[paperSVG(), 'multiply']]); bg.id = 'ground'; $('ground').replaceWith(bg);
+  const sky = await raster(skySVG(), SW, 420); sky.id = 'sky'; $('sky').replaceWith(sky);
+  const cl = document.querySelectorAll('.cloud'); for (let i = 0; i < cl.length; i++) { const c = await raster(cloudSVG(i), 300, 110); c.className = 'cloud'; c.setAttribute('style', cl[i].getAttribute('style')); c.style.height = 'auto'; cl[i].replaceWith(c); }
+}
 const baseY = pl => pl.form === 'tree' ? 780 : 700;
 const toScene = (pl, p) => [pl.x + (p[0] - 320) * pl.s, pl.y + (p[1] - baseY(pl)) * pl.s];
 
@@ -30,13 +41,18 @@ function place(pl) {
 }
 function swap(pl, ms = 600) {
   const r = plantSVG(pl, { roots: pl.lifted }); pl.anchors = r.anchors.map(a => toScene(pl, a)); pl.leafPos = r.leaves;
-  const img = new Image(); img.alt = ''; img.className = 'pimg'; img.style.opacity = 0; img.src = url(r.svg); pl.imgs.append(img);
-  return new Promise(res => { img.onload = () => { requestAnimationFrame(() => { img.style.transition = `opacity ${ms}ms ease`; img.style.opacity = 1; }); setTimeout(() => { [...pl.imgs.children].forEach(c => { if (c !== img) { URL.revokeObjectURL(c.src); c.remove(); } }); res(); }, ms + 40); }; });
+  const job = (pl.job || 0) + 1; pl.job = job;
+  return raster(r.svg, 640 * pl.s, 840 * pl.s).then(c => new Promise(res => {
+    if (pl.job !== job) return res();
+    c.className = 'pimg'; c.style.opacity = ms ? 0 : 1; pl.imgs.append(c);
+    requestAnimationFrame(() => { c.style.transition = `opacity ${ms}ms ease`; c.style.opacity = 1; });
+    setTimeout(() => { [...pl.imgs.children].forEach(o => { if (o !== c) o.remove(); }); res(); }, ms + 40);
+  }));
 }
 function mount(pl) {
   pl.el = document.createElement('div'); pl.el.className = 'plant';
   pl.el.innerHTML = `<div class="sway"><div class="imgs"></div></div><button class="hit" type="button" aria-label="${pl.name}: open plant card, or drag to replant"></button>`;
-  layer.append(pl.el); pl.imgs = pl.el.querySelector('.imgs'); pl.phase = Math.random() * 6; place(pl); swap(pl, 0); bindDrag(pl);
+  layer.append(pl.el); pl.imgs = pl.el.querySelector('.imgs'); pl.swayEl = pl.el.querySelector('.sway'); pl.phase = Math.random() * 6; place(pl); swap(pl, 0); bindDrag(pl);
 }
 
 // ---- HUD, card, toasts ----
@@ -109,11 +125,13 @@ const pick = (c, flowers) => { const fl = flowerSpots(); c.t = flowers && fl.len
 let parts = [], wind = 0, gustAt = 6, last = performance.now() / 1000;
 function emitSeed(x, y) { parts.push({ kind: 'seed', g: mk(seedSVG()), p: [x, y], v: [0, -8], age: 0, life: 14 + Math.random() * 6, ph: Math.random() * 6 }); }
 function emitPetal(x, y, c) { parts.push({ kind: 'petal', g: mk(petalSVG(c)), p: [x, y], v: [0, 18], age: 0, life: 9, ph: Math.random() * 6 }); }
+let anim = false;
 function frame(now) {
+  if (!anim) return;
   const t = now / 1000, dt = Math.min(.05, t - last); last = t;
   if (t > gustAt) gustAt = t + 10 + Math.random() * 10;
   const gs = gustAt - t, gust = gs > 0 && gs < 4 ? Math.sin((4 - gs) / 4 * Math.PI) : 0; wind = .35 + 1.5 * gust;
-  for (const pl of PLANTS) { const k = pl.form === 'tree' ? .45 : pl.form === 'wild' ? 1.3 : 1; const a = reduce ? 0 : k * (Math.sin(t * 1.1 + pl.phase) * .9 + wind * 1.4 * Math.sin(t * 2.3 + pl.phase * 1.7)); pl.el.querySelector('.sway').style.transform = `rotate(${a.toFixed(3)}deg)`; }
+  for (const pl of PLANTS) { if (!pl.swayEl) continue; const k = pl.form === 'tree' ? .45 : pl.form === 'wild' ? 1.3 : 1; const a = reduce ? 0 : k * (Math.sin(t * 1.1 + pl.phase) * .9 + wind * 1.4 * Math.sin(t * 2.3 + pl.phase * 1.7)); pl.swayEl.style.transform = `rotate(${a.toFixed(3)}deg)`; }
   if (!reduce) {
     for (const [list, speed, flap] of [[BF, 70, 16], [BEES, 140, 60]]) for (const c of list) {
       if (!c.t) pick(c, true);
@@ -126,9 +144,9 @@ function frame(now) {
       c.g.querySelectorAll(list === BF ? '.wl,.wr' : '.bw').forEach(w => w.setAttribute('transform', `scale(${list === BF ? s.toFixed(3) : 1} ${list === BF ? 1 : s.toFixed(3)})`));
     }
     if (Math.random() < dt * (.5 + wind)) emitSeed(80 + Math.random() * 1440, WALL[1] + 16);
-    const dand = PLANTS.find(p => p.key === 'dand'); if (dand && dand.anchors.length && Math.random() < dt * (1 + 2 * wind)) { const a = dand.anchors[Math.floor(Math.random() * dand.anchors.length)]; emitSeed(a[0], a[1]); }
+    const dand = PLANTS.find(p => p.key === 'dand'); if (dand && dand.anchors && dand.anchors.length && Math.random() < dt * (1 + 2 * wind)) { const a = dand.anchors[Math.floor(Math.random() * dand.anchors.length)]; emitSeed(a[0], a[1]); }
     if (Math.random() < dt * .4) emitPetal(1050 + Math.random() * 200, 320 + Math.random() * 60, '#e8aab5');
-    const tree = PLANTS.find(p => p.key === 'tree'); if (tree && tree.anchors.length && Math.random() < dt * (.8 + wind)) { const a = tree.anchors[Math.floor(Math.random() * tree.anchors.length)]; emitPetal(a[0], a[1], '#f1b9b0'); }
+    const tree = PLANTS.find(p => p.key === 'tree'); if (tree && tree.anchors && tree.anchors.length && Math.random() < dt * (.8 + wind)) { const a = tree.anchors[Math.floor(Math.random() * tree.anchors.length)]; emitPetal(a[0], a[1], '#f1b9b0'); }
     parts = parts.filter(q => {
       q.age += dt; if (q.age > q.life || q.p[0] > SW + 20 || q.p[1] > SH + 10) { q.g.remove(); return false; }
       if (q.kind === 'seed') { q.p[0] += (14 + wind * 55) * dt; q.p[1] += (-6 + Math.sin(t * 1.4 + q.ph) * 14) * dt; }
@@ -140,4 +158,18 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-PLANTS.forEach(mount); hud(); requestAnimationFrame(frame);
+// Still by default: nothing moves and nothing runs between clicks. "Animate" brings the garden to life.
+function rest() {
+  const fl = flowerSpots();
+  BF.forEach((c, i) => { const p = fl[(i * 3 + 1) % fl.length]; c.p = [p[0], p[1]]; c.t = null; c.g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${-10 + i * 12})`); c.g.querySelectorAll('.wl,.wr').forEach(w => w.setAttribute('transform', 'scale(.6 1)')); });
+  BEES.forEach(c => c.g.setAttribute('display', 'none'));
+  parts.forEach(q => q.g.remove()); parts = [];
+  PLANTS.forEach(pl => { if (pl.swayEl) pl.swayEl.style.transform = ''; });
+}
+function setAnim(on) {
+  anim = on; const b = $('anim'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Pause' : 'Animate';
+  sceneEl.classList.toggle('still', !on); on ? fx.unpauseAnimations() : fx.pauseAnimations();
+  if (on) { BEES.forEach(c => c.g.removeAttribute('display')); last = performance.now() / 1000; requestAnimationFrame(frame); } else rest();
+}
+$('anim').onclick = () => setAnim(!anim);
+hud(); paintBackdrop().then(() => { for (const pl of PLANTS) mount(pl); setAnim(false); });
