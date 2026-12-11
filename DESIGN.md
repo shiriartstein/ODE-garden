@@ -77,6 +77,16 @@ A real garden, a little fantastical, living and growing: ink and watercolour in 
 19th-century botanical plates. Plants sway in the wind; butterflies and bees visit the flowers;
 seeds drift and petals fall; the pond ripples.
 
+The garden is static by default, so it is quick on any machine. An **Animate** button lets the
+wind, butterflies and bees move for anyone who wants to feel it alive.
+
+## The lecturer panel
+
+The **Lecturer** link opens a panel behind a passcode (set in `garden/course.js`). There the
+lecturer can preview later lectures, give coins, answer everything and empty the garden: tools for
+trying the game, which change only the browser they are used in. What students see is set by
+`lecture:` in `garden/course.js`. The passcode is not real security: the file is public.
+
 ## Later
 
 - **Weeds** grow on plants that have not been practised for a while, and are cleared by quick

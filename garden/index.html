@@ -3,76 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ODE Garden: a living garden</title>
-<meta name="claude:search" content="A living prototype of the ODE Garden, a course companion where each differential equation grows as a plant drawn in the style of a botanical plate. Students answer questions to colour leaves, new lectures ink in pencil-sketched branches, and finished plants flower with blossoms drawn from their phase portraits. Plants sway in the wind, butterflies and bees visit, and plants can be dragged to replant them.">
+<title>ODE Garden</title>
+<meta name="claude:search" content="The ODE Garden, a course companion for ordinary differential equations. Students buy equation seeds in a seed store, plant them anywhere in a painted walled garden, guess each equation's long-term behaviour, and answer real questions with optional step-by-step ladders to grow each plant. Plants are drawn like botanical plates and flower with blossoms computed from their phase portraits.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
 /* VOICE: gentle, curious, a naturalist's garden. IDEA: a 19th-century botanical plate that has come alive.
-   PICTURE: the painted garden itself, edge to edge. COLOUR: aged paper, ink, watercolour greens; flowers carry the accents.
-   TYPE: IM Fell English for titles, EB Garamond for text. LAYOUT: a slim header of controls, the garden, a line of help. */
-:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#1b1f17);--ink:light-dark(#2d291c,#ece3cc);--soft:light-dark(#5a4a2c,#c9bd9f)}
+   PICTURE: the painted garden, edge to edge. COLOUR: aged paper, ink, watercolour greens; flowers carry the accents.
+   TYPE: IM Fell English for titles, EB Garamond for text. LAYOUT: a slim header, the garden, paper sheets for store and questions. */
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#1b1f17);--ink:light-dark(#2d291c,#ece3cc);--soft:light-dark(#5a4a2c,#c9bd9f);--paper:#f6efdc;--pink:#2d291c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'EB Garamond',Georgia,serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="course.js"></script>
+<script src="seeds.js"></script>
 </head>
 <body>
 <style>
-header{max-width:1600px;margin:0 auto;padding:18px max(2vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
-h1{margin:0;font:400 clamp(30px,3.4vw,44px)/1.05 'IM Fell English',Georgia,serif;letter-spacing:.2px}
-h1 i{font-size:.62em;color:var(--soft)}
-#lecture{margin:4px 0 0;color:var(--soft);font-style:italic}
+header{max-width:1600px;margin:0 auto;padding:16px max(2vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:400 clamp(30px,3.4vw,44px)/1.05 'IM Fell English',Georgia,serif}
+#lecture{margin:4px 0 0;color:var(--soft);font-style:italic;font-size:16px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:44px;padding:8px 18px;border:1px solid currentColor;border-radius:24px;background:transparent}
 .btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn:disabled{opacity:.4;cursor:default}
-.btn:focus-visible,.hit:focus-visible,#card button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
-.purse{display:flex;align-items:center;gap:6px;padding:0 6px;font-weight:600;font-size:19px}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:10px 0;text-decoration:underline;min-height:44px}
+.small-link{font-size:15px;color:var(--soft)}
+:focus-visible{outline:2px dashed currentColor;outline-offset:3px}
+.purse{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:19px}
+.sr{position:absolute;left:-9999px}
 </style>
 <header>
-  <div><h1>Maya’s garden <i>sample student</i></h1><p id="lecture">After lecture 6</p></div>
+  <div><h1>My garden</h1><p id="lecture"></p></div>
   <div class="ctl">
-    <span class="purse" title="Garden coins"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg><span id="coins">3</span><span class="sr" style="position:absolute;left:-9999px">coins</span></span>
-    <button class="btn main" id="next" type="button">Next lecture</button>
-    <button class="btn" id="end" type="button">End of semester</button>
-    <button class="btn" id="reset" type="button">Start over</button>
+    <span class="purse" title="Garden coins"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg><span id="coins">3</span><span class="sr">coins</span></span>
+    <button class="btn main" id="storebtn" type="button">Seed store</button>
+    <button class="btn" id="anim" type="button" aria-pressed="false">Animate</button>
+    <button class="link small-link" id="lectbtn" type="button">Lecturer</button>
   </div>
 </header>
 <style>
-#scene{position:relative;max-width:1600px;margin:0 auto;overflow:hidden;background:#cfd9cf;box-shadow:0 2px 0 #00000014}
+#scene{position:relative;max-width:1600px;margin:0 auto;overflow:hidden;background:#cfd9cf}
 #inner{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0}
-#sky,#ground,#paper,#fx,#plants{position:absolute;left:0;top:0;width:1600px}
-#ground,#paper,#fx,#plants{height:1000px}
-#paper{mix-blend-mode:multiply;pointer-events:none;z-index:4000}
+#sky,#ground,#fx,#plants,#zone{position:absolute;left:0;top:0;width:1600px}
+#fx,#plants,#zone{height:1000px}
 #fx{pointer-events:none;z-index:3000}
-.cloud{position:absolute;width:300px;opacity:.9;animation:drift 220s linear infinite}
+#zone{display:none;z-index:2900;cursor:crosshair}
+.planting #zone{display:block}
+.cloud{position:absolute;opacity:.9;animation:drift 220s linear infinite;will-change:transform}
+#scene.still .cloud{animation-play-state:paused}
 @keyframes drift{from{transform:translateX(-380px)}to{transform:translateX(1700px)}}
 .plant{position:absolute;pointer-events:none}
-.sway,.imgs{position:absolute;inset:0}
-.pimg{position:absolute;inset:0;width:100%;height:100%}
+.sway,.imgs{position:absolute;inset:0}.sway{will-change:transform}
+.pimg{position:absolute;left:0;top:0}
 .hit{position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:45%;cursor:grab;touch-action:none}
 .lifted .imgs{transform:translateY(-26px) scale(1.04);filter:drop-shadow(0 24px 12px rgba(40,30,10,.35));transition:transform .2s}
-.lifted .hit{cursor:grabbing}
 .splash{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;z-index:2500;mix-blend-mode:multiply;animation:bloom 1.3s ease-out forwards}
 @keyframes bloom{from{transform:scale(.1);opacity:.95}to{transform:scale(1.5);opacity:0}}
-#card{position:absolute;top:12px;right:12px;width:330px;max-height:calc(100% - 24px);overflow:auto;z-index:5000;background:#f6efdc;color:#2d291c;border:1px solid #5a4a2c;box-shadow:0 10px 30px #2a20103a;padding:18px 20px 14px}
-#card h2{margin:0;font:italic 400 28px/1.1 'IM Fell English',Georgia,serif}
-#card .eq{margin:4px 0 10px;color:#5a4a2c}
+.sheet{background:var(--paper);color:#2d291c;border:1px solid #5a4a2c;box-shadow:0 10px 30px #2a20103a}
+#card{position:absolute;top:12px;right:12px;width:350px;max-height:calc(100% - 24px);overflow:auto;z-index:5000;padding:18px 20px 12px}
+#card h2,dialog h2{margin:0;font:italic 400 28px/1.15 'IM Fell English',Georgia,serif}
+#card .sub{margin:2px 0 10px;color:#5a4a2c;font-size:15.5px}
 #card ul{list-style:none;margin:0 0 12px;padding:0;font-size:15.5px}
-#card li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid #d9cdb0}
+#card li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid #d9cdb0}
+#card li small{display:block;color:#5a4a2c;font-size:13.5px;line-height:1.35}
 #card li em{font-size:14px;color:#6b5a3a;white-space:nowrap}
 #card li.pencil span{color:#8f8878}
-#card .go{width:100%;min-height:44px;border:1px solid #2d291c;background:#2d291c;color:#f6efdc;border-radius:22px}
+.guess{background:#ede4cb;padding:8px 12px;margin:0 0 10px;font-size:15px}.guess p{margin:4px 0}.guess.sealed{color:#6b5a3a;font-style:italic}
+.ok{color:#3d6b2f;font-weight:600}.no{color:#94371d}
+#card .go{width:100%;min-height:44px;border:1px solid #2d291c;background:#2d291c;color:var(--paper);border-radius:22px}
 #card .go:disabled{background:transparent;color:#6b5a3a;border-color:#b9a77f}
-#card .x{position:absolute;top:6px;right:8px;width:40px;height:40px;border:0;background:transparent;font-size:26px;line-height:1}
-#card .note{margin:8px 0 0;font-size:13px;color:#6b5a3a;font-style:italic}
+.x{position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:28px;line-height:1;color:#2d291c}
+.note{margin:8px 0 0;font-size:14px;color:#6b5a3a;font-style:italic}.note.small{font-size:13px}
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(90%,560px);padding:10px 18px;background:#f6efdcf2;color:#2d291c;border:1px solid #5a4a2c;border-radius:22px;font-size:16px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5000}
 #toast.on{opacity:1}
+#welcome{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(90%,440px);padding:22px 26px;text-align:center;z-index:4500}
+#welcome h2{margin:0 0 6px;font:400 30px/1.1 'IM Fell English',Georgia,serif}#welcome p{margin:0 0 14px}
+#welcome .btn.main{background:#2d291c;color:var(--paper);border-color:#2d291c}
+#plantbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4600;display:flex;gap:12px;align-items:center;padding:8px 10px 8px 18px;border-radius:30px;max-width:94%}
+#plantbar .btn{border-color:#2d291c;color:#2d291c;min-height:40px}
 .help{max-width:1600px;margin:0 auto;padding:10px max(2vw,14px) 26px;color:var(--soft);font-size:16px}
-@media (max-width:700px){#card{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:62vh;border-width:1px 0 0}}
+@media (max-width:700px){#card{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:62vh}}
 </style>
 <div id="scene">
   <div id="inner">
@@ -82,13 +97,104 @@ h1 i{font-size:.62em;color:var(--soft)}
     <img class="cloud" alt="" style="top:20px;width:260px;animation-delay:-190s;animation-duration:300s">
     <img id="ground" alt="A walled garden painted in ink and watercolour: a stone wall with a wooden gate and a climbing rose, a flower border, a lawn with stepping stones and a lily pond.">
     <div id="plants"></div>
+    <div id="zone" aria-hidden="true"></div>
     <svg id="fx" viewBox="0 0 1600 1000" aria-hidden="true"></svg>
-    <img id="paper" alt="">
   </div>
-  <div id="card" hidden></div>
+  <div id="welcome" class="sheet" hidden><h2>Your garden is empty</h2><p>Every plant here is an equation from the course. You have 3 coins: buy a first seed and plant it wherever you like.</p><button class="btn main" id="welcomebtn" type="button">Open the seed store</button></div>
+  <div id="plantbar" class="sheet" hidden><span>Click on the lawn to plant <i id="plantwhat"></i>.</span><button class="btn" id="plantcancel" type="button">Not now</button></div>
+  <div id="card" class="sheet" hidden></div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<p class="help">Click a plant to see what it knows and to answer a question. Drag a plant to replant it; its roots show while it is lifted. “Next lecture” inks in the pencil sketches for the new topic, and “End of semester” brings the garden into flower.</p>
+<p class="help">Click a plant to see what it knows and to answer its questions. Real questions earn coins; ladders break them into small steps. Drag a plant to replant it. “Animate” lets the wind, butterflies and bees move through the garden.</p>
+<style>
+dialog{border:1px solid #5a4a2c;background:var(--paper);color:#2d291c;padding:22px 26px 18px;width:min(680px,94vw);max-height:90vh;overflow:auto;box-shadow:0 18px 60px #1a120880}
+dialog::backdrop{background:#1d170c8c}
+dialog h3{margin:18px 0 8px;font:400 20px/1.2 'IM Fell English',Georgia,serif}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:14px}
+dialog .row.wrap{justify-content:flex-start}
+dialog .btn{border-color:#2d291c;color:#2d291c}dialog .btn.main{background:#2d291c;color:var(--paper)}
+.eq{font-family:Georgia,serif}.eq.big{font-size:22px;margin:6px 0}
+.choices{display:grid;gap:8px;margin:12px 0}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;min-height:48px;background:#fff;border:1px solid #d7ccb2;border-radius:10px;color:#2d291c}
+.choice[aria-pressed=true]{border:2px solid #2f5a3c;background:#eef3e6}
+.choice:disabled{opacity:.8}
+.letter{flex:none;width:28px;height:28px;border-radius:50%;background:#efe6cf;display:grid;place-items:center;font-size:13px;font-weight:600}
+.qhead{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-right:44px;font-size:15px;color:#5a4a2c;flex-wrap:wrap}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:16px;background:#f6e5b5;font-size:14px;font-weight:600;color:#6b4c10}
+#quiz h2{font-size:26px;margin:10px 0 4px;font-style:normal}
+.arrows{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0;padding:14px;background:linear-gradient(transparent 46%,#6f8a63 46% 54%,transparent 54%)}
+.arrow{width:64px;height:48px;font-size:26px;background:#fff;border:1px solid #b9a77f;border-radius:10px;color:#2d291c}
+.iv{font-size:15px;color:#3d3220;background:var(--paper);padding:0 4px}
+textarea,input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #b9a77f;border-radius:8px;background:#fff;color:#2d291c}
+.hintbox,.worked{margin:12px 0 0;padding:10px 14px;background:#f3e2cf;border-radius:8px}.worked{background:#e9eedc}.worked.ok{background:#e2ecd6}
+.ladder{margin:4px 0 0;padding-left:22px}.ladder li{margin:8px 0;padding:8px 10px;background:#f1ead6;border-radius:8px}.ladder p{margin:0 0 6px}
+.ladder .mini{display:flex;flex-wrap:wrap;gap:6px}.ladder .mini button,.ladder .show{min-height:40px;padding:4px 12px;border:1px solid #b9a77f;background:#fff;border-radius:18px;color:#2d291c}
+.ladder .res{font-family:Georgia,serif;margin:6px 0 0}
+.stepper span{flex:1;text-align:center}
+code{font-size:15px;background:#ede4cb;padding:1px 5px}
+</style>
+<style>
+/* the seed store: a shop wall, a wooden cabinet of shelves, seed packets, a counter */
+body.in-shop #scene,body.in-shop .help{display:none}
+#shop{position:relative;max-width:1600px;margin:0 auto;padding:10px max(2vw,14px) 40px;background:#e6dbc0 var(--wall) center/cover;color:#2d291c;min-height:80vh}
+.sign{position:relative;width:min(560px,92%);aspect-ratio:560/170;margin:-10px auto 0;background:var(--sign) center/100% 100% no-repeat}
+.sign span{font:400 clamp(26px,3.4vw,40px)/1 'IM Fell English',Georgia,serif;color:#f1dfae;text-shadow:0 1px 0 #24160a;letter-spacing:.02em;position:absolute;left:50%;top:64.7%;transform:translate(-50%,-50%);white-space:nowrap}
+.shoplede{text-align:center;color:#5a4a2c;font-style:italic;margin:6px auto 18px;max-width:640px}
+.cabinet{position:relative;max-width:1180px;margin:0 auto;padding:0 40px 70px;background:#6e4b2c var(--back) center/100% 100%;box-shadow:0 24px 50px #3a26124d,inset 0 0 60px #1d120866}
+.cabinet::before,.cabinet::after{content:"";position:absolute;top:0;bottom:0;width:40px;background:#8e6139 var(--post) center/100% 100%;z-index:2}
+.cabinet::before{left:0}.cabinet::after{right:0}
+.crown{height:54px;margin:0 -52px;background:#8e6139 var(--crown) center/100% 100%;position:relative;z-index:3;box-shadow:0 10px 18px #1d12087a}
+.shelf{position:relative;padding-top:74px;background:linear-gradient(#1d12088c,#1d120800 70px)}
+.shelf:first-of-type{padding-top:64px;background:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:54px 30px;padding:0 20px}
+.plank{position:relative;height:44px;margin:0 -40px;background:#a8774a var(--plank) center/100% 100%;z-index:1;box-shadow:0 8px 12px #1d120880}
+.plate{position:absolute;left:58px;top:15px;padding:2px 12px;font-size:13.5px;line-height:1.35;color:#3a2a10;background:linear-gradient(#e8cf8c,#b8933f 55%,#d9bd72);border:1px solid #6b4c10;border-radius:3px;box-shadow:0 1px 2px #0006;white-space:nowrap}
+.plate b{font-weight:600;font-variant:small-caps;letter-spacing:.03em}
+.slot{position:relative;width:var(--w);height:var(--h);z-index:2}
+.pk{position:absolute;inset:0;padding:0;border:0;background:#f4ead0;transform:rotate(var(--tilt));transform-origin:50% 100%;transition:transform .18s ease;filter:drop-shadow(3px 4px 3px #1d12088c);text-align:center;color:#2d291c}
+.painted .pk{background:none}
+.pk:hover,.pk:focus-visible{transform:translateY(-10px) rotate(0deg)}
+.pk:focus-visible{outline:2px dashed #f1dfae;outline-offset:4px}
+.art{position:absolute;inset:0;display:block}.art canvas{display:block}
+.pk-latin{position:absolute;left:14px;right:14px;top:34px;font:italic 400 14px/1.1 'IM Fell English',Georgia,serif;white-space:nowrap}
+.pk-latin.sm{font-size:12.2px;top:35px}.pk-title.sm{font-size:10px}.pk-eq.sm{font-size:11px;white-space:normal}
+.pk-foot{position:absolute;left:14px;right:14px;bottom:15px;display:grid;gap:1px}
+.pk-title{font-size:11.5px;font-variant:small-caps;letter-spacing:.04em;font-weight:600;line-height:1.15}
+.pk-eq{font:12.5px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seal{position:absolute;right:-8px;top:46px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 9.5px/1 'EB Garamond',Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#f6e4c4;background:radial-gradient(circle at 38% 35%,#c4473a,#8e241b 70%);box-shadow:0 1px 3px #0007;transform:rotate(12deg)}
+.stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-16deg);padding:3px 10px;border:3px double #a8322a;border-radius:6px;color:#a8322a;font:400 17px/1.1 'IM Fell English',Georgia,serif;text-transform:uppercase;letter-spacing:.08em;background:#f6efdcde;white-space:nowrap;opacity:.92;transform:translate(-50%,-50%) rotate(-10deg);font-size:15px}
+.ptag{position:absolute;left:50%;top:calc(100% + 52px);transform:translateX(-50%) rotate(-4deg);display:inline-flex;align-items:center;gap:4px;padding:3px 12px 3px 16px;font-weight:600;font-size:15px;color:#3a2a10;background:#efdfb4;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);z-index:3;pointer-events:none}
+.ptag::before{content:"";position:absolute;left:8px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#5a3a1c}
+.ptag::after{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:12px;background:#d9c9a4}
+.ptag.poor{opacity:.55}
+.slot::after{content:"";position:absolute;left:50%;top:calc(100% + 42px);width:1px;height:12px;background:#e9dbb8;z-index:3}
+.counter{max-width:1240px;margin:46px auto 0;position:relative}
+.ctop{height:26px;background:#94663c var(--counter) top/100% 600% no-repeat;border-radius:4px 4px 0 0;box-shadow:0 6px 10px #1d120866;position:relative;z-index:1}
+.cfront{margin:0 18px;padding:16px 28px 22px;background:#7a5230 var(--counter) center/100% 100%;color:#f3e6c8;display:flex;gap:18px 26px;align-items:center;flex-wrap:wrap;box-shadow:inset 0 10px 18px #1d120873}
+.cfront h2{margin:0;font:400 24px/1 'IM Fell English',Georgia,serif}
+.slip{margin:0;padding:8px 14px;background:#f6efdc;color:#3d3220;font-size:15.5px;transform:rotate(-.6deg);box-shadow:0 2px 4px #0005;max-width:560px}
+.bagrow{display:flex;gap:18px;flex-wrap:wrap}
+.bagged{display:flex;align-items:center;gap:10px}
+.art.small{position:relative;width:60px;height:84px;overflow:hidden}.art.small canvas{width:60px!important;height:84px!important}
+.cfront .btn.main{background:#f3e6c8;color:#2d291c;border-color:#f3e6c8}
+.shopback{text-align:center;margin:26px 0 0}.shopback .btn{background:#f6efdc;border-color:#2d291c;color:#2d291c}
+#packet{width:min(760px,95vw);background:var(--tint,#f6efdc);border:1px solid #5a4a2c;outline:1px solid var(--deep);outline-offset:-10px}
+.pback{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:26px;align-items:start}
+.pfront{filter:drop-shadow(3px 5px 4px #1d12086b);transform:rotate(-2deg);aspect-ratio:150/210;margin-top:8px}
+.kicker{margin:0;font-variant:small-caps;letter-spacing:.05em;color:#5a4a2c;font-size:15px}
+#packet h2{margin:2px 0 0;font:italic 400 30px/1.1 'IM Fell English',Georgia,serif}
+.meaning{margin:8px 0 12px}
+.sow{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;padding:10px 0;border-top:1px solid #b9a77f;border-bottom:1px solid #b9a77f;font-size:15.5px}
+.sow dt{font-variant:small-caps;letter-spacing:.04em;color:var(--deep);font-weight:600}.sow dd{margin:0}
+.have{margin:0;color:#5a4a2c;font-style:italic;flex:1}
+#packet .row{justify-content:flex-start;margin-top:16px}
+@media (max-width:640px){.slot{zoom:.78}.ptag{top:auto;bottom:-16px}.slot::after,.ptag::after{display:none}.row{gap:50px 14px;padding:0 4px}.pback{grid-template-columns:1fr}.pfront{width:150px}.cabinet{padding:0 14px 14px}.plate{left:20px;font-size:12px}.cabinet::before,.cabinet::after{width:14px}.crown{margin:0 -20px}.plank{margin:0 -14px}}
+</style>
+<main id="shop" hidden></main>
+<dialog id="packet" aria-label="Seed packet"></dialog>
+<dialog id="guess" aria-label="A first guess"></dialog>
+<dialog id="quiz" aria-label="Question"></dialog>
+<dialog id="lect" aria-label="Lecturer"></dialog>
 <script>
 {
 // ODE Garden herbarium: one botanical plate per seed. Each flower is drawn from its own
@@ -684,149 +790,471 @@ const beeSVG = () => `<g class="bee"><ellipse class="bw" cx="-3" cy="-5" rx="5" 
 const seedSVG = () => `<g class="seed"><path d="M0 0L0 -10" stroke="#7d6a4c" stroke-width=".7"/>${[-60, -40, -20, 0, 20, 40, 60].map(a => `<path d="M0 -10L${f(Math.sin(a * Math.PI / 180) * 9)} ${f(-10 - Math.cos(a * Math.PI / 180) * 9)}" stroke="#9b9585" stroke-width=".45"/>`).join('')}<ellipse rx="1.1" ry="2" fill="#6b5236"/></g>`;
 const petalSVG = c => `<ellipse rx="4" ry="2.3" fill="${c}" stroke="${INK}" stroke-width=".3" opacity=".9"/>`;
 
-// ---------------- the living garden ----------------
-const pal = (petal, petalLight, petalDeep, leafLight = '#a3ae6e', leafDark = '#617245') => ({ leafLight, leafDark, stem: '#8b9758', ochre: '#d1a33f', pistil: '#a3ad5c', petal, petalLight, petalDeep, bark: '#8b7258' });
-const START = [
-  { key: 'tree', name: 'Quadratum invarians', eq: 'ẋ = x² − y²,  ẏ = xy − 4', form: 'tree', flower: 'invariantSquare', leaf: 'elliptic', x: 330, y: 600, s: 0.7, C: pal('#e48f86', '#fbe2db', '#b85a52', '#a0ae6a', '#5d6e3d'), topics: [[0, 1], [2, 2], [3, 2], [5, 1], [6, 2], [7, 3], [8, 2]], done: [1, 2, 1, 0, 0, 0, 0] },
-  { key: 'dand', name: 'Taraxacum terminale', eq: 'v̇ = −g − cv', form: 'shrub', flower: 'terminal', leaf: 'runcinate', leafL: 90, leafW: 16, R: 44, x: 1150, y: 560, s: 0.5, C: pal('#d8d3c4', '#f6f3ea', '#9a937f'), topics: [[0, 2], [1, 2], [2, 1], [3, 2], [5, 1], [7, 1]], done: [2, 2, 1, 2, 1, 0] },
-  { key: 'pend', name: 'Pendulum simplex', eq: 'θ̈ = −sin θ', form: 'shrub', flower: 'pendulum', leaf: 'ovate', R: 40, x: 950, y: 650, s: 0.58, C: pal('#d9775b', '#f4cdb6', '#b2533c', '#a3ac70', '#6c7a45'), topics: [[0, 2], [2, 2], [3, 3], [4, 2], [5, 2], [6, 2], [7, 3], [8, 2], [9, 2]], done: [2, 2, 2, 1, 0, 0, 0, 0, 0] },
-  { key: 'osc', name: 'Oscillans harmonica', eq: 'ẋ = y,  ẏ = −x', form: 'wild', flower: 'oscillator', leaf: 'heart', R: 80, leafL: 60, leafW: 24, rosetteL: 70, rosetteW: 30, x: 470, y: 820, s: 0.53, C: pal('#8f79c4', '#e4dcf4', '#5f4e96', '#a7b072', '#68784a'), topics: [[0, 2], [1, 2], [2, 1], [3, 2], [4, 2], [6, 3], [7, 1], [8, 2]], done: [2, 1, 1, 0, 0, 0, 0, 0] },
-  { key: 'lv', name: 'Lotka volterrae', eq: 'ẋ = x(a − by),  ẏ = y(dx − c)', form: 'shrub', flower: 'predatorPrey', leaf: 'compound', leafL: 80, R: 42, x: 200, y: 885, s: 0.54, C: pal('#c0577e', '#f6d3df', '#8e3557', '#9fae6e', '#5f7146'), topics: [[0, 2], [2, 2], [3, 2], [4, 2], [7, 2], [9, 1]], done: [2, 1, 0, 0, 0, 0] },
-  { key: 'log', name: 'Logistica capacitas', eq: 'ẋ = kx(c − x)', form: 'wild', flower: 'logistic', leaf: 'runcinate', R: 84, rosetteL: 110, rosetteW: 22, leafL: 70, leafW: 14, x: 905, y: 905, s: 0.5, C: pal('#7f9bd0', '#e3ecf8', '#4f6ea8', '#a9b46c', '#66773f'), topics: [[0, 3], [1, 3], [2, 2], [3, 2], [5, 1], [7, 1]], done: [3, 2, 1, 0, 0, 0] },
-  { key: 'lily', name: 'Lilium gravitatis', eq: 'ẋ = v,  v̇ = −g', form: 'shrub', flower: 'freefall', leaf: 'linear', leafL: 90, leafW: 10, R: 44, x: 1470, y: 935, s: 0.5, C: pal('#e58a43', '#f9cfa0', '#b2531d'), topics: [[0, 2], [1, 2], [3, 2], [4, 2], [5, 1]], done: [2, 2, 2, 2, 1] }
-];
-const PLANTS = START.map(p => ({ ...p, done: [...p.done] }));
+// ---------------- ODE Garden: the playable garden ----------------
+const SEEDS = window.SEEDS || [], COURSE = window.COURSE || { lecture: 6, passcode: 'pendulum' };
+const SEED = id => SEEDS.find(s => s.id === id);
+const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams']];
+const FORM_NAME = { wild: 'wildflower', shrub: 'shrub', tree: 'tree' }, SCALE = { wild: .5, shrub: .52, tree: .7 };
+const KEY = 'odeGarden2';
+const coinSVG = '<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg>';
+const PL = new WeakMap(); // drawing state per planted entry; never saved
+let ST = { coins: 3, plants: [], bag: [], ans: {}, guess: {}, preview: null };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.plants)) ST = { ...ST, ...s }; } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
+const lectureNow = () => ST.preview ?? COURSE.lecture;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id), sceneEl = $('scene'), inner = $('inner'), layer = $('plants'), fx = $('fx');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let S = 1;
 const fit = () => { S = sceneEl.clientWidth / SW; inner.style.transform = `scale(${S})`; sceneEl.style.height = SH * S + 'px'; };
 const sceneObs = new ResizeObserver(fit); sceneObs.observe(sceneEl);
 const url = svg => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-$('sky').src = url(skySVG()); $('ground').src = url(gardenSVG()); $('paper').src = url(paperSVG());
-document.querySelectorAll('.cloud').forEach((c, i) => c.src = url(cloudSVG(i)));
+const RES = () => Math.min(2, Math.max(.6, S * (window.devicePixelRatio || 1)));
+async function raster(svg, w, h, layers = [], k = RES()) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d');
+  for (const [src, op] of [[svg, 'source-over'], ...layers]) { const img = new Image(), u = url(src); img.src = u; try { await img.decode(); } catch (e) { await new Promise(r => { img.onload = r; img.onerror = r; }); } ctx.globalCompositeOperation = op; ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); }
+  c.style.width = w + 'px'; c.style.height = h + 'px'; return c;
+}
+async function paintBackdrop() {
+  const bg = await raster(gardenSVG(), SW, SH, [[paperSVG(), 'multiply']]); bg.id = 'ground'; $('ground').replaceWith(bg);
+  const sky = await raster(skySVG(), SW, 420); sky.id = 'sky'; $('sky').replaceWith(sky);
+  const cl = document.querySelectorAll('.cloud'); for (let i = 0; i < cl.length; i++) { const c = await raster(cloudSVG(i), 300, 110); c.className = 'cloud'; c.setAttribute('style', cl[i].getAttribute('style')); c.style.height = 'auto'; cl[i].replaceWith(c); }
+}
+
+// ---- seeds, questions, progress ----
+const topicKeys = sd => Object.keys(sd.topics).map(Number).sort((a, b) => a - b);
+const questionsOf = (sd, ci) => sd.topics[ci].questions;
+const answeredIn = (sd, ci) => questionsOf(sd, ci).filter(q => ST.ans[q.id]).length;
+function openQuestions(sd) { const L = lectureNow(), out = []; for (const ci of topicKeys(sd)) if (ci < L) for (const q of questionsOf(sd, ci)) if (!ST.ans[q.id]) out.push([ci, q]); return out; }
+const guessRevealed = sd => { const ci = sd.anticipation.revealTopic, t = sd.topics[ci]; return !!t && ci < lectureNow() && answeredIn(sd, ci) === t.questions.length; };
+function model(entry) {
+  const sd = SEED(entry.seed), ks = topicKeys(sd);
+  let pl = PL.get(entry); if (!pl) { pl = {}; PL.set(entry, pl); }
+  return Object.assign(pl, { ...sd, key: sd.id, x: entry.x, y: entry.y, s: SCALE[sd.form], topics: ks.map(ci => [ci, questionsOf(sd, ci).length]), done: ks.map(ci => answeredIn(sd, ci)), entry, sd });
+}
+const PLANTS = () => ST.plants.map(e => PL.get(e)).filter(p => p && p.el);
+
+// ---- drawing and placing plants ----
 const baseY = pl => pl.form === 'tree' ? 780 : 700;
 const toScene = (pl, p) => [pl.x + (p[0] - 320) * pl.s, pl.y + (p[1] - baseY(pl)) * pl.s];
-
-// ---- plants ----
 function place(pl) {
-  const w = 640 * pl.s, h = 840 * pl.s, b = baseY(pl) * pl.s, e = pl.el;
+  const w = 640 * pl.s, h = 840 * pl.s, b = baseY(pl) * pl.s, e = pl.el, top = pl.form === 'tree' ? .12 : .3;
   Object.assign(e.style, { left: pl.x - 320 * pl.s + 'px', top: pl.y - b + 'px', width: w + 'px', height: h + 'px', zIndex: Math.round(pl.y) });
-  e.querySelector('.sway').style.transformOrigin = `${320 * pl.s}px ${b}px`;
-  Object.assign(e.querySelector('.hit').style, { left: w * .22 + 'px', top: h * (pl.form === 'tree' ? .12 : .3) + 'px', width: w * .56 + 'px', height: b - h * (pl.form === 'tree' ? .12 : .3) + 'px' });
+  pl.swayEl.style.transformOrigin = `${320 * pl.s}px ${b}px`;
+  Object.assign(pl.el.querySelector('.hit').style, { left: w * .22 + 'px', top: h * top + 'px', width: w * .56 + 'px', height: b - h * top + 'px' });
 }
 function swap(pl, ms = 600) {
+  G.lecture = lectureNow(); model(pl.entry);
   const r = plantSVG(pl, { roots: pl.lifted }); pl.anchors = r.anchors.map(a => toScene(pl, a)); pl.leafPos = r.leaves;
-  const img = new Image(); img.alt = ''; img.className = 'pimg'; img.style.opacity = 0; img.src = url(r.svg); pl.imgs.append(img);
-  return new Promise(res => { img.onload = () => { requestAnimationFrame(() => { img.style.transition = `opacity ${ms}ms ease`; img.style.opacity = 1; }); setTimeout(() => { [...pl.imgs.children].forEach(c => { if (c !== img) { URL.revokeObjectURL(c.src); c.remove(); } }); res(); }, ms + 40); }; });
+  const job = (pl.job || 0) + 1; pl.job = job;
+  return raster(r.svg, 640 * pl.s, 840 * pl.s).then(c => new Promise(res => {
+    if (pl.job !== job) return res();
+    c.className = 'pimg'; c.style.opacity = ms ? 0 : 1; pl.imgs.append(c);
+    requestAnimationFrame(() => { c.style.transition = `opacity ${ms}ms ease`; c.style.opacity = 1; });
+    // only the newest drawing clears the older ones; a superseded one leaves the cleanup to it
+    setTimeout(() => { if (pl.job === job) [...pl.imgs.children].forEach(o => { if (o !== c) o.remove(); }); res(); }, ms + 40);
+  }));
 }
-function mount(pl) {
-  pl.el = document.createElement('div'); pl.el.className = 'plant';
-  pl.el.innerHTML = `<div class="sway"><div class="imgs"></div></div><button class="hit" type="button" aria-label="${pl.name}: open plant card, or drag to replant"></button>`;
-  layer.append(pl.el); pl.imgs = pl.el.querySelector('.imgs'); pl.phase = Math.random() * 6; place(pl); swap(pl, 0); bindDrag(pl);
+function mount(entry) {
+  const pl = model(entry); pl.el = document.createElement('div'); pl.el.className = 'plant';
+  pl.el.innerHTML = `<div class="sway"><div class="imgs"></div></div><button class="hit" type="button" aria-label="${esc(pl.latin)}: open its card, or drag to replant"></button>`;
+  layer.append(pl.el); pl.imgs = pl.el.querySelector('.imgs'); pl.swayEl = pl.el.querySelector('.sway'); pl.phase = Math.random() * 6;
+  place(pl); bindDrag(pl); return swap(pl, 0);
 }
+const redrawAll = (ms = 1200) => PLANTS().reduce((p, pl, i) => p.then(() => new Promise(r => setTimeout(r, 90))).then(() => { swap(pl, ms); }), Promise.resolve());
 
-// ---- HUD, card, toasts ----
+// ---- header, toasts, welcome ----
 function hud() {
-  $('lecture').textContent = G.lecture >= 10 ? 'End of semester: every topic taught' : `After lecture ${G.lecture}: ${TOPICS[G.lecture - 1]}`;
-  $('coins').textContent = G.coins; $('next').disabled = G.lecture >= 10;
+  const L = lectureNow();
+  $('lecture').textContent = (L >= 10 ? 'All ten topics have been taught' : `Taught so far: ${L} of 10 topics. Latest: ${TOPICS[L - 1]}`) + (ST.preview != null ? ' (lecturer preview)' : '');
+  $('coins').textContent = ST.coins;
+  $('welcome').hidden = ST.plants.length > 0 || ST.bag.length > 0 || planting;
 }
 let toastT;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); }
-let open = null;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+
+const cloneCanvas = c => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.style.width = c.style.width; n.style.height = c.style.height; n.getContext('2d').drawImage(c, 0, 0); return n; };
+
+// ---- planting: choose a spot, then a sealed guess ----
+const POND = [1330, 760, 190, 74];
+let planting = null;
+function startPlanting(id) { planting = id; sceneEl.classList.add('planting'); $('plantbar').hidden = false; $('plantwhat').textContent = SEED(id).latin; hud(); closeCard(); }
+function stopPlanting() { planting = null; sceneEl.classList.remove('planting'); $('plantbar').hidden = true; hud(); }
+$('plantcancel').onclick = () => { stopPlanting(); toast('The seed stays in your bag. Plant it from the seed store.'); };
+$('zone').addEventListener('click', e => {
+  if (!planting) return; const r = inner.getBoundingClientRect(), x = (e.clientX - r.left) / S, y = (e.clientY - r.top) / S;
+  if (y < WALL[1] + 70) return toast('Plant on the lawn, below the border.');
+  if (((x - POND[0]) / POND[2]) ** 2 + ((y - POND[1]) / POND[3]) ** 2 < 1.1) return toast('Not in the pond.');
+  if (ST.plants.some(p => Math.hypot(p.x - x, p.y - y) < 50)) return toast('Too close to another plant. Choose another spot.');
+  askGuess(planting, x, y);
+});
+function askGuess(id, x, y) {
+  const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
+  d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${esc(sd.eq)}</p><p>${esc(a.prompt)}</p>
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCD'[i]}</span>${esc(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${esc(topic)} on this plant. There is no penalty for being wrong.</p>
+    <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
+  let pick = null; const go = d.querySelector('[data-go]');
+  d.querySelectorAll('.choice').forEach(b => b.onclick = () => { pick = +b.dataset.i; d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', o === b)); go.disabled = false; });
+  const ta = d.querySelector('textarea'); if (ta) ta.oninput = () => { go.disabled = !ta.value.trim(); };
+  d.querySelector('[data-cancel]').onclick = () => d.close();
+  go.onclick = async () => {
+    ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
+    ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); d.close(); stopPlanting();
+    await mount(entry); toast(`${sd.latin} is planted. Open it to answer its first question.`); hud(); rest();
+  };
+  d.showModal();
+}
+
+// ---- the plant card ----
+let openPl = null;
 const leafIcon = st => `<svg viewBox="0 0 30 16" width="26" height="14" aria-hidden="true"><path d="M2 8Q14 0 28 8Q14 16 2 8Z" fill="${st === 'colour' ? '#8c9a5c' : 'none'}" stroke="${st === 'pencil' ? '#b3ada0' : INK}" stroke-width="1.2" ${st === 'pencil' ? 'stroke-dasharray="2 2"' : ''}/></svg>`;
 function openCard(pl) {
-  open = pl; const c = $('card'), ad = allDone(pl);
-  const rows = pl.topics.map(([ci, q], i) => { const s = stateOf(pl, i), st = s.locked ? 'pencil' : s.full ? 'colour' : 'ink'; return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}</span><em>${s.locked ? `after lecture ${ci + 1}` : s.full ? 'complete' : `${s.d} of ${q}`}</em></li>`; }).join('');
-  const can = pl.topics.some((t, i) => { const s = stateOf(pl, i); return !s.locked && s.d < s.q; });
-  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${pl.name}</h2><p class="eq">${pl.eq}</p><ul>${rows}</ul><button class="go" type="button" ${can ? '' : 'disabled'}>${can ? 'Answer a real question' : ad ? 'In bloom' : 'Nothing open until the next lecture'}</button><p class="note">Demo: answering is simulated as correct.</p>`;
-  c.hidden = false; c.querySelector('.x').onclick = closeCard; c.querySelector('.go').onclick = () => answer(pl);
+  openPl = pl; const sd = pl.sd, L = lectureNow(), c = $('card'), a = sd.anticipation, g = ST.guess[sd.id];
+  const rows = topicKeys(sd).map(ci => { const n = questionsOf(sd, ci).length, d = answeredIn(sd, ci), st = ci >= L ? 'pencil' : d === n ? 'colour' : 'ink';
+    return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}${st === 'colour' ? `<small>${esc(sd.topics[ci].know)}</small>` : ''}</span><em>${st === 'pencil' ? `after lecture ${ci + 1}` : st === 'colour' ? 'complete' : `${d} of ${n}`}</em></li>`; }).join('');
+  const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
+  const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${esc(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${esc(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
+  const open = openQuestions(sd);
+  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub">${esc(sd.title)} · <span class="eq">${esc(sd.eq)}</span></p>${guess}<ul>${rows}</ul>
+    <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>
+    ${sd.draft ? '<p class="note">The questions for this seed are a draft for the lecturer’s review.</p>' : ''}<p class="note">Drag the plant to replant it.</p>`;
+  c.hidden = false; c.querySelector('.x').onclick = closeCard; c.querySelector('.go').onclick = () => { closeCard(); openQuiz(pl); };
 }
-function closeCard() { $('card').hidden = true; open = null; }
+function closeCard() { $('card').hidden = true; openPl = null; }
+
+// ---- questions, with hints and ladders ----
+let quiz = null;
+function openQuiz(pl) { quiz = { pl, grew: [] }; nextQuestion(); $('quiz').showModal(); }
+$('quiz').addEventListener('close', () => { if (quiz) finishQuiz(); });
+function nextQuestion() {
+  const { pl } = quiz, open = openQuestions(pl.sd); if (!open.length) return finishQuiz();
+  const [ci, q] = open[0], sd = pl.sd, all = questionsOf(sd, ci), k = all.indexOf(q);
+  quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?');
+  const d = $('quiz');
+  let body = '';
+  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${esc(c)}</button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
+  else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${esc(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
+  else body = `<label class="note" for="qtext">Write your reasoning, then compare it with a worked answer.</label><textarea id="qtext" rows="4"></textarea>`;
+  const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${esc(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${esc(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${esc(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';
+  d.innerHTML = `<div class="qhead"><span><b>${esc(sd.latin)}</b> · ${TOPICS[ci]} · real question ${k + 1} of ${all.length}</span><span class="badge">${coinSVG} 1 coin</span><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <h2>${esc(q.prompt)}</h2>${body}<div id="fb" role="status"></div>
+    <div class="row"><button class="link" type="button" data-hint ${q.hint ? '' : 'hidden'}>Show hint</button><button class="btn main" type="button" data-check ${q.kind === 'write' ? '' : 'disabled'}>${q.kind === 'write' ? 'Compare with the worked answer' : 'Check answer'}</button></div>${ladder}`;
+  const check = d.querySelector('[data-check]');
+  d.querySelector('[data-close]').onclick = finishQuiz;
+  d.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (q.kind === 'many') { quiz.pick = quiz.pick.includes(i) ? quiz.pick.filter(x => x !== i) : [...quiz.pick, i]; } else quiz.pick = i;
+    d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', q.kind === 'many' ? quiz.pick.includes(+o.dataset.i) : +o.dataset.i === i)); check.disabled = q.kind === 'many' ? !quiz.pick.length : false; $('fb').innerHTML = '';
+  });
+  d.querySelectorAll('.arrow').forEach(b => b.onclick = () => { const i = +b.dataset.a; quiz.arrows[i] = quiz.arrows[i] === '→' ? '←' : '→'; b.textContent = quiz.arrows[i]; check.disabled = quiz.arrows.includes('?'); $('fb').innerHTML = ''; });
+  const hint = d.querySelector('[data-hint]'); hint.onclick = () => { $('fb').innerHTML = `<div class="hintbox">${esc(q.hint)}</div>`; };
+  const lb = d.querySelector('[data-ladder]'), lad = d.querySelector('.ladder');
+  if (lb) lb.onclick = () => { lad.hidden = !lad.hidden; lb.textContent = lad.hidden ? `Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}` : 'Hide the ladder'; };
+  d.querySelectorAll('.ladder li').forEach(li => { const s = q.ladder[+li.dataset.step], res = li.querySelector('.res');
+    li.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const ok = +b.dataset.j === s.correct; res.hidden = false; res.textContent = ok ? 'Yes.' : 'Not quite: try another.'; res.className = 'res ' + (ok ? 'ok' : 'no'); });
+    const sh = li.querySelector('.show'); if (sh) sh.onclick = () => { res.hidden = false; sh.remove(); }; });
+  check.onclick = () => {
+    if (q.kind === 'write') {
+      $('fb').innerHTML = `<div class="worked"><b>Worked answer.</b> ${esc(q.explain)}</div><p>Did your reasoning reach this?</p><div class="row"><button class="btn" type="button" data-no>Not yet</button><button class="btn main" type="button" data-yes>Yes, I had it</button></div>`;
+      check.hidden = true; $('fb').querySelector('[data-yes]').onclick = () => correct(); $('fb').querySelector('[data-no]').onclick = () => wrong(); return;
+    }
+    const ok = q.kind === 'one' ? quiz.pick === q.correct : q.kind === 'many' ? [...quiz.pick].sort().join() === [...q.correct].sort().join() : quiz.arrows.join('') === q.correct;
+    ok ? correct() : wrong();
+  };
+  function wrong() {
+    $('fb').innerHTML = `<div class="hintbox"><b>Not yet.</b> ${lad ? 'The ladder below breaks it into small steps.' : q.hint ? esc(q.hint) : 'Have another look and try again.'} There is no penalty.</div>`;
+    if (lad && lad.hidden) lb.click(); check.hidden = false;
+  }
+  function correct() {
+    const pl = quiz.pl, i = pl.topics.findIndex(t => t[0] === ci); quiz.grew.push(pl.leafPos && pl.leafPos[i + ':' + answeredIn(sd, ci)]);
+    ST.ans[q.id] = 1; ST.coins++; save(); hud();
+    const more = openQuestions(sd).length, doneTopic = answeredIn(sd, ci) === all.length;
+    $('fb').innerHTML = `<div class="worked ok"><b>Correct · +1 coin${doneTopic ? `. ${TOPICS[ci]} is complete on this plant` : ''}.</b> ${esc(q.explain)}</div><div class="row"><button class="btn" type="button" data-back>Back to the garden</button>${more ? '<button class="btn main" type="button" data-next>Next question</button>' : ''}</div>`;
+    d.querySelectorAll('.choice,.arrow,[data-check],[data-hint]').forEach(b => b.disabled = true); check.hidden = true;
+    $('fb').querySelector('[data-back]').onclick = finishQuiz; const nx = $('fb').querySelector('[data-next]'); if (nx) nx.onclick = nextQuestion;
+  }
+}
+async function finishQuiz() {
+  const d = $('quiz'); if (d.open) d.close(); if (!quiz) return; const { pl, grew } = quiz; quiz = null;
+  if (!grew.length) return; grew.forEach(p => splash(pl, p, pl.C.leafLight)); await swap(pl, 1000);
+  if (allDone(pl)) toast(`${pl.latin} is in bloom.`); else toast(`${pl.latin} grew: ${grew.length} new ${grew.length === 1 ? 'leaf' : 'leaves'}.`);
+}
 function splash(pl, p, col) {
   if (!p) return; const [x, y] = toScene(pl, p), d = document.createElement('div'); d.className = 'splash';
   Object.assign(d.style, { left: x + 'px', top: y + 'px', background: `radial-gradient(circle, ${col} 0, ${col}aa 40%, transparent 70%)` }); inner.append(d); setTimeout(() => d.remove(), 1300);
 }
-async function answer(pl) {
-  const i = pl.topics.findIndex((t, j) => { const s = stateOf(pl, j); return !s.locked && s.d < s.q; }); if (i < 0) return;
-  const p = pl.leafPos[i + ':' + pl.done[i]]; pl.done[i]++; splash(pl, p, pl.C.leafLight); await swap(pl, 900);
-  G.coins++; hud(); const ci = pl.topics[i][0];
-  if (allDone(pl)) toast(`${pl.name} is in bloom.`); else if (stateOf(pl, i).full) toast(`${TOPICS[ci]} is complete on this plant: the stem sets a bud.`); else toast('Correct: the leaf takes its colour. +1 coin');
-  if (open === pl) openCard(pl);
-}
-async function nextLecture() {
-  if (G.lecture >= 10) return; G.lecture++; hud(); closeCard();
-  toast(`Lecture ${G.lecture}: ${TOPICS[G.lecture - 1]}. Its pencil sketches are inked in.`);
-  for (const pl of PLANTS) { await new Promise(r => setTimeout(r, 120)); swap(pl, 1300); }
-}
-async function endSemester() {
-  G.lecture = 10; PLANTS.forEach(pl => pl.done = pl.topics.map(t => t[1])); hud(); closeCard();
-  toast('End of semester: everything learned is in flower.');
-  for (const pl of PLANTS) { await new Promise(r => setTimeout(r, 220)); swap(pl, 1600); }
-}
-function restart() { G.lecture = 6; G.coins = 3; PLANTS.forEach((pl, i) => Object.assign(pl, { done: [...START[i].done], x: START[i].x, y: START[i].y })); PLANTS.forEach(pl => { place(pl); swap(pl, 800); }); hud(); closeCard(); }
-$('next').onclick = nextLecture; $('end').onclick = endSemester; $('reset').onclick = restart;
 
-// ---- replanting: drag a plant; its roots show while it is lifted ----
-const POND = [1330, 760, 190, 74];
+// ---- replanting ----
 function bindDrag(pl) {
   const hit = pl.el.querySelector('.hit'); let d = null, justDragged = false;
-  hit.addEventListener('pointerdown', e => { d = { sx: e.clientX, sy: e.clientY, ox: pl.x, oy: pl.y, moved: false }; hit.setPointerCapture(e.pointerId); });
+  hit.addEventListener('pointerdown', e => { if (planting) return; d = { sx: e.clientX, sy: e.clientY, ox: pl.x, oy: pl.y, moved: false }; hit.setPointerCapture(e.pointerId); });
   hit.addEventListener('pointermove', e => {
     if (!d) return; const dx = (e.clientX - d.sx) / S, dy = (e.clientY - d.sy) / S;
     if (!d.moved) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 7) return; d.moved = true; pl.lifted = true; pl.el.classList.add('lifted'); closeCard(); swap(pl, 180); }
-    pl.x = Math.min(SW - 60, Math.max(60, d.ox + dx)); pl.y = Math.min(SH - 8, Math.max(WALL[1] + 70, d.oy + dy)); place(pl);
+    pl.entry.x = pl.x = Math.min(SW - 60, Math.max(60, d.ox + dx)); pl.entry.y = pl.y = Math.min(SH - 8, Math.max(WALL[1] + 70, d.oy + dy)); place(pl);
   });
   const end = () => {
     if (!d) return; const was = d.moved; d = null; if (!was) return; justDragged = true; setTimeout(() => justDragged = false, 50);
-    const ex = (pl.x - POND[0]) / POND[2], ey = (pl.y - POND[1]) / POND[3], r = Math.hypot(ex, ey); if (r < 1) { pl.x = POND[0] + ex / r * POND[2] * 1.05; pl.y = POND[1] + ey / r * POND[3] * 1.05; }
-    pl.lifted = false; pl.el.classList.remove('lifted'); place(pl); swap(pl, 300); toast(`${pl.name} replanted.`);
+    const ex = (pl.x - POND[0]) / POND[2], ey = (pl.y - POND[1]) / POND[3], r = Math.hypot(ex, ey); if (r < 1) { pl.entry.x = pl.x = POND[0] + ex / r * POND[2] * 1.05; pl.entry.y = pl.y = POND[1] + ey / r * POND[3] * 1.05; }
+    pl.lifted = false; pl.el.classList.remove('lifted'); place(pl); swap(pl, 300); save(); rest();
   };
   hit.addEventListener('pointerup', end); hit.addEventListener('pointercancel', end);
-  hit.addEventListener('click', () => { if (!justDragged) openCard(pl); });
+  hit.addEventListener('click', () => { if (!justDragged && !planting) openCard(pl); });
 }
 
-// ---- life: wind, butterflies, bees, seeds, petals ----
+// ---- the lecturer's panel ----
+let lecturer = false; try { lecturer = sessionStorage.getItem('odeLecturer') === '1'; } catch (e) { }
+function openLecturer() {
+  const d = $('lect');
+  if (!lecturer) {
+    d.innerHTML = `<h2>Lecturer</h2><form id="passf"><label for="pass">Passcode</label><input id="pass" type="password" autocomplete="off"><p class="note" id="passmsg">This only keeps students from clicking by accident; the passcode is readable in the site’s files.</p><div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn main">Open</button></div></form>`;
+    d.querySelector('[data-close]').onclick = () => d.close();
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); if ($('pass').value === String(COURSE.passcode)) { lecturer = true; try { sessionStorage.setItem('odeLecturer', '1'); } catch (er) { } openLecturer(); } else $('passmsg').textContent = 'That passcode is not right.'; };
+    if (!d.open) d.showModal(); $('pass').focus(); return;
+  }
+  const L = lectureNow();
+  d.innerHTML = `<h2>Lecturer</h2><p>Students see lecture <b>${COURSE.lecture}</b>, set in <code>garden/course.js</code>. To unlock the next topic for everyone, edit that file on GitHub and change the number.</p>
+    <h3>Preview in this browser only</h3><div class="row stepper"><button class="btn" type="button" data-l="-1" aria-label="Previous lecture">−</button><span>Lecture <b>${L}</b>: ${TOPICS[L - 1]}</span><button class="btn" type="button" data-l="1" aria-label="Next lecture">+</button></div>
+    <div class="row wrap"><button class="btn" type="button" data-course ${ST.preview == null ? 'disabled' : ''}>Back to the course lecture</button><button class="btn" type="button" data-coins>Add 10 coins</button><button class="btn" type="button" data-all>Answer everything in this garden</button><button class="btn" type="button" data-reset>Empty this garden</button></div>
+    <div class="row"><button class="btn main" type="button" data-close>Done</button></div>`;
+  d.querySelector('[data-close]').onclick = () => d.close();
+  d.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { ST.preview = Math.min(10, Math.max(1, L + +b.dataset.l)); save(); hud(); redrawAll(); openLecturer(); });
+  d.querySelector('[data-course]').onclick = () => { ST.preview = null; save(); hud(); redrawAll(); openLecturer(); };
+  d.querySelector('[data-coins]').onclick = () => { ST.coins += 10; save(); hud(); toast('10 coins added.'); };
+  d.querySelector('[data-all]').onclick = () => { for (const e of ST.plants) for (const ci of topicKeys(SEED(e.seed))) if (ci < lectureNow()) for (const q of questionsOf(SEED(e.seed), ci)) ST.ans[q.id] = 1; save(); d.close(); redrawAll(1600); toast('Every open question in this garden is answered.'); };
+  d.querySelector('[data-reset]').onclick = () => { if (d.querySelector('[data-reset]').dataset.sure !== '1') { d.querySelector('[data-reset]').dataset.sure = '1'; d.querySelector('[data-reset]').textContent = 'Tap again to empty the garden'; return; } ST = { coins: 3, plants: [], bag: [], ans: {}, guess: {}, preview: ST.preview }; save(); layer.replaceChildren(); hud(); d.close(); rest(); };
+  if (!d.open) d.showModal();
+}
+$('lectbtn').onclick = openLecturer; $('storebtn').onclick = () => shopOpen ? closeStore() : openStore(); $('welcomebtn').onclick = openStore;
+
+// ---- life: still by default; "Animate" brings wind, butterflies and bees ----
 fx.innerHTML = `<g id="ripples">${[0, 1, 2].map(k => `<ellipse cx="${1270 + k * 60}" cy="${748 + k * 10}" rx="6" ry="2" fill="none" stroke="#f4f7f2" stroke-width="1"><animate attributeName="rx" values="4;34" dur="4s" begin="${k * 1.3}s" repeatCount="indefinite"/><animate attributeName="ry" values="1.5;11" dur="4s" begin="${k * 1.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="4s" begin="${k * 1.3}s" repeatCount="indefinite"/></ellipse>`).join('')}</g>`;
 const mk = html => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; fx.append(g); return g; };
-const BF = [['#e39a3b', '#f3c36b'], ['#7ea6d6', '#c3d7ee'], ['#efdc78', '#f8efbe']].map(([a, b]) => ({ g: mk(butterflySVG(a, b)), p: [200 + Math.random() * 1200, 450 + Math.random() * 300], v: [0, 0], t: null, land: 0, ph: Math.random() * 6 }));
+const BF = [['#e39a3b', '#f3c36b'], ['#7ea6d6', '#c3d7ee'], ['#efdc78', '#f8efbe']].map(([a, b]) => ({ g: mk(butterflySVG(a, b)), p: [300 + Math.random() * 1000, 450 + Math.random() * 300], v: [0, 0], t: null, land: 0, ph: Math.random() * 6 }));
 const BEES = [0, 1].map(() => ({ g: mk(beeSVG()), p: [800, 600], v: [0, 0], t: null, land: 0, ph: Math.random() * 6 }));
-const flowerSpots = () => [...PLANTS.flatMap(pl => pl.anchors || []), ...[0, 1, 2, 3, 4, 5].map(k => [1050 + k * 40, 330 + (k % 3) * 18])];
-const pick = (c, flowers) => { const fl = flowerSpots(); c.t = flowers && fl.length && Math.random() < .8 ? fl[Math.floor(Math.random() * fl.length)] : [100 + Math.random() * 1400, 430 + Math.random() * 500]; };
-let parts = [], wind = 0, gustAt = 6, last = performance.now() / 1000;
-function emitSeed(x, y) { parts.push({ kind: 'seed', g: mk(seedSVG()), p: [x, y], v: [0, -8], age: 0, life: 14 + Math.random() * 6, ph: Math.random() * 6 }); }
-function emitPetal(x, y, c) { parts.push({ kind: 'petal', g: mk(petalSVG(c)), p: [x, y], v: [0, 18], age: 0, life: 9, ph: Math.random() * 6 }); }
+const ROSE = [0, 1, 2, 3, 4, 5].map(k => [1050 + k * 40, 330 + (k % 3) * 18]);
+const flowerSpots = () => [...PLANTS().flatMap(pl => pl.anchors || []), ...ROSE];
+const pick = c => { const fl = flowerSpots(); c.t = Math.random() < .8 ? fl[Math.floor(Math.random() * fl.length)] : [100 + Math.random() * 1400, 430 + Math.random() * 500]; };
+let parts = [], wind = 0, gustAt = 6, last = 0, anim = false;
+function emit(kind, x, y, c) { parts.push({ kind, g: mk(kind === 'seed' ? seedSVG() : petalSVG(c)), p: [x, y], age: 0, life: kind === 'seed' ? 14 + Math.random() * 6 : 9, ph: Math.random() * 6 }); }
 function frame(now) {
-  const t = now / 1000, dt = Math.min(.05, t - last); last = t;
+  if (!anim) return; const t = now / 1000, dt = Math.min(.05, t - last); last = t;
   if (t > gustAt) gustAt = t + 10 + Math.random() * 10;
   const gs = gustAt - t, gust = gs > 0 && gs < 4 ? Math.sin((4 - gs) / 4 * Math.PI) : 0; wind = .35 + 1.5 * gust;
-  for (const pl of PLANTS) { const k = pl.form === 'tree' ? .45 : pl.form === 'wild' ? 1.3 : 1; const a = reduce ? 0 : k * (Math.sin(t * 1.1 + pl.phase) * .9 + wind * 1.4 * Math.sin(t * 2.3 + pl.phase * 1.7)); pl.el.querySelector('.sway').style.transform = `rotate(${a.toFixed(3)}deg)`; }
-  if (!reduce) {
-    for (const [list, speed, flap] of [[BF, 70, 16], [BEES, 140, 60]]) for (const c of list) {
-      if (!c.t) pick(c, true);
-      const dx = c.t[0] - c.p[0], dy = c.t[1] - c.p[1], dist = Math.hypot(dx, dy);
-      if (c.land > 0) { c.land -= dt; if (c.land <= 0) pick(c, true); }
-      else if (dist < 8) { c.land = list === BF ? 2 + Math.random() * 4 : .6 + Math.random(); }
-      else { const ws = Math.sin(t * 2 + c.ph) * .9, des = [dx / dist * speed + Math.cos(t * 3 + c.ph) * speed * .5 + wind * 20, dy / dist * speed + ws * speed * .5]; c.v[0] += (des[0] - c.v[0]) * dt * 2.2; c.v[1] += (des[1] - c.v[1]) * dt * 2.2; c.p[0] += c.v[0] * dt; c.p[1] += c.v[1] * dt; }
-      const s = c.land > 0 ? .55 + .2 * Math.sin(t * 2.5 + c.ph) : .2 + .8 * Math.abs(Math.sin(t * flap + c.ph)), ang = c.land > 0 ? -10 : Math.atan2(c.v[1], c.v[0]) * 57.3 + 90;
-      c.g.setAttribute('transform', `translate(${c.p[0].toFixed(1)} ${c.p[1].toFixed(1)}) rotate(${ang.toFixed(1)})`);
-      c.g.querySelectorAll(list === BF ? '.wl,.wr' : '.bw').forEach(w => w.setAttribute('transform', `scale(${list === BF ? s.toFixed(3) : 1} ${list === BF ? 1 : s.toFixed(3)})`));
-    }
-    if (Math.random() < dt * (.5 + wind)) emitSeed(80 + Math.random() * 1440, WALL[1] + 16);
-    const dand = PLANTS.find(p => p.key === 'dand'); if (dand && dand.anchors.length && Math.random() < dt * (1 + 2 * wind)) { const a = dand.anchors[Math.floor(Math.random() * dand.anchors.length)]; emitSeed(a[0], a[1]); }
-    if (Math.random() < dt * .4) emitPetal(1050 + Math.random() * 200, 320 + Math.random() * 60, '#e8aab5');
-    const tree = PLANTS.find(p => p.key === 'tree'); if (tree && tree.anchors.length && Math.random() < dt * (.8 + wind)) { const a = tree.anchors[Math.floor(Math.random() * tree.anchors.length)]; emitPetal(a[0], a[1], '#f1b9b0'); }
-    parts = parts.filter(q => {
-      q.age += dt; if (q.age > q.life || q.p[0] > SW + 20 || q.p[1] > SH + 10) { q.g.remove(); return false; }
-      if (q.kind === 'seed') { q.p[0] += (14 + wind * 55) * dt; q.p[1] += (-6 + Math.sin(t * 1.4 + q.ph) * 14) * dt; }
-      else { q.p[0] += (Math.sin(t * 2 + q.ph) * 22 + wind * 30) * dt; q.p[1] += 26 * dt; }
-      const o = Math.min(1, q.age * 2, (q.life - q.age) / 2);
-      q.g.setAttribute('transform', `translate(${q.p[0].toFixed(1)} ${q.p[1].toFixed(1)}) rotate(${((q.kind === 'seed' ? Math.sin(t + q.ph) * 15 : t * 120 + q.ph * 40) % 360).toFixed(1)})`); q.g.setAttribute('opacity', o.toFixed(2));
-      return true;
-    });
+  for (const pl of PLANTS()) { if (!pl.swayEl || pl.lifted) continue; const k = pl.form === 'tree' ? .45 : pl.form === 'wild' ? 1.3 : 1; pl.swayEl.style.transform = `rotate(${(k * (Math.sin(t * 1.1 + pl.phase) * .9 + wind * 1.4 * Math.sin(t * 2.3 + pl.phase * 1.7))).toFixed(3)}deg)`; }
+  for (const [list, speed, flap] of [[BF, 70, 16], [BEES, 140, 60]]) for (const c of list) {
+    if (!c.t) pick(c); const dx = c.t[0] - c.p[0], dy = c.t[1] - c.p[1], dist = Math.hypot(dx, dy);
+    if (c.land > 0) { c.land -= dt; if (c.land <= 0) pick(c); }
+    else if (dist < 8) c.land = list === BF ? 2 + Math.random() * 4 : .6 + Math.random();
+    else { const des = [dx / dist * speed + Math.cos(t * 3 + c.ph) * speed * .5 + wind * 20, dy / dist * speed + Math.sin(t * 2 + c.ph) * speed * .45]; c.v[0] += (des[0] - c.v[0]) * dt * 2.2; c.v[1] += (des[1] - c.v[1]) * dt * 2.2; c.p[0] += c.v[0] * dt; c.p[1] += c.v[1] * dt; }
+    const s = c.land > 0 ? .55 + .2 * Math.sin(t * 2.5 + c.ph) : .2 + .8 * Math.abs(Math.sin(t * flap + c.ph)), ang = c.land > 0 ? -10 : Math.atan2(c.v[1], c.v[0]) * 57.3 + 90;
+    c.g.setAttribute('transform', `translate(${c.p[0].toFixed(1)} ${c.p[1].toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    c.g.querySelectorAll(list === BF ? '.wl,.wr' : '.bw').forEach(w => w.setAttribute('transform', list === BF ? `scale(${s.toFixed(3)} 1)` : `scale(1 ${s.toFixed(3)})`));
   }
+  if (Math.random() < dt * (.5 + wind)) emit('seed', 80 + Math.random() * 1440, WALL[1] + 16);
+  for (const pl of PLANTS()) { if (!pl.anchors || !pl.anchors.length) continue; const a = pl.anchors[Math.floor(Math.random() * pl.anchors.length)];
+    if (pl.flower === 'terminal' && Math.random() < dt * (1 + 2 * wind)) emit('seed', a[0], a[1]); if (pl.form === 'tree' && Math.random() < dt * (.6 + wind)) emit('petal', a[0], a[1], pl.C.petalLight); }
+  if (Math.random() < dt * .4) emit('petal', 1050 + Math.random() * 200, 320 + Math.random() * 60, '#e8aab5');
+  parts = parts.filter(q => {
+    q.age += dt; if (q.age > q.life || q.p[0] > SW + 20 || q.p[1] > SH + 10) { q.g.remove(); return false; }
+    if (q.kind === 'seed') { q.p[0] += (14 + wind * 55) * dt; q.p[1] += (-6 + Math.sin(t * 1.4 + q.ph) * 14) * dt; } else { q.p[0] += (Math.sin(t * 2 + q.ph) * 22 + wind * 30) * dt; q.p[1] += 26 * dt; }
+    q.g.setAttribute('transform', `translate(${q.p[0].toFixed(1)} ${q.p[1].toFixed(1)}) rotate(${((q.kind === 'seed' ? Math.sin(t + q.ph) * 15 : t * 120 + q.ph * 40) % 360).toFixed(1)})`); q.g.setAttribute('opacity', Math.min(1, q.age * 2, (q.life - q.age) / 2).toFixed(2));
+    return true;
+  });
   requestAnimationFrame(frame);
 }
-PLANTS.forEach(mount); hud(); requestAnimationFrame(frame);
+function rest() {
+  const fl = flowerSpots();
+  BF.forEach((c, i) => { const p = fl.length ? fl[(i * 3 + 1) % fl.length] : ROSE[i]; c.p = [p[0], p[1]]; c.t = null; c.g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${-10 + i * 12})`); c.g.querySelectorAll('.wl,.wr').forEach(w => w.setAttribute('transform', 'scale(.6 1)')); });
+  BEES.forEach(c => c.g.setAttribute('display', 'none')); parts.forEach(q => q.g.remove()); parts = [];
+  PLANTS().forEach(pl => { if (pl.swayEl) pl.swayEl.style.transform = ''; });
+}
+function setAnim(on) {
+  anim = on && !reduce; const b = $('anim'); b.setAttribute('aria-pressed', anim); b.textContent = anim ? 'Pause' : 'Animate';
+  sceneEl.classList.toggle('still', !anim); anim ? fx.unpauseAnimations() : fx.pauseAnimations();
+  if (anim) { BEES.forEach(c => c.g.removeAttribute('display')); last = performance.now() / 1000; requestAnimationFrame(frame); } else rest();
+}
+$('anim').onclick = () => setAnim(!anim);
+// a plant whose seed no longer exists is dropped rather than breaking the garden
+ST.plants = ST.plants.filter(p => SEED(p.seed)); ST.bag = ST.bag.filter(id => SEED(id));
+hud(); paintBackdrop().then(async () => { for (const e of ST.plants) await mount(e); setAnim(false); hud(); });
+
+// ---------------- the seed store: a shop with wooden shelves ----------------
+// Each shelf holds one kind of seed; each seed is a paper packet with its flower painted on the front.
+// Pictures are painted once into canvases (textures become CSS backgrounds), like the garden.
+const SHOP_K = () => Math.min(2, window.devicePixelRatio || 1);
+const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins' };
+
+function grainSVG(L, T, key, base, dark, opts = {}) {
+  // wood seen along its length L (grain runs along x), thickness T
+  const r = rng(key), boards = opts.boards || 1; let s = `<rect width="${L}" height="${T}" fill="${base}"/><rect width="${L}" height="${T}" fill="${base}" filter="url(#wash)"/>`;
+  const bw = T / boards;
+  for (let b = 0; b < boards; b++) {
+    const y0 = b * bw, tone = mix(base, b % 2 ? dark : '#f2dcb4', .06 + r() * .1);
+    s += `<rect y="${f(y0)}" width="${L}" height="${f(bw)}" fill="${tone}" opacity=".7" filter="url(#wash)"/>`;
+    const n = Math.max(3, Math.round(bw / 5));
+    for (let k = 0; k < n; k++) {
+      let y = y0 + (k + .3 + r() * .4) * bw / n, d = `M-10 ${f(y)}`; const amp = 1 + r() * 3, ph = r() * 6;
+      for (let x = 0; x <= L + 20; x += 40) d += `L${x} ${f(y + Math.sin(x / (90 + r() * 30) + ph) * amp)}`;
+      s += `<path d="${d}" fill="none" stroke="${dark}" stroke-width="${f(.5 + r() * 1.1)}" opacity="${f(.18 + r() * .3)}"/>`;
+    }
+    for (let k = 0; k < L / 500; k++) { // a knot or two
+      const x = r() * L, y = y0 + bw * (.25 + r() * .5);
+      for (let j = 1; j <= 3; j++) s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(j * 5 + 4)}" ry="${f(j * 1.6 + 1)}" fill="none" stroke="${dark}" stroke-width=".8" opacity="${f(.5 - j * .1)}"/>`;
+    }
+    if (b) s += `<path d="M0 ${f(y0)}H${L}" stroke="#2a1a0c" stroke-width="1.6" opacity=".55"/>`;
+  }
+  return s;
+}
+function woodSVG(w, h, key, base, dark, opts = {}) {
+  const vertical = !!opts.vertical, L = vertical ? h : w, T = vertical ? w : h;
+  const body = grainSVG(L, T, key, base, dark, opts);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${DEFS2}${vertical ? `<g transform="translate(${w} 0) rotate(90)">${body}</g>` : body}${opts.extra || ''}</svg>`;
+}
+const plankSVG = () => woodSVG(1200, 44, 'plank', '#a8774a', '#5b3a1e', { extra: `<rect width="1200" height="11" fill="#e8c99a" opacity=".35"/><path d="M0 11H1200" stroke="#3a2412" stroke-width="1.2" opacity=".6"/><rect y="38" width="1200" height="6" fill="#2a1a0c" opacity=".28"/>` });
+const backSVG = () => woodSVG(1200, 1400, 'back', '#7a5534', '#3e2814', { vertical: true, boards: 9 });
+const postSVG = () => woodSVG(40, 1400, 'post', '#8e6139', '#47290f', { vertical: true, extra: `<rect width="6" height="1400" fill="#f0d3a4" opacity=".25"/><rect x="33" width="7" height="1400" fill="#1d1208" opacity=".35"/>` });
+const crownSVG = () => woodSVG(1200, 54, 'crown', '#8e6139', '#47290f', { extra: `<rect y="0" width="1200" height="9" fill="#f0d3a4" opacity=".3"/><path d="M0 30H1200M0 36H1200" stroke="#2a1a0c" stroke-width="1" opacity=".5"/><rect y="46" width="1200" height="8" fill="#1d1208" opacity=".4"/>` });
+const counterSVG = () => woodSVG(1200, 150, 'counter', '#94663c', '#4b2c12', { boards: 4, extra: `<rect width="1200" height="16" fill="#f0d3a4" opacity=".3"/><path d="M0 16H1200" stroke="#2a1a0c" stroke-width="1.4" opacity=".6"/>` });
+function wallSVG() {
+  const r = rng('wall'); let s = `<rect width="1600" height="1000" fill="#e6dbc0"/>`;
+  for (let k = 0; k < 26; k++) s += `<ellipse cx="${f(r() * 1600)}" cy="${f(r() * 1000)}" rx="${f(120 + r() * 260)}" ry="${f(60 + r() * 140)}" fill="${r() < .5 ? '#d8c9a4' : '#efe6d0'}" opacity="${f(.25 + r() * .3)}" filter="url(#wash)"/>`;
+  s += `<rect y="0" width="1600" height="1000" fill="url(#wv)"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">${DEFS2}<radialGradient id="wv" cx=".5" cy=".35" r=".8"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#4a3418" stop-opacity=".25"/></radialGradient>${s}</svg>`;
+}
+function signSVG() {
+  let chain = x => { let s = ''; for (let y = 4; y < 58; y += 11) s += `<ellipse cx="${x}" cy="${y}" rx="${y % 22 < 11 ? 3.2 : 1.4}" ry="6" fill="none" stroke="#3a3328" stroke-width="1.8"/>`; return s; };
+  const body = grainSVG(520, 104, 'sign', '#5e3f24', '#2a1a0a');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170">${DEFS2}${chain(96)}${chain(464)}<g transform="translate(20 58)"><clipPath id="sc"><rect width="520" height="104" rx="14"/></clipPath><g clip-path="url(#sc)">${body}</g><rect x="0" y="0" width="520" height="104" rx="14" fill="none" stroke="#24160a" stroke-width="2" filter="url(#ink)"/><rect x="10" y="10" width="500" height="84" rx="9" fill="none" stroke="#d2ad57" stroke-width="2" opacity=".85"/><rect x="15" y="15" width="490" height="74" rx="6" fill="none" stroke="#d2ad57" stroke-width=".8" opacity=".7"/></g><circle cx="96" cy="66" r="4" fill="#3a3328"/><circle cx="464" cy="66" r="4" fill="#3a3328"/></svg>`;
+}
+
+// the front of a seed packet; exam packets are a little larger
+const PACKET = { wild: [150, 210], shrub: [150, 210], tree: [164, 228] };
+function packetSVG(sd) {
+  const [W, H] = PACKET[sd.form], C = sd.C, r = rng(sd.id + 'packet');
+  const paper = mix('#f4ead0', C.petalLight, .32), j = () => f((r() - .5) * 1.6);
+  const cx = W / 2, cy = H * .47, rx = W * .33, ry = H * .225;
+  const body = `M4 ${18 + +j()} L${W / 2} ${17 + +j()} L${W - 4} ${18 + +j()} L${W - 4 + +j()} ${H - 4} L${W / 2} ${H - 3 + +j()} L${4 + +j()} ${H - 4}Z`;
+  const leafP = (x, y, a, s, c) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${a}) scale(${s})" d="M0 0C6 -8 18 -10 28 -4C18 2 8 4 0 0Z" fill="${c}" stroke="${INK}" stroke-width=".5" filter="url(#wash)"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${DEFS2}
+  <path d="M8 6 L${W - 8} 6 L${W - 4} 19 L4 19Z" fill="${mix(paper, '#a88d60', .35)}" stroke="${INK}" stroke-width=".7" filter="url(#ink)"/>
+  <path d="${body}" fill="${paper}" filter="url(#wash)"/><path d="${body}" fill="none" stroke="${INK}" stroke-width=".8" filter="url(#ink)"/>
+  <path d="M5 20H${W - 5}" stroke="#7a6542" stroke-width=".8" opacity=".5"/>
+  <rect x="11" y="27" width="${W - 22}" height="${H - 37}" fill="none" stroke="${C.petalDeep}" stroke-width="1" opacity=".75"/>
+  <rect x="14.5" y="30.5" width="${W - 29}" height="${H - 44}" fill="none" stroke="${C.petalDeep}" stroke-width=".45" opacity=".6"/>
+  <ellipse cx="${cx}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${mix(paper, C.petalLight, .7)}" filter="url(#wash)"/>
+  <ellipse cx="${cx}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${INK}" stroke-width=".6" opacity=".7" filter="url(#ink)"/>
+  ${leafP(cx - rx * .55, cy + ry * .86, 160, .95, C.leafLight)}${leafP(cx + rx * .55, cy + ry * .86, 20, .95, C.leafDark)}
+  <g transform="translate(${cx} ${f(cy - 2)})">${FLOWERS[sd.flower](rx * .86, C, rng(sd.id + 'thumb'))}</g>
+  <path d="M${W - 30} ${H - 5}L${W - 5} ${H - 30}" stroke="#7a6542" stroke-width=".5" opacity=".35"/></svg>`;
+}
+
+const shopCache = {};
+async function shopTex(name, fn, w, h, fmt = 'image/png') {
+  if (!shopCache[name]) shopCache[name] = raster(fn(), w, h, [], SHOP_K()).then(c => c.toDataURL(fmt, .9));
+  return shopCache[name];
+}
+async function packetCanvas(sd) {
+  const [W, H] = PACKET[sd.form];
+  if (!shopCache['pk' + sd.id]) shopCache['pk' + sd.id] = raster(packetSVG(sd), W, H, [], SHOP_K());
+  return cloneCanvas(await shopCache['pk' + sd.id]);
+}
+
+const seedQs = sd => Object.values(sd.topics).reduce((a, t) => a + t.questions.length, 0);
+const coins = n => `${n} ${n === 1 ? 'coin' : 'coins'}`;
+function packetHTML(sd, i) {
+  const owned = ST.plants.some(p => p.seed === sd.id), bagged = ST.bag.includes(sd.id), poor = ST.coins < sd.price;
+  const [W, H] = PACKET[sd.form], tilt = ((rng(sd.id + 'tilt')() - .5) * 4).toFixed(1);
+  const stamp = owned ? '<span class="stamp">Planted</span>' : bagged ? '<span class="stamp">In your bag</span>' : '';
+  const label = owned ? 'already in your garden' : bagged ? 'in your bag' : `${coins(sd.price)}${poor ? ', not enough coins yet' : ''}`;
+  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${tilt}deg">
+    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.title)}: ${label}">
+      <span class="art" data-art="${sd.id}"></span>
+      <span class="pk-latin${sd.latin.length > 18 ? ' sm' : ''}">${esc(sd.latin)}</span>
+      <span class="pk-foot"><span class="pk-title${sd.title.length > 21 ? ' sm' : ''}">${esc(sd.title)}</span><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${esc(sd.eq)}</span></span>
+      ${sd.shelf === 'exam' ? '<span class="seal">Exam</span>' : ''}${stamp}
+    </button>
+    <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
+  </div>`;
+}
+function shopHTML() {
+  const shelves = SHELVES.map(([sh, name]) => {
+    const list = SEEDS.filter(s => s.shelf === sh); if (!list.length) return '';
+    return `<section class="shelf" aria-label="${name}"><div class="row">${list.map(packetHTML).join('')}</div><div class="plank"><span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span></div></section>`;
+  }).join('');
+  const bag = ST.bag.length
+    ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(SEED(id).latin)}</i></button></div>`).join('')}</div>`
+    : `<p class="slip">Click a packet to read its back. Seeds you buy go straight to your garden to be planted.</p>`;
+  return `<div class="sign"><span>The Seed Store</span></div>
+  <p class="shoplede">Every packet is an equation from the course. Real questions in your garden earn the coins.</p>
+  <div class="cabinet"><div class="crown"></div>${shelves}</div>
+  <div class="counter"><div class="ctop"></div><div class="cfront"><h2>Your bag</h2>${bag}</div></div>
+  <p class="shopback"><button class="btn" type="button" data-leave>Back to my garden</button></p>`;
+}
+
+let shopOpen = false;
+async function openStore() {
+  const shop = $('shop'); shopOpen = true; closeCard();
+  shop.innerHTML = shopHTML(); shop.hidden = false; document.body.classList.add('in-shop');
+  document.querySelector('header h1').textContent = 'The seed store'; $('storebtn').textContent = 'Back to my garden';
+  window.scrollTo(0, 0);
+  shop.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => openPacket(b.dataset.seed));
+  shop.querySelectorAll('[data-plant]').forEach(b => b.onclick = () => { closeStore(); startPlanting(b.dataset.plant); });
+  shop.querySelector('[data-leave]').onclick = closeStore;
+  // paint: textures first (they set the mood), then every packet
+  const [wall, plank, back, post, crown, counter, sign] = await Promise.all([
+    shopTex('wall', wallSVG, 1600, 1000, 'image/jpeg'), shopTex('plank', plankSVG, 1200, 44), shopTex('back', backSVG, 1200, 1400, 'image/jpeg'),
+    shopTex('post', postSVG, 40, 1400), shopTex('crown', crownSVG, 1200, 54), shopTex('counter', counterSVG, 1200, 150, 'image/jpeg'), shopTex('sign', signSVG, 560, 170)]);
+  const st = shop.style;
+  st.setProperty('--wall', `url(${wall})`); st.setProperty('--plank', `url(${plank})`); st.setProperty('--back', `url(${back})`);
+  st.setProperty('--post', `url(${post})`); st.setProperty('--crown', `url(${crown})`); st.setProperty('--counter', `url(${counter})`); st.setProperty('--sign', `url(${sign})`);
+  shop.classList.add('painted');
+  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(await packetCanvas(SEED(el.dataset.art))); }
+}
+function closeStore() {
+  if (!shopOpen) return; shopOpen = false;
+  if ($('packet').open) $('packet').close();
+  $('shop').hidden = true; document.body.classList.remove('in-shop');
+  document.querySelector('header h1').textContent = 'My garden'; $('storebtn').textContent = 'Seed store';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && shopOpen && !document.querySelector('dialog[open]')) closeStore(); });
+
+// the back of the packet: what the seed is, how it grows, and the price
+async function openPacket(id) {
+  const sd = SEED(id), d = $('packet'), L = lectureNow();
+  const owned = ST.plants.some(p => p.seed === id), bagged = ST.bag.includes(id), poor = ST.coins < sd.price;
+  const ks = topicKeys(sd), openNow = ks.filter(ci => ci < L), qNow = openNow.reduce((a, ci) => a + questionsOf(sd, ci).length, 0);
+  const later = ks.filter(ci => ci >= L);
+  const action = owned ? `<p class="have">This seed is already growing in your garden.</p>`
+    : bagged ? `<button class="btn main" type="button" data-plant>Plant it now</button>`
+    : poor ? `<p class="have">You need ${coins(sd.price - ST.coins)} more. Answer real questions in your garden to earn them.</p><button class="btn" type="button" disabled>Buy · ${coins(sd.price)}</button>`
+    : `<button class="btn main" type="button" data-buy>Buy · ${coins(sd.price)}</button>`;
+  d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
+  d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
+  <div class="pback"><div class="pfront" data-big></div><div>
+    <p class="kicker">${esc(sd.title)}${sd.shelf === 'exam' ? ' · from an exam' : ''}</p>
+    <h2>${esc(sd.latin)}</h2><p class="eq big">${esc(sd.eq)}</p>
+    <p class="meaning">${esc(sd.meaning || '')}</p>
+    <dl class="sow">
+      <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>
+      <dt>Questions</dt><dd>${seedQs(sd)} real questions over ${ks.length} topics${qNow ? `; ${qNow} can be answered now` : ''}</dd>
+      ${later.length ? `<dt>Opens later</dt><dd>${later.map(ci => esc(TOPICS[ci])).join(', ')}</dd>` : ''}
+      <dt>Flowers</dt><dd>when every topic on it is answered</dd>
+    </dl>
+    <div class="row">${action}</div></div></div>`;
+  if (!d.open) d.showModal();
+  d.querySelector('[data-close]').onclick = () => d.close();
+  const b = d.querySelector('[data-buy]'); if (b) b.onclick = () => { d.close(); buy(id); };
+  const p = d.querySelector('[data-plant]'); if (p) p.onclick = () => { d.close(); closeStore(); startPlanting(id); };
+  const [W, H] = PACKET[sd.form];
+  if (!shopCache['big' + id]) shopCache['big' + id] = raster(packetSVG(sd), W, H, [], 3);
+  const big = cloneCanvas(await shopCache['big' + id]); big.style.width = '100%'; big.style.height = 'auto'; d.querySelector('[data-big]').replaceChildren(big);
+}
+function buy(id) {
+  const sd = SEED(id); if (ST.coins < sd.price) return;
+  ST.coins -= sd.price; ST.bag.push(id); save(); hud(); closeStore(); startPlanting(id);
+}
 
 }
 </script>

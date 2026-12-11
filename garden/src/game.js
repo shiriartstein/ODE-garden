@@ -1,0 +1,289 @@
+// ---------------- ODE Garden: the playable garden ----------------
+const SEEDS = window.SEEDS || [], COURSE = window.COURSE || { lecture: 6, passcode: 'pendulum' };
+const SEED = id => SEEDS.find(s => s.id === id);
+const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams']];
+const FORM_NAME = { wild: 'wildflower', shrub: 'shrub', tree: 'tree' }, SCALE = { wild: .5, shrub: .52, tree: .7 };
+const KEY = 'odeGarden2';
+const coinSVG = '<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg>';
+const PL = new WeakMap(); // drawing state per planted entry; never saved
+let ST = { coins: 3, plants: [], bag: [], ans: {}, guess: {}, preview: null };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.plants)) ST = { ...ST, ...s }; } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
+const lectureNow = () => ST.preview ?? COURSE.lecture;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id), sceneEl = $('scene'), inner = $('inner'), layer = $('plants'), fx = $('fx');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S = 1;
+const fit = () => { S = sceneEl.clientWidth / SW; inner.style.transform = `scale(${S})`; sceneEl.style.height = SH * S + 'px'; };
+const sceneObs = new ResizeObserver(fit); sceneObs.observe(sceneEl);
+const url = svg => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+const RES = () => Math.min(2, Math.max(.6, S * (window.devicePixelRatio || 1)));
+async function raster(svg, w, h, layers = [], k = RES()) {
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const ctx = c.getContext('2d');
+  for (const [src, op] of [[svg, 'source-over'], ...layers]) { const img = new Image(), u = url(src); img.src = u; try { await img.decode(); } catch (e) { await new Promise(r => { img.onload = r; img.onerror = r; }); } ctx.globalCompositeOperation = op; ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); }
+  c.style.width = w + 'px'; c.style.height = h + 'px'; return c;
+}
+async function paintBackdrop() {
+  const bg = await raster(gardenSVG(), SW, SH, [[paperSVG(), 'multiply']]); bg.id = 'ground'; $('ground').replaceWith(bg);
+  const sky = await raster(skySVG(), SW, 420); sky.id = 'sky'; $('sky').replaceWith(sky);
+  const cl = document.querySelectorAll('.cloud'); for (let i = 0; i < cl.length; i++) { const c = await raster(cloudSVG(i), 300, 110); c.className = 'cloud'; c.setAttribute('style', cl[i].getAttribute('style')); c.style.height = 'auto'; cl[i].replaceWith(c); }
+}
+
+// ---- seeds, questions, progress ----
+const topicKeys = sd => Object.keys(sd.topics).map(Number).sort((a, b) => a - b);
+const questionsOf = (sd, ci) => sd.topics[ci].questions;
+const answeredIn = (sd, ci) => questionsOf(sd, ci).filter(q => ST.ans[q.id]).length;
+function openQuestions(sd) { const L = lectureNow(), out = []; for (const ci of topicKeys(sd)) if (ci < L) for (const q of questionsOf(sd, ci)) if (!ST.ans[q.id]) out.push([ci, q]); return out; }
+const guessRevealed = sd => { const ci = sd.anticipation.revealTopic, t = sd.topics[ci]; return !!t && ci < lectureNow() && answeredIn(sd, ci) === t.questions.length; };
+function model(entry) {
+  const sd = SEED(entry.seed), ks = topicKeys(sd);
+  let pl = PL.get(entry); if (!pl) { pl = {}; PL.set(entry, pl); }
+  return Object.assign(pl, { ...sd, key: sd.id, x: entry.x, y: entry.y, s: SCALE[sd.form], topics: ks.map(ci => [ci, questionsOf(sd, ci).length]), done: ks.map(ci => answeredIn(sd, ci)), entry, sd });
+}
+const PLANTS = () => ST.plants.map(e => PL.get(e)).filter(p => p && p.el);
+
+// ---- drawing and placing plants ----
+const baseY = pl => pl.form === 'tree' ? 780 : 700;
+const toScene = (pl, p) => [pl.x + (p[0] - 320) * pl.s, pl.y + (p[1] - baseY(pl)) * pl.s];
+function place(pl) {
+  const w = 640 * pl.s, h = 840 * pl.s, b = baseY(pl) * pl.s, e = pl.el, top = pl.form === 'tree' ? .12 : .3;
+  Object.assign(e.style, { left: pl.x - 320 * pl.s + 'px', top: pl.y - b + 'px', width: w + 'px', height: h + 'px', zIndex: Math.round(pl.y) });
+  pl.swayEl.style.transformOrigin = `${320 * pl.s}px ${b}px`;
+  Object.assign(pl.el.querySelector('.hit').style, { left: w * .22 + 'px', top: h * top + 'px', width: w * .56 + 'px', height: b - h * top + 'px' });
+}
+function swap(pl, ms = 600) {
+  G.lecture = lectureNow(); model(pl.entry);
+  const r = plantSVG(pl, { roots: pl.lifted }); pl.anchors = r.anchors.map(a => toScene(pl, a)); pl.leafPos = r.leaves;
+  const job = (pl.job || 0) + 1; pl.job = job;
+  return raster(r.svg, 640 * pl.s, 840 * pl.s).then(c => new Promise(res => {
+    if (pl.job !== job) return res();
+    c.className = 'pimg'; c.style.opacity = ms ? 0 : 1; pl.imgs.append(c);
+    requestAnimationFrame(() => { c.style.transition = `opacity ${ms}ms ease`; c.style.opacity = 1; });
+    // only the newest drawing clears the older ones; a superseded one leaves the cleanup to it
+    setTimeout(() => { if (pl.job === job) [...pl.imgs.children].forEach(o => { if (o !== c) o.remove(); }); res(); }, ms + 40);
+  }));
+}
+function mount(entry) {
+  const pl = model(entry); pl.el = document.createElement('div'); pl.el.className = 'plant';
+  pl.el.innerHTML = `<div class="sway"><div class="imgs"></div></div><button class="hit" type="button" aria-label="${esc(pl.latin)}: open its card, or drag to replant"></button>`;
+  layer.append(pl.el); pl.imgs = pl.el.querySelector('.imgs'); pl.swayEl = pl.el.querySelector('.sway'); pl.phase = Math.random() * 6;
+  place(pl); bindDrag(pl); return swap(pl, 0);
+}
+const redrawAll = (ms = 1200) => PLANTS().reduce((p, pl, i) => p.then(() => new Promise(r => setTimeout(r, 90))).then(() => { swap(pl, ms); }), Promise.resolve());
+
+// ---- header, toasts, welcome ----
+function hud() {
+  const L = lectureNow();
+  $('lecture').textContent = (L >= 10 ? 'All ten topics have been taught' : `Taught so far: ${L} of 10 topics. Latest: ${TOPICS[L - 1]}`) + (ST.preview != null ? ' (lecturer preview)' : '');
+  $('coins').textContent = ST.coins;
+  $('welcome').hidden = ST.plants.length > 0 || ST.bag.length > 0 || planting;
+}
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+
+const cloneCanvas = c => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.style.width = c.style.width; n.style.height = c.style.height; n.getContext('2d').drawImage(c, 0, 0); return n; };
+
+// ---- planting: choose a spot, then a sealed guess ----
+const POND = [1330, 760, 190, 74];
+let planting = null;
+function startPlanting(id) { planting = id; sceneEl.classList.add('planting'); $('plantbar').hidden = false; $('plantwhat').textContent = SEED(id).latin; hud(); closeCard(); }
+function stopPlanting() { planting = null; sceneEl.classList.remove('planting'); $('plantbar').hidden = true; hud(); }
+$('plantcancel').onclick = () => { stopPlanting(); toast('The seed stays in your bag. Plant it from the seed store.'); };
+$('zone').addEventListener('click', e => {
+  if (!planting) return; const r = inner.getBoundingClientRect(), x = (e.clientX - r.left) / S, y = (e.clientY - r.top) / S;
+  if (y < WALL[1] + 70) return toast('Plant on the lawn, below the border.');
+  if (((x - POND[0]) / POND[2]) ** 2 + ((y - POND[1]) / POND[3]) ** 2 < 1.1) return toast('Not in the pond.');
+  if (ST.plants.some(p => Math.hypot(p.x - x, p.y - y) < 50)) return toast('Too close to another plant. Choose another spot.');
+  askGuess(planting, x, y);
+});
+function askGuess(id, x, y) {
+  const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
+  d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${esc(sd.eq)}</p><p>${esc(a.prompt)}</p>
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCD'[i]}</span>${esc(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${esc(topic)} on this plant. There is no penalty for being wrong.</p>
+    <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
+  let pick = null; const go = d.querySelector('[data-go]');
+  d.querySelectorAll('.choice').forEach(b => b.onclick = () => { pick = +b.dataset.i; d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', o === b)); go.disabled = false; });
+  const ta = d.querySelector('textarea'); if (ta) ta.oninput = () => { go.disabled = !ta.value.trim(); };
+  d.querySelector('[data-cancel]').onclick = () => d.close();
+  go.onclick = async () => {
+    ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
+    ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); d.close(); stopPlanting();
+    await mount(entry); toast(`${sd.latin} is planted. Open it to answer its first question.`); hud(); rest();
+  };
+  d.showModal();
+}
+
+// ---- the plant card ----
+let openPl = null;
+const leafIcon = st => `<svg viewBox="0 0 30 16" width="26" height="14" aria-hidden="true"><path d="M2 8Q14 0 28 8Q14 16 2 8Z" fill="${st === 'colour' ? '#8c9a5c' : 'none'}" stroke="${st === 'pencil' ? '#b3ada0' : INK}" stroke-width="1.2" ${st === 'pencil' ? 'stroke-dasharray="2 2"' : ''}/></svg>`;
+function openCard(pl) {
+  openPl = pl; const sd = pl.sd, L = lectureNow(), c = $('card'), a = sd.anticipation, g = ST.guess[sd.id];
+  const rows = topicKeys(sd).map(ci => { const n = questionsOf(sd, ci).length, d = answeredIn(sd, ci), st = ci >= L ? 'pencil' : d === n ? 'colour' : 'ink';
+    return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}${st === 'colour' ? `<small>${esc(sd.topics[ci].know)}</small>` : ''}</span><em>${st === 'pencil' ? `after lecture ${ci + 1}` : st === 'colour' ? 'complete' : `${d} of ${n}`}</em></li>`; }).join('');
+  const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
+  const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${esc(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${esc(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
+  const open = openQuestions(sd);
+  c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${esc(sd.latin)}</h2><p class="sub">${esc(sd.title)} · <span class="eq">${esc(sd.eq)}</span></p>${guess}<ul>${rows}</ul>
+    <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>
+    ${sd.draft ? '<p class="note">The questions for this seed are a draft for the lecturer’s review.</p>' : ''}<p class="note">Drag the plant to replant it.</p>`;
+  c.hidden = false; c.querySelector('.x').onclick = closeCard; c.querySelector('.go').onclick = () => { closeCard(); openQuiz(pl); };
+}
+function closeCard() { $('card').hidden = true; openPl = null; }
+
+// ---- questions, with hints and ladders ----
+let quiz = null;
+function openQuiz(pl) { quiz = { pl, grew: [] }; nextQuestion(); $('quiz').showModal(); }
+$('quiz').addEventListener('close', () => { if (quiz) finishQuiz(); });
+function nextQuestion() {
+  const { pl } = quiz, open = openQuestions(pl.sd); if (!open.length) return finishQuiz();
+  const [ci, q] = open[0], sd = pl.sd, all = questionsOf(sd, ci), k = all.indexOf(q);
+  quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?');
+  const d = $('quiz');
+  let body = '';
+  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${esc(c)}</button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
+  else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${esc(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
+  else body = `<label class="note" for="qtext">Write your reasoning, then compare it with a worked answer.</label><textarea id="qtext" rows="4"></textarea>`;
+  const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${esc(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${esc(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${esc(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';
+  d.innerHTML = `<div class="qhead"><span><b>${esc(sd.latin)}</b> · ${TOPICS[ci]} · real question ${k + 1} of ${all.length}</span><span class="badge">${coinSVG} 1 coin</span><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <h2>${esc(q.prompt)}</h2>${body}<div id="fb" role="status"></div>
+    <div class="row"><button class="link" type="button" data-hint ${q.hint ? '' : 'hidden'}>Show hint</button><button class="btn main" type="button" data-check ${q.kind === 'write' ? '' : 'disabled'}>${q.kind === 'write' ? 'Compare with the worked answer' : 'Check answer'}</button></div>${ladder}`;
+  const check = d.querySelector('[data-check]');
+  d.querySelector('[data-close]').onclick = finishQuiz;
+  d.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (q.kind === 'many') { quiz.pick = quiz.pick.includes(i) ? quiz.pick.filter(x => x !== i) : [...quiz.pick, i]; } else quiz.pick = i;
+    d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', q.kind === 'many' ? quiz.pick.includes(+o.dataset.i) : +o.dataset.i === i)); check.disabled = q.kind === 'many' ? !quiz.pick.length : false; $('fb').innerHTML = '';
+  });
+  d.querySelectorAll('.arrow').forEach(b => b.onclick = () => { const i = +b.dataset.a; quiz.arrows[i] = quiz.arrows[i] === '→' ? '←' : '→'; b.textContent = quiz.arrows[i]; check.disabled = quiz.arrows.includes('?'); $('fb').innerHTML = ''; });
+  const hint = d.querySelector('[data-hint]'); hint.onclick = () => { $('fb').innerHTML = `<div class="hintbox">${esc(q.hint)}</div>`; };
+  const lb = d.querySelector('[data-ladder]'), lad = d.querySelector('.ladder');
+  if (lb) lb.onclick = () => { lad.hidden = !lad.hidden; lb.textContent = lad.hidden ? `Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}` : 'Hide the ladder'; };
+  d.querySelectorAll('.ladder li').forEach(li => { const s = q.ladder[+li.dataset.step], res = li.querySelector('.res');
+    li.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const ok = +b.dataset.j === s.correct; res.hidden = false; res.textContent = ok ? 'Yes.' : 'Not quite: try another.'; res.className = 'res ' + (ok ? 'ok' : 'no'); });
+    const sh = li.querySelector('.show'); if (sh) sh.onclick = () => { res.hidden = false; sh.remove(); }; });
+  check.onclick = () => {
+    if (q.kind === 'write') {
+      $('fb').innerHTML = `<div class="worked"><b>Worked answer.</b> ${esc(q.explain)}</div><p>Did your reasoning reach this?</p><div class="row"><button class="btn" type="button" data-no>Not yet</button><button class="btn main" type="button" data-yes>Yes, I had it</button></div>`;
+      check.hidden = true; $('fb').querySelector('[data-yes]').onclick = () => correct(); $('fb').querySelector('[data-no]').onclick = () => wrong(); return;
+    }
+    const ok = q.kind === 'one' ? quiz.pick === q.correct : q.kind === 'many' ? [...quiz.pick].sort().join() === [...q.correct].sort().join() : quiz.arrows.join('') === q.correct;
+    ok ? correct() : wrong();
+  };
+  function wrong() {
+    $('fb').innerHTML = `<div class="hintbox"><b>Not yet.</b> ${lad ? 'The ladder below breaks it into small steps.' : q.hint ? esc(q.hint) : 'Have another look and try again.'} There is no penalty.</div>`;
+    if (lad && lad.hidden) lb.click(); check.hidden = false;
+  }
+  function correct() {
+    const pl = quiz.pl, i = pl.topics.findIndex(t => t[0] === ci); quiz.grew.push(pl.leafPos && pl.leafPos[i + ':' + answeredIn(sd, ci)]);
+    ST.ans[q.id] = 1; ST.coins++; save(); hud();
+    const more = openQuestions(sd).length, doneTopic = answeredIn(sd, ci) === all.length;
+    $('fb').innerHTML = `<div class="worked ok"><b>Correct · +1 coin${doneTopic ? `. ${TOPICS[ci]} is complete on this plant` : ''}.</b> ${esc(q.explain)}</div><div class="row"><button class="btn" type="button" data-back>Back to the garden</button>${more ? '<button class="btn main" type="button" data-next>Next question</button>' : ''}</div>`;
+    d.querySelectorAll('.choice,.arrow,[data-check],[data-hint]').forEach(b => b.disabled = true); check.hidden = true;
+    $('fb').querySelector('[data-back]').onclick = finishQuiz; const nx = $('fb').querySelector('[data-next]'); if (nx) nx.onclick = nextQuestion;
+  }
+}
+async function finishQuiz() {
+  const d = $('quiz'); if (d.open) d.close(); if (!quiz) return; const { pl, grew } = quiz; quiz = null;
+  if (!grew.length) return; grew.forEach(p => splash(pl, p, pl.C.leafLight)); await swap(pl, 1000);
+  if (allDone(pl)) toast(`${pl.latin} is in bloom.`); else toast(`${pl.latin} grew: ${grew.length} new ${grew.length === 1 ? 'leaf' : 'leaves'}.`);
+}
+function splash(pl, p, col) {
+  if (!p) return; const [x, y] = toScene(pl, p), d = document.createElement('div'); d.className = 'splash';
+  Object.assign(d.style, { left: x + 'px', top: y + 'px', background: `radial-gradient(circle, ${col} 0, ${col}aa 40%, transparent 70%)` }); inner.append(d); setTimeout(() => d.remove(), 1300);
+}
+
+// ---- replanting ----
+function bindDrag(pl) {
+  const hit = pl.el.querySelector('.hit'); let d = null, justDragged = false;
+  hit.addEventListener('pointerdown', e => { if (planting) return; d = { sx: e.clientX, sy: e.clientY, ox: pl.x, oy: pl.y, moved: false }; hit.setPointerCapture(e.pointerId); });
+  hit.addEventListener('pointermove', e => {
+    if (!d) return; const dx = (e.clientX - d.sx) / S, dy = (e.clientY - d.sy) / S;
+    if (!d.moved) { if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 7) return; d.moved = true; pl.lifted = true; pl.el.classList.add('lifted'); closeCard(); swap(pl, 180); }
+    pl.entry.x = pl.x = Math.min(SW - 60, Math.max(60, d.ox + dx)); pl.entry.y = pl.y = Math.min(SH - 8, Math.max(WALL[1] + 70, d.oy + dy)); place(pl);
+  });
+  const end = () => {
+    if (!d) return; const was = d.moved; d = null; if (!was) return; justDragged = true; setTimeout(() => justDragged = false, 50);
+    const ex = (pl.x - POND[0]) / POND[2], ey = (pl.y - POND[1]) / POND[3], r = Math.hypot(ex, ey); if (r < 1) { pl.entry.x = pl.x = POND[0] + ex / r * POND[2] * 1.05; pl.entry.y = pl.y = POND[1] + ey / r * POND[3] * 1.05; }
+    pl.lifted = false; pl.el.classList.remove('lifted'); place(pl); swap(pl, 300); save(); rest();
+  };
+  hit.addEventListener('pointerup', end); hit.addEventListener('pointercancel', end);
+  hit.addEventListener('click', () => { if (!justDragged && !planting) openCard(pl); });
+}
+
+// ---- the lecturer's panel ----
+let lecturer = false; try { lecturer = sessionStorage.getItem('odeLecturer') === '1'; } catch (e) { }
+function openLecturer() {
+  const d = $('lect');
+  if (!lecturer) {
+    d.innerHTML = `<h2>Lecturer</h2><form id="passf"><label for="pass">Passcode</label><input id="pass" type="password" autocomplete="off"><p class="note" id="passmsg">This only keeps students from clicking by accident; the passcode is readable in the site’s files.</p><div class="row"><button class="btn" type="button" data-close>Cancel</button><button class="btn main">Open</button></div></form>`;
+    d.querySelector('[data-close]').onclick = () => d.close();
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); if ($('pass').value === String(COURSE.passcode)) { lecturer = true; try { sessionStorage.setItem('odeLecturer', '1'); } catch (er) { } openLecturer(); } else $('passmsg').textContent = 'That passcode is not right.'; };
+    if (!d.open) d.showModal(); $('pass').focus(); return;
+  }
+  const L = lectureNow();
+  d.innerHTML = `<h2>Lecturer</h2><p>Students see lecture <b>${COURSE.lecture}</b>, set in <code>garden/course.js</code>. To unlock the next topic for everyone, edit that file on GitHub and change the number.</p>
+    <h3>Preview in this browser only</h3><div class="row stepper"><button class="btn" type="button" data-l="-1" aria-label="Previous lecture">−</button><span>Lecture <b>${L}</b>: ${TOPICS[L - 1]}</span><button class="btn" type="button" data-l="1" aria-label="Next lecture">+</button></div>
+    <div class="row wrap"><button class="btn" type="button" data-course ${ST.preview == null ? 'disabled' : ''}>Back to the course lecture</button><button class="btn" type="button" data-coins>Add 10 coins</button><button class="btn" type="button" data-all>Answer everything in this garden</button><button class="btn" type="button" data-reset>Empty this garden</button></div>
+    <div class="row"><button class="btn main" type="button" data-close>Done</button></div>`;
+  d.querySelector('[data-close]').onclick = () => d.close();
+  d.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { ST.preview = Math.min(10, Math.max(1, L + +b.dataset.l)); save(); hud(); redrawAll(); openLecturer(); });
+  d.querySelector('[data-course]').onclick = () => { ST.preview = null; save(); hud(); redrawAll(); openLecturer(); };
+  d.querySelector('[data-coins]').onclick = () => { ST.coins += 10; save(); hud(); toast('10 coins added.'); };
+  d.querySelector('[data-all]').onclick = () => { for (const e of ST.plants) for (const ci of topicKeys(SEED(e.seed))) if (ci < lectureNow()) for (const q of questionsOf(SEED(e.seed), ci)) ST.ans[q.id] = 1; save(); d.close(); redrawAll(1600); toast('Every open question in this garden is answered.'); };
+  d.querySelector('[data-reset]').onclick = () => { if (d.querySelector('[data-reset]').dataset.sure !== '1') { d.querySelector('[data-reset]').dataset.sure = '1'; d.querySelector('[data-reset]').textContent = 'Tap again to empty the garden'; return; } ST = { coins: 3, plants: [], bag: [], ans: {}, guess: {}, preview: ST.preview }; save(); layer.replaceChildren(); hud(); d.close(); rest(); };
+  if (!d.open) d.showModal();
+}
+$('lectbtn').onclick = openLecturer; $('storebtn').onclick = () => shopOpen ? closeStore() : openStore(); $('welcomebtn').onclick = openStore;
+
+// ---- life: still by default; "Animate" brings wind, butterflies and bees ----
+fx.innerHTML = `<g id="ripples">${[0, 1, 2].map(k => `<ellipse cx="${1270 + k * 60}" cy="${748 + k * 10}" rx="6" ry="2" fill="none" stroke="#f4f7f2" stroke-width="1"><animate attributeName="rx" values="4;34" dur="4s" begin="${k * 1.3}s" repeatCount="indefinite"/><animate attributeName="ry" values="1.5;11" dur="4s" begin="${k * 1.3}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="4s" begin="${k * 1.3}s" repeatCount="indefinite"/></ellipse>`).join('')}</g>`;
+const mk = html => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; fx.append(g); return g; };
+const BF = [['#e39a3b', '#f3c36b'], ['#7ea6d6', '#c3d7ee'], ['#efdc78', '#f8efbe']].map(([a, b]) => ({ g: mk(butterflySVG(a, b)), p: [300 + Math.random() * 1000, 450 + Math.random() * 300], v: [0, 0], t: null, land: 0, ph: Math.random() * 6 }));
+const BEES = [0, 1].map(() => ({ g: mk(beeSVG()), p: [800, 600], v: [0, 0], t: null, land: 0, ph: Math.random() * 6 }));
+const ROSE = [0, 1, 2, 3, 4, 5].map(k => [1050 + k * 40, 330 + (k % 3) * 18]);
+const flowerSpots = () => [...PLANTS().flatMap(pl => pl.anchors || []), ...ROSE];
+const pick = c => { const fl = flowerSpots(); c.t = Math.random() < .8 ? fl[Math.floor(Math.random() * fl.length)] : [100 + Math.random() * 1400, 430 + Math.random() * 500]; };
+let parts = [], wind = 0, gustAt = 6, last = 0, anim = false;
+function emit(kind, x, y, c) { parts.push({ kind, g: mk(kind === 'seed' ? seedSVG() : petalSVG(c)), p: [x, y], age: 0, life: kind === 'seed' ? 14 + Math.random() * 6 : 9, ph: Math.random() * 6 }); }
+function frame(now) {
+  if (!anim) return; const t = now / 1000, dt = Math.min(.05, t - last); last = t;
+  if (t > gustAt) gustAt = t + 10 + Math.random() * 10;
+  const gs = gustAt - t, gust = gs > 0 && gs < 4 ? Math.sin((4 - gs) / 4 * Math.PI) : 0; wind = .35 + 1.5 * gust;
+  for (const pl of PLANTS()) { if (!pl.swayEl || pl.lifted) continue; const k = pl.form === 'tree' ? .45 : pl.form === 'wild' ? 1.3 : 1; pl.swayEl.style.transform = `rotate(${(k * (Math.sin(t * 1.1 + pl.phase) * .9 + wind * 1.4 * Math.sin(t * 2.3 + pl.phase * 1.7))).toFixed(3)}deg)`; }
+  for (const [list, speed, flap] of [[BF, 70, 16], [BEES, 140, 60]]) for (const c of list) {
+    if (!c.t) pick(c); const dx = c.t[0] - c.p[0], dy = c.t[1] - c.p[1], dist = Math.hypot(dx, dy);
+    if (c.land > 0) { c.land -= dt; if (c.land <= 0) pick(c); }
+    else if (dist < 8) c.land = list === BF ? 2 + Math.random() * 4 : .6 + Math.random();
+    else { const des = [dx / dist * speed + Math.cos(t * 3 + c.ph) * speed * .5 + wind * 20, dy / dist * speed + Math.sin(t * 2 + c.ph) * speed * .45]; c.v[0] += (des[0] - c.v[0]) * dt * 2.2; c.v[1] += (des[1] - c.v[1]) * dt * 2.2; c.p[0] += c.v[0] * dt; c.p[1] += c.v[1] * dt; }
+    const s = c.land > 0 ? .55 + .2 * Math.sin(t * 2.5 + c.ph) : .2 + .8 * Math.abs(Math.sin(t * flap + c.ph)), ang = c.land > 0 ? -10 : Math.atan2(c.v[1], c.v[0]) * 57.3 + 90;
+    c.g.setAttribute('transform', `translate(${c.p[0].toFixed(1)} ${c.p[1].toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    c.g.querySelectorAll(list === BF ? '.wl,.wr' : '.bw').forEach(w => w.setAttribute('transform', list === BF ? `scale(${s.toFixed(3)} 1)` : `scale(1 ${s.toFixed(3)})`));
+  }
+  if (Math.random() < dt * (.5 + wind)) emit('seed', 80 + Math.random() * 1440, WALL[1] + 16);
+  for (const pl of PLANTS()) { if (!pl.anchors || !pl.anchors.length) continue; const a = pl.anchors[Math.floor(Math.random() * pl.anchors.length)];
+    if (pl.flower === 'terminal' && Math.random() < dt * (1 + 2 * wind)) emit('seed', a[0], a[1]); if (pl.form === 'tree' && Math.random() < dt * (.6 + wind)) emit('petal', a[0], a[1], pl.C.petalLight); }
+  if (Math.random() < dt * .4) emit('petal', 1050 + Math.random() * 200, 320 + Math.random() * 60, '#e8aab5');
+  parts = parts.filter(q => {
+    q.age += dt; if (q.age > q.life || q.p[0] > SW + 20 || q.p[1] > SH + 10) { q.g.remove(); return false; }
+    if (q.kind === 'seed') { q.p[0] += (14 + wind * 55) * dt; q.p[1] += (-6 + Math.sin(t * 1.4 + q.ph) * 14) * dt; } else { q.p[0] += (Math.sin(t * 2 + q.ph) * 22 + wind * 30) * dt; q.p[1] += 26 * dt; }
+    q.g.setAttribute('transform', `translate(${q.p[0].toFixed(1)} ${q.p[1].toFixed(1)}) rotate(${((q.kind === 'seed' ? Math.sin(t + q.ph) * 15 : t * 120 + q.ph * 40) % 360).toFixed(1)})`); q.g.setAttribute('opacity', Math.min(1, q.age * 2, (q.life - q.age) / 2).toFixed(2));
+    return true;
+  });
+  requestAnimationFrame(frame);
+}
+function rest() {
+  const fl = flowerSpots();
+  BF.forEach((c, i) => { const p = fl.length ? fl[(i * 3 + 1) % fl.length] : ROSE[i]; c.p = [p[0], p[1]]; c.t = null; c.g.setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${-10 + i * 12})`); c.g.querySelectorAll('.wl,.wr').forEach(w => w.setAttribute('transform', 'scale(.6 1)')); });
+  BEES.forEach(c => c.g.setAttribute('display', 'none')); parts.forEach(q => q.g.remove()); parts = [];
+  PLANTS().forEach(pl => { if (pl.swayEl) pl.swayEl.style.transform = ''; });
+}
+function setAnim(on) {
+  anim = on && !reduce; const b = $('anim'); b.setAttribute('aria-pressed', anim); b.textContent = anim ? 'Pause' : 'Animate';
+  sceneEl.classList.toggle('still', !anim); anim ? fx.unpauseAnimations() : fx.pauseAnimations();
+  if (anim) { BEES.forEach(c => c.g.removeAttribute('display')); last = performance.now() / 1000; requestAnimationFrame(frame); } else rest();
+}
+$('anim').onclick = () => setAnim(!anim);
+// a plant whose seed no longer exists is dropped rather than breaking the garden
+ST.plants = ST.plants.filter(p => SEED(p.seed)); ST.bag = ST.bag.filter(id => SEED(id));
+hud(); paintBackdrop().then(async () => { for (const e of ST.plants) await mount(e); setAnim(false); hud(); });

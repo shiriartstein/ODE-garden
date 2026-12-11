@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODE Garden</title>
+<meta name="claude:search" content="The ODE Garden, a course companion for ordinary differential equations. Students buy equation seeds in a seed store, plant them anywhere in a painted walled garden, guess each equation's long-term behaviour, and answer real questions with optional step-by-step ladders to grow each plant. Plants are drawn like botanical plates and flower with blossoms computed from their phase portraits.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle, curious, a naturalist's garden. IDEA: a 19th-century botanical plate that has come alive.
+   PICTURE: the painted garden, edge to edge. COLOUR: aged paper, ink, watercolour greens; flowers carry the accents.
+   TYPE: IM Fell English for titles, EB Garamond for text. LAYOUT: a slim header, the garden, paper sheets for store and questions. */
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#1b1f17);--ink:light-dark(#2d291c,#ece3cc);--soft:light-dark(#5a4a2c,#c9bd9f);--paper:#f6efdc;--pink:#2d291c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'EB Garamond',Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="course.js"></script>
+<script src="seeds.js"></script>
+</head>
+<body>
+<style>
+header{max-width:1600px;margin:0 auto;padding:16px max(2vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;font:400 clamp(30px,3.4vw,44px)/1.05 'IM Fell English',Georgia,serif}
+#lecture{margin:4px 0 0;color:var(--soft);font-style:italic;font-size:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:8px 18px;border:1px solid currentColor;border-radius:24px;background:transparent}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:10px 0;text-decoration:underline;min-height:44px}
+.small-link{font-size:15px;color:var(--soft)}
+:focus-visible{outline:2px dashed currentColor;outline-offset:3px}
+.purse{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:19px}
+.sr{position:absolute;left:-9999px}
+</style>
+<header>
+  <div><h1>My garden</h1><p id="lecture"></p></div>
+  <div class="ctl">
+    <span class="purse" title="Garden coins"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg><span id="coins">3</span><span class="sr">coins</span></span>
+    <button class="btn main" id="storebtn" type="button">Seed store</button>
+    <button class="btn" id="anim" type="button" aria-pressed="false">Animate</button>
+    <button class="link small-link" id="lectbtn" type="button">Lecturer</button>
+  </div>
+</header>
+<style>
+#scene{position:relative;max-width:1600px;margin:0 auto;overflow:hidden;background:#cfd9cf}
+#inner{position:absolute;left:0;top:0;width:1600px;height:1000px;transform-origin:0 0}
+#sky,#ground,#fx,#plants,#zone{position:absolute;left:0;top:0;width:1600px}
+#fx,#plants,#zone{height:1000px}
+#fx{pointer-events:none;z-index:3000}
+#zone{display:none;z-index:2900;cursor:crosshair}
+.planting #zone{display:block}
+.cloud{position:absolute;opacity:.9;animation:drift 220s linear infinite;will-change:transform}
+#scene.still .cloud{animation-play-state:paused}
+@keyframes drift{from{transform:translateX(-380px)}to{transform:translateX(1700px)}}
+.plant{position:absolute;pointer-events:none}
+.sway,.imgs{position:absolute;inset:0}.sway{will-change:transform}
+.pimg{position:absolute;left:0;top:0}
+.hit{position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:45%;cursor:grab;touch-action:none}
+.lifted .imgs{transform:translateY(-26px) scale(1.04);filter:drop-shadow(0 24px 12px rgba(40,30,10,.35));transition:transform .2s}
+.splash{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;pointer-events:none;z-index:2500;mix-blend-mode:multiply;animation:bloom 1.3s ease-out forwards}
+@keyframes bloom{from{transform:scale(.1);opacity:.95}to{transform:scale(1.5);opacity:0}}
+.sheet{background:var(--paper);color:#2d291c;border:1px solid #5a4a2c;box-shadow:0 10px 30px #2a20103a}
+#card{position:absolute;top:12px;right:12px;width:350px;max-height:calc(100% - 24px);overflow:auto;z-index:5000;padding:18px 20px 12px}
+#card h2,dialog h2{margin:0;font:italic 400 28px/1.15 'IM Fell English',Georgia,serif}
+#card .sub{margin:2px 0 10px;color:#5a4a2c;font-size:15.5px}
+#card ul{list-style:none;margin:0 0 12px;padding:0;font-size:15.5px}
+#card li{display:grid;grid-template-columns:30px 1fr auto;gap:6px;align-items:start;padding:5px 0;border-bottom:1px solid #d9cdb0}
+#card li small{display:block;color:#5a4a2c;font-size:13.5px;line-height:1.35}
+#card li em{font-size:14px;color:#6b5a3a;white-space:nowrap}
+#card li.pencil span{color:#8f8878}
+.guess{background:#ede4cb;padding:8px 12px;margin:0 0 10px;font-size:15px}.guess p{margin:4px 0}.guess.sealed{color:#6b5a3a;font-style:italic}
+.ok{color:#3d6b2f;font-weight:600}.no{color:#94371d}
+#card .go{width:100%;min-height:44px;border:1px solid #2d291c;background:#2d291c;color:var(--paper);border-radius:22px}
+#card .go:disabled{background:transparent;color:#6b5a3a;border-color:#b9a77f}
+.x{position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;background:transparent;font-size:28px;line-height:1;color:#2d291c}
+.note{margin:8px 0 0;font-size:14px;color:#6b5a3a;font-style:italic}.note.small{font-size:13px}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:min(90%,560px);padding:10px 18px;background:#f6efdcf2;color:#2d291c;border:1px solid #5a4a2c;border-radius:22px;font-size:16px;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;z-index:5000}
+#toast.on{opacity:1}
+#welcome{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(90%,440px);padding:22px 26px;text-align:center;z-index:4500}
+#welcome h2{margin:0 0 6px;font:400 30px/1.1 'IM Fell English',Georgia,serif}#welcome p{margin:0 0 14px}
+#welcome .btn.main{background:#2d291c;color:var(--paper);border-color:#2d291c}
+#plantbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4600;display:flex;gap:12px;align-items:center;padding:8px 10px 8px 18px;border-radius:30px;max-width:94%}
+#plantbar .btn{border-color:#2d291c;color:#2d291c;min-height:40px}
+.help{max-width:1600px;margin:0 auto;padding:10px max(2vw,14px) 26px;color:var(--soft);font-size:16px}
+@media (max-width:700px){#card{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:62vh}}
+</style>
+<div id="scene">
+  <div id="inner">
+    <img id="sky" alt="">
+    <img class="cloud" alt="" style="top:40px;animation-delay:-30s">
+    <img class="cloud" alt="" style="top:96px;width:220px;animation-delay:-120s;animation-duration:260s">
+    <img class="cloud" alt="" style="top:20px;width:260px;animation-delay:-190s;animation-duration:300s">
+    <img id="ground" alt="A walled garden painted in ink and watercolour: a stone wall with a wooden gate and a climbing rose, a flower border, a lawn with stepping stones and a lily pond.">
+    <div id="plants"></div>
+    <div id="zone" aria-hidden="true"></div>
+    <svg id="fx" viewBox="0 0 1600 1000" aria-hidden="true"></svg>
+  </div>
+  <div id="welcome" class="sheet" hidden><h2>Your garden is empty</h2><p>Every plant here is an equation from the course. You have 3 coins: buy a first seed and plant it wherever you like.</p><button class="btn main" id="welcomebtn" type="button">Open the seed store</button></div>
+  <div id="plantbar" class="sheet" hidden><span>Click on the lawn to plant <i id="plantwhat"></i>.</span><button class="btn" id="plantcancel" type="button">Not now</button></div>
+  <div id="card" class="sheet" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<p class="help">Click a plant to see what it knows and to answer its questions. Real questions earn coins; ladders break them into small steps. Drag a plant to replant it. “Animate” lets the wind, butterflies and bees move through the garden.</p>
+<style>
+dialog{border:1px solid #5a4a2c;background:var(--paper);color:#2d291c;padding:22px 26px 18px;width:min(680px,94vw);max-height:90vh;overflow:auto;box-shadow:0 18px 60px #1a120880}
+dialog::backdrop{background:#1d170c8c}
+dialog h3{margin:18px 0 8px;font:400 20px/1.2 'IM Fell English',Georgia,serif}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin-top:14px}
+dialog .row.wrap{justify-content:flex-start}
+dialog .btn{border-color:#2d291c;color:#2d291c}dialog .btn.main{background:#2d291c;color:var(--paper)}
+.eq{font-family:Georgia,serif}.eq.big{font-size:22px;margin:6px 0}
+.choices{display:grid;gap:8px;margin:12px 0}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;min-height:48px;background:#fff;border:1px solid #d7ccb2;border-radius:10px;color:#2d291c}
+.choice[aria-pressed=true]{border:2px solid #2f5a3c;background:#eef3e6}
+.choice:disabled{opacity:.8}
+.letter{flex:none;width:28px;height:28px;border-radius:50%;background:#efe6cf;display:grid;place-items:center;font-size:13px;font-weight:600}
+.qhead{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-right:44px;font-size:15px;color:#5a4a2c;flex-wrap:wrap}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:16px;background:#f6e5b5;font-size:14px;font-weight:600;color:#6b4c10}
+#quiz h2{font-size:26px;margin:10px 0 4px;font-style:normal}
+.arrows{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0;padding:14px;background:linear-gradient(transparent 46%,#6f8a63 46% 54%,transparent 54%)}
+.arrow{width:64px;height:48px;font-size:26px;background:#fff;border:1px solid #b9a77f;border-radius:10px;color:#2d291c}
+.iv{font-size:15px;color:#3d3220;background:var(--paper);padding:0 4px}
+textarea,input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #b9a77f;border-radius:8px;background:#fff;color:#2d291c}
+.hintbox,.worked{margin:12px 0 0;padding:10px 14px;background:#f3e2cf;border-radius:8px}.worked{background:#e9eedc}.worked.ok{background:#e2ecd6}
+.ladder{margin:4px 0 0;padding-left:22px}.ladder li{margin:8px 0;padding:8px 10px;background:#f1ead6;border-radius:8px}.ladder p{margin:0 0 6px}
+.ladder .mini{display:flex;flex-wrap:wrap;gap:6px}.ladder .mini button,.ladder .show{min-height:40px;padding:4px 12px;border:1px solid #b9a77f;background:#fff;border-radius:18px;color:#2d291c}
+.ladder .res{font-family:Georgia,serif;margin:6px 0 0}
+.stepper span{flex:1;text-align:center}
+code{font-size:15px;background:#ede4cb;padding:1px 5px}
+</style>
+<style>
+/* the seed store: a shop wall, a wooden cabinet of shelves, seed packets, a counter */
+body.in-shop #scene,body.in-shop .help{display:none}
+#shop{position:relative;max-width:1600px;margin:0 auto;padding:10px max(2vw,14px) 40px;background:#e6dbc0 var(--wall) center/cover;color:#2d291c;min-height:80vh}
+.sign{position:relative;width:min(560px,92%);aspect-ratio:560/170;margin:-10px auto 0;background:var(--sign) center/100% 100% no-repeat}
+.sign span{font:400 clamp(26px,3.4vw,40px)/1 'IM Fell English',Georgia,serif;color:#f1dfae;text-shadow:0 1px 0 #24160a;letter-spacing:.02em;position:absolute;left:50%;top:64.7%;transform:translate(-50%,-50%);white-space:nowrap}
+.shoplede{text-align:center;color:#5a4a2c;font-style:italic;margin:6px auto 18px;max-width:640px}
+.cabinet{position:relative;max-width:1180px;margin:0 auto;padding:0 40px 70px;background:#6e4b2c var(--back) center/100% 100%;box-shadow:0 24px 50px #3a26124d,inset 0 0 60px #1d120866}
+.cabinet::before,.cabinet::after{content:"";position:absolute;top:0;bottom:0;width:40px;background:#8e6139 var(--post) center/100% 100%;z-index:2}
+.cabinet::before{left:0}.cabinet::after{right:0}
+.crown{height:54px;margin:0 -52px;background:#8e6139 var(--crown) center/100% 100%;position:relative;z-index:3;box-shadow:0 10px 18px #1d12087a}
+.shelf{position:relative;padding-top:74px;background:linear-gradient(#1d12088c,#1d120800 70px)}
+.shelf:first-of-type{padding-top:64px;background:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:54px 30px;padding:0 20px}
+.plank{position:relative;height:44px;margin:0 -40px;background:#a8774a var(--plank) center/100% 100%;z-index:1;box-shadow:0 8px 12px #1d120880}
+.plate{position:absolute;left:58px;top:15px;padding:2px 12px;font-size:13.5px;line-height:1.35;color:#3a2a10;background:linear-gradient(#e8cf8c,#b8933f 55%,#d9bd72);border:1px solid #6b4c10;border-radius:3px;box-shadow:0 1px 2px #0006;white-space:nowrap}
+.plate b{font-weight:600;font-variant:small-caps;letter-spacing:.03em}
+.slot{position:relative;width:var(--w);height:var(--h);z-index:2}
+.pk{position:absolute;inset:0;padding:0;border:0;background:#f4ead0;transform:rotate(var(--tilt));transform-origin:50% 100%;transition:transform .18s ease;filter:drop-shadow(3px 4px 3px #1d12088c);text-align:center;color:#2d291c}
+.painted .pk{background:none}
+.pk:hover,.pk:focus-visible{transform:translateY(-10px) rotate(0deg)}
+.pk:focus-visible{outline:2px dashed #f1dfae;outline-offset:4px}
+.art{position:absolute;inset:0;display:block}.art canvas{display:block}
+.pk-latin{position:absolute;left:14px;right:14px;top:34px;font:italic 400 14px/1.1 'IM Fell English',Georgia,serif;white-space:nowrap}
+.pk-latin.sm{font-size:12.2px;top:35px}.pk-title.sm{font-size:10px}.pk-eq.sm{font-size:11px;white-space:normal}
+.pk-foot{position:absolute;left:14px;right:14px;bottom:15px;display:grid;gap:1px}
+.pk-title{font-size:11.5px;font-variant:small-caps;letter-spacing:.04em;font-weight:600;line-height:1.15}
+.pk-eq{font:12.5px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seal{position:absolute;right:-8px;top:46px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 9.5px/1 'EB Garamond',Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#f6e4c4;background:radial-gradient(circle at 38% 35%,#c4473a,#8e241b 70%);box-shadow:0 1px 3px #0007;transform:rotate(12deg)}
+.stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-16deg);padding:3px 10px;border:3px double #a8322a;border-radius:6px;color:#a8322a;font:400 17px/1.1 'IM Fell English',Georgia,serif;text-transform:uppercase;letter-spacing:.08em;background:#f6efdcde;white-space:nowrap;opacity:.92;transform:translate(-50%,-50%) rotate(-10deg);font-size:15px}
+.ptag{position:absolute;left:50%;top:calc(100% + 52px);transform:translateX(-50%) rotate(-4deg);display:inline-flex;align-items:center;gap:4px;padding:3px 12px 3px 16px;font-weight:600;font-size:15px;color:#3a2a10;background:#efdfb4;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 50%);z-index:3;pointer-events:none}
+.ptag::before{content:"";position:absolute;left:8px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:#5a3a1c}
+.ptag::after{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:12px;background:#d9c9a4}
+.ptag.poor{opacity:.55}
+.slot::after{content:"";position:absolute;left:50%;top:calc(100% + 42px);width:1px;height:12px;background:#e9dbb8;z-index:3}
+.counter{max-width:1240px;margin:46px auto 0;position:relative}
+.ctop{height:26px;background:#94663c var(--counter) top/100% 600% no-repeat;border-radius:4px 4px 0 0;box-shadow:0 6px 10px #1d120866;position:relative;z-index:1}
+.cfront{margin:0 18px;padding:16px 28px 22px;background:#7a5230 var(--counter) center/100% 100%;color:#f3e6c8;display:flex;gap:18px 26px;align-items:center;flex-wrap:wrap;box-shadow:inset 0 10px 18px #1d120873}
+.cfront h2{margin:0;font:400 24px/1 'IM Fell English',Georgia,serif}
+.slip{margin:0;padding:8px 14px;background:#f6efdc;color:#3d3220;font-size:15.5px;transform:rotate(-.6deg);box-shadow:0 2px 4px #0005;max-width:560px}
+.bagrow{display:flex;gap:18px;flex-wrap:wrap}
+.bagged{display:flex;align-items:center;gap:10px}
+.art.small{position:relative;width:60px;height:84px;overflow:hidden}.art.small canvas{width:60px!important;height:84px!important}
+.cfront .btn.main{background:#f3e6c8;color:#2d291c;border-color:#f3e6c8}
+.shopback{text-align:center;margin:26px 0 0}.shopback .btn{background:#f6efdc;border-color:#2d291c;color:#2d291c}
+#packet{width:min(760px,95vw);background:var(--tint,#f6efdc);border:1px solid #5a4a2c;outline:1px solid var(--deep);outline-offset:-10px}
+.pback{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:26px;align-items:start}
+.pfront{filter:drop-shadow(3px 5px 4px #1d12086b);transform:rotate(-2deg);aspect-ratio:150/210;margin-top:8px}
+.kicker{margin:0;font-variant:small-caps;letter-spacing:.05em;color:#5a4a2c;font-size:15px}
+#packet h2{margin:2px 0 0;font:italic 400 30px/1.1 'IM Fell English',Georgia,serif}
+.meaning{margin:8px 0 12px}
+.sow{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;padding:10px 0;border-top:1px solid #b9a77f;border-bottom:1px solid #b9a77f;font-size:15.5px}
+.sow dt{font-variant:small-caps;letter-spacing:.04em;color:var(--deep);font-weight:600}.sow dd{margin:0}
+.have{margin:0;color:#5a4a2c;font-style:italic;flex:1}
+#packet .row{justify-content:flex-start;margin-top:16px}
+@media (max-width:640px){.slot{zoom:.78}.ptag{top:auto;bottom:-16px}.slot::after,.ptag::after{display:none}.row{gap:50px 14px;padding:0 4px}.pback{grid-template-columns:1fr}.pfront{width:150px}.cabinet{padding:0 14px 14px}.plate{left:20px;font-size:12px}.cabinet::before,.cabinet::after{width:14px}.crown{margin:0 -20px}.plank{margin:0 -14px}}
+</style>
+<main id="shop" hidden></main>
+<dialog id="packet" aria-label="Seed packet"></dialog>
+<dialog id="guess" aria-label="A first guess"></dialog>
+<dialog id="quiz" aria-label="Question"></dialog>
+<dialog id="lect" aria-label="Lecturer"></dialog>
+<script>
+{
+/*ENGINE*/
+}
+</script>
+</body>
+</html>

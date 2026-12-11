@@ -1,0 +1,175 @@
+// ---------------- the seed store: a shop with wooden shelves ----------------
+// Each shelf holds one kind of seed; each seed is a paper packet with its flower painted on the front.
+// Pictures are painted once into canvases (textures become CSS backgrounds), like the garden.
+const SHOP_K = () => Math.min(2, window.devicePixelRatio || 1);
+const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins' };
+
+function grainSVG(L, T, key, base, dark, opts = {}) {
+  // wood seen along its length L (grain runs along x), thickness T
+  const r = rng(key), boards = opts.boards || 1; let s = `<rect width="${L}" height="${T}" fill="${base}"/><rect width="${L}" height="${T}" fill="${base}" filter="url(#wash)"/>`;
+  const bw = T / boards;
+  for (let b = 0; b < boards; b++) {
+    const y0 = b * bw, tone = mix(base, b % 2 ? dark : '#f2dcb4', .06 + r() * .1);
+    s += `<rect y="${f(y0)}" width="${L}" height="${f(bw)}" fill="${tone}" opacity=".7" filter="url(#wash)"/>`;
+    const n = Math.max(3, Math.round(bw / 5));
+    for (let k = 0; k < n; k++) {
+      let y = y0 + (k + .3 + r() * .4) * bw / n, d = `M-10 ${f(y)}`; const amp = 1 + r() * 3, ph = r() * 6;
+      for (let x = 0; x <= L + 20; x += 40) d += `L${x} ${f(y + Math.sin(x / (90 + r() * 30) + ph) * amp)}`;
+      s += `<path d="${d}" fill="none" stroke="${dark}" stroke-width="${f(.5 + r() * 1.1)}" opacity="${f(.18 + r() * .3)}"/>`;
+    }
+    for (let k = 0; k < L / 500; k++) { // a knot or two
+      const x = r() * L, y = y0 + bw * (.25 + r() * .5);
+      for (let j = 1; j <= 3; j++) s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(j * 5 + 4)}" ry="${f(j * 1.6 + 1)}" fill="none" stroke="${dark}" stroke-width=".8" opacity="${f(.5 - j * .1)}"/>`;
+    }
+    if (b) s += `<path d="M0 ${f(y0)}H${L}" stroke="#2a1a0c" stroke-width="1.6" opacity=".55"/>`;
+  }
+  return s;
+}
+function woodSVG(w, h, key, base, dark, opts = {}) {
+  const vertical = !!opts.vertical, L = vertical ? h : w, T = vertical ? w : h;
+  const body = grainSVG(L, T, key, base, dark, opts);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${DEFS2}${vertical ? `<g transform="translate(${w} 0) rotate(90)">${body}</g>` : body}${opts.extra || ''}</svg>`;
+}
+const plankSVG = () => woodSVG(1200, 44, 'plank', '#a8774a', '#5b3a1e', { extra: `<rect width="1200" height="11" fill="#e8c99a" opacity=".35"/><path d="M0 11H1200" stroke="#3a2412" stroke-width="1.2" opacity=".6"/><rect y="38" width="1200" height="6" fill="#2a1a0c" opacity=".28"/>` });
+const backSVG = () => woodSVG(1200, 1400, 'back', '#7a5534', '#3e2814', { vertical: true, boards: 9 });
+const postSVG = () => woodSVG(40, 1400, 'post', '#8e6139', '#47290f', { vertical: true, extra: `<rect width="6" height="1400" fill="#f0d3a4" opacity=".25"/><rect x="33" width="7" height="1400" fill="#1d1208" opacity=".35"/>` });
+const crownSVG = () => woodSVG(1200, 54, 'crown', '#8e6139', '#47290f', { extra: `<rect y="0" width="1200" height="9" fill="#f0d3a4" opacity=".3"/><path d="M0 30H1200M0 36H1200" stroke="#2a1a0c" stroke-width="1" opacity=".5"/><rect y="46" width="1200" height="8" fill="#1d1208" opacity=".4"/>` });
+const counterSVG = () => woodSVG(1200, 150, 'counter', '#94663c', '#4b2c12', { boards: 4, extra: `<rect width="1200" height="16" fill="#f0d3a4" opacity=".3"/><path d="M0 16H1200" stroke="#2a1a0c" stroke-width="1.4" opacity=".6"/>` });
+function wallSVG() {
+  const r = rng('wall'); let s = `<rect width="1600" height="1000" fill="#e6dbc0"/>`;
+  for (let k = 0; k < 26; k++) s += `<ellipse cx="${f(r() * 1600)}" cy="${f(r() * 1000)}" rx="${f(120 + r() * 260)}" ry="${f(60 + r() * 140)}" fill="${r() < .5 ? '#d8c9a4' : '#efe6d0'}" opacity="${f(.25 + r() * .3)}" filter="url(#wash)"/>`;
+  s += `<rect y="0" width="1600" height="1000" fill="url(#wv)"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none">${DEFS2}<radialGradient id="wv" cx=".5" cy=".35" r=".8"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#4a3418" stop-opacity=".25"/></radialGradient>${s}</svg>`;
+}
+function signSVG() {
+  let chain = x => { let s = ''; for (let y = 4; y < 58; y += 11) s += `<ellipse cx="${x}" cy="${y}" rx="${y % 22 < 11 ? 3.2 : 1.4}" ry="6" fill="none" stroke="#3a3328" stroke-width="1.8"/>`; return s; };
+  const body = grainSVG(520, 104, 'sign', '#5e3f24', '#2a1a0a');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 170">${DEFS2}${chain(96)}${chain(464)}<g transform="translate(20 58)"><clipPath id="sc"><rect width="520" height="104" rx="14"/></clipPath><g clip-path="url(#sc)">${body}</g><rect x="0" y="0" width="520" height="104" rx="14" fill="none" stroke="#24160a" stroke-width="2" filter="url(#ink)"/><rect x="10" y="10" width="500" height="84" rx="9" fill="none" stroke="#d2ad57" stroke-width="2" opacity=".85"/><rect x="15" y="15" width="490" height="74" rx="6" fill="none" stroke="#d2ad57" stroke-width=".8" opacity=".7"/></g><circle cx="96" cy="66" r="4" fill="#3a3328"/><circle cx="464" cy="66" r="4" fill="#3a3328"/></svg>`;
+}
+
+// the front of a seed packet; exam packets are a little larger
+const PACKET = { wild: [150, 210], shrub: [150, 210], tree: [164, 228] };
+function packetSVG(sd) {
+  const [W, H] = PACKET[sd.form], C = sd.C, r = rng(sd.id + 'packet');
+  const paper = mix('#f4ead0', C.petalLight, .32), j = () => f((r() - .5) * 1.6);
+  const cx = W / 2, cy = H * .47, rx = W * .33, ry = H * .225;
+  const body = `M4 ${18 + +j()} L${W / 2} ${17 + +j()} L${W - 4} ${18 + +j()} L${W - 4 + +j()} ${H - 4} L${W / 2} ${H - 3 + +j()} L${4 + +j()} ${H - 4}Z`;
+  const leafP = (x, y, a, s, c) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${a}) scale(${s})" d="M0 0C6 -8 18 -10 28 -4C18 2 8 4 0 0Z" fill="${c}" stroke="${INK}" stroke-width=".5" filter="url(#wash)"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${DEFS2}
+  <path d="M8 6 L${W - 8} 6 L${W - 4} 19 L4 19Z" fill="${mix(paper, '#a88d60', .35)}" stroke="${INK}" stroke-width=".7" filter="url(#ink)"/>
+  <path d="${body}" fill="${paper}" filter="url(#wash)"/><path d="${body}" fill="none" stroke="${INK}" stroke-width=".8" filter="url(#ink)"/>
+  <path d="M5 20H${W - 5}" stroke="#7a6542" stroke-width=".8" opacity=".5"/>
+  <rect x="11" y="27" width="${W - 22}" height="${H - 37}" fill="none" stroke="${C.petalDeep}" stroke-width="1" opacity=".75"/>
+  <rect x="14.5" y="30.5" width="${W - 29}" height="${H - 44}" fill="none" stroke="${C.petalDeep}" stroke-width=".45" opacity=".6"/>
+  <ellipse cx="${cx}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${mix(paper, C.petalLight, .7)}" filter="url(#wash)"/>
+  <ellipse cx="${cx}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${INK}" stroke-width=".6" opacity=".7" filter="url(#ink)"/>
+  ${leafP(cx - rx * .55, cy + ry * .86, 160, .95, C.leafLight)}${leafP(cx + rx * .55, cy + ry * .86, 20, .95, C.leafDark)}
+  <g transform="translate(${cx} ${f(cy - 2)})">${FLOWERS[sd.flower](rx * .86, C, rng(sd.id + 'thumb'))}</g>
+  <path d="M${W - 30} ${H - 5}L${W - 5} ${H - 30}" stroke="#7a6542" stroke-width=".5" opacity=".35"/></svg>`;
+}
+
+const shopCache = {};
+async function shopTex(name, fn, w, h, fmt = 'image/png') {
+  if (!shopCache[name]) shopCache[name] = raster(fn(), w, h, [], SHOP_K()).then(c => c.toDataURL(fmt, .9));
+  return shopCache[name];
+}
+async function packetCanvas(sd) {
+  const [W, H] = PACKET[sd.form];
+  if (!shopCache['pk' + sd.id]) shopCache['pk' + sd.id] = raster(packetSVG(sd), W, H, [], SHOP_K());
+  return cloneCanvas(await shopCache['pk' + sd.id]);
+}
+
+const seedQs = sd => Object.values(sd.topics).reduce((a, t) => a + t.questions.length, 0);
+const coins = n => `${n} ${n === 1 ? 'coin' : 'coins'}`;
+function packetHTML(sd, i) {
+  const owned = ST.plants.some(p => p.seed === sd.id), bagged = ST.bag.includes(sd.id), poor = ST.coins < sd.price;
+  const [W, H] = PACKET[sd.form], tilt = ((rng(sd.id + 'tilt')() - .5) * 4).toFixed(1);
+  const stamp = owned ? '<span class="stamp">Planted</span>' : bagged ? '<span class="stamp">In your bag</span>' : '';
+  const label = owned ? 'already in your garden' : bagged ? 'in your bag' : `${coins(sd.price)}${poor ? ', not enough coins yet' : ''}`;
+  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${tilt}deg">
+    <button class="pk" type="button" data-seed="${sd.id}" aria-label="${esc(sd.latin)}, ${esc(sd.title)}: ${label}">
+      <span class="art" data-art="${sd.id}"></span>
+      <span class="pk-latin${sd.latin.length > 18 ? ' sm' : ''}">${esc(sd.latin)}</span>
+      <span class="pk-foot"><span class="pk-title${sd.title.length > 21 ? ' sm' : ''}">${esc(sd.title)}</span><span class="pk-eq${sd.eq.length > 19 ? ' sm' : ''}">${esc(sd.eq)}</span></span>
+      ${sd.shelf === 'exam' ? '<span class="seal">Exam</span>' : ''}${stamp}
+    </button>
+    <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
+  </div>`;
+}
+function shopHTML() {
+  const shelves = SHELVES.map(([sh, name]) => {
+    const list = SEEDS.filter(s => s.shelf === sh); if (!list.length) return '';
+    return `<section class="shelf" aria-label="${name}"><div class="row">${list.map(packetHTML).join('')}</div><div class="plank"><span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span></div></section>`;
+  }).join('');
+  const bag = ST.bag.length
+    ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(SEED(id).latin)}</i></button></div>`).join('')}</div>`
+    : `<p class="slip">Click a packet to read its back. Seeds you buy go straight to your garden to be planted.</p>`;
+  return `<div class="sign"><span>The Seed Store</span></div>
+  <p class="shoplede">Every packet is an equation from the course. Real questions in your garden earn the coins.</p>
+  <div class="cabinet"><div class="crown"></div>${shelves}</div>
+  <div class="counter"><div class="ctop"></div><div class="cfront"><h2>Your bag</h2>${bag}</div></div>
+  <p class="shopback"><button class="btn" type="button" data-leave>Back to my garden</button></p>`;
+}
+
+let shopOpen = false;
+async function openStore() {
+  const shop = $('shop'); shopOpen = true; closeCard();
+  shop.innerHTML = shopHTML(); shop.hidden = false; document.body.classList.add('in-shop');
+  document.querySelector('header h1').textContent = 'The seed store'; $('storebtn').textContent = 'Back to my garden';
+  window.scrollTo(0, 0);
+  shop.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => openPacket(b.dataset.seed));
+  shop.querySelectorAll('[data-plant]').forEach(b => b.onclick = () => { closeStore(); startPlanting(b.dataset.plant); });
+  shop.querySelector('[data-leave]').onclick = closeStore;
+  // paint: textures first (they set the mood), then every packet
+  const [wall, plank, back, post, crown, counter, sign] = await Promise.all([
+    shopTex('wall', wallSVG, 1600, 1000, 'image/jpeg'), shopTex('plank', plankSVG, 1200, 44), shopTex('back', backSVG, 1200, 1400, 'image/jpeg'),
+    shopTex('post', postSVG, 40, 1400), shopTex('crown', crownSVG, 1200, 54), shopTex('counter', counterSVG, 1200, 150, 'image/jpeg'), shopTex('sign', signSVG, 560, 170)]);
+  const st = shop.style;
+  st.setProperty('--wall', `url(${wall})`); st.setProperty('--plank', `url(${plank})`); st.setProperty('--back', `url(${back})`);
+  st.setProperty('--post', `url(${post})`); st.setProperty('--crown', `url(${crown})`); st.setProperty('--counter', `url(${counter})`); st.setProperty('--sign', `url(${sign})`);
+  shop.classList.add('painted');
+  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(await packetCanvas(SEED(el.dataset.art))); }
+}
+function closeStore() {
+  if (!shopOpen) return; shopOpen = false;
+  if ($('packet').open) $('packet').close();
+  $('shop').hidden = true; document.body.classList.remove('in-shop');
+  document.querySelector('header h1').textContent = 'My garden'; $('storebtn').textContent = 'Seed store';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && shopOpen && !document.querySelector('dialog[open]')) closeStore(); });
+
+// the back of the packet: what the seed is, how it grows, and the price
+async function openPacket(id) {
+  const sd = SEED(id), d = $('packet'), L = lectureNow();
+  const owned = ST.plants.some(p => p.seed === id), bagged = ST.bag.includes(id), poor = ST.coins < sd.price;
+  const ks = topicKeys(sd), openNow = ks.filter(ci => ci < L), qNow = openNow.reduce((a, ci) => a + questionsOf(sd, ci).length, 0);
+  const later = ks.filter(ci => ci >= L);
+  const action = owned ? `<p class="have">This seed is already growing in your garden.</p>`
+    : bagged ? `<button class="btn main" type="button" data-plant>Plant it now</button>`
+    : poor ? `<p class="have">You need ${coins(sd.price - ST.coins)} more. Answer real questions in your garden to earn them.</p><button class="btn" type="button" disabled>Buy · ${coins(sd.price)}</button>`
+    : `<button class="btn main" type="button" data-buy>Buy · ${coins(sd.price)}</button>`;
+  d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
+  d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
+  <div class="pback"><div class="pfront" data-big></div><div>
+    <p class="kicker">${esc(sd.title)}${sd.shelf === 'exam' ? ' · from an exam' : ''}</p>
+    <h2>${esc(sd.latin)}</h2><p class="eq big">${esc(sd.eq)}</p>
+    <p class="meaning">${esc(sd.meaning || '')}</p>
+    <dl class="sow">
+      <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>
+      <dt>Questions</dt><dd>${seedQs(sd)} real questions over ${ks.length} topics${qNow ? `; ${qNow} can be answered now` : ''}</dd>
+      ${later.length ? `<dt>Opens later</dt><dd>${later.map(ci => esc(TOPICS[ci])).join(', ')}</dd>` : ''}
+      <dt>Flowers</dt><dd>when every topic on it is answered</dd>
+    </dl>
+    <div class="row">${action}</div></div></div>`;
+  if (!d.open) d.showModal();
+  d.querySelector('[data-close]').onclick = () => d.close();
+  const b = d.querySelector('[data-buy]'); if (b) b.onclick = () => { d.close(); buy(id); };
+  const p = d.querySelector('[data-plant]'); if (p) p.onclick = () => { d.close(); closeStore(); startPlanting(id); };
+  const [W, H] = PACKET[sd.form];
+  if (!shopCache['big' + id]) shopCache['big' + id] = raster(packetSVG(sd), W, H, [], 3);
+  const big = cloneCanvas(await shopCache['big' + id]); big.style.width = '100%'; big.style.height = 'auto'; d.querySelector('[data-big]').replaceChildren(big);
+}
+function buy(id) {
+  const sd = SEED(id); if (ST.coins < sd.price) return;
+  ST.coins -= sd.price; ST.bag.push(id); save(); hud(); closeStore(); startPlanting(id);
+}
