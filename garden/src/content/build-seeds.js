@@ -51,6 +51,17 @@ const seeds = [...catalog, ...SEEDS_EXTRA].map(c => {
   const P = require(fileOf(c.id)); seed.topics = P.topics; seed.anticipation = P.anticipation; seed.draft = true;
   return seed;
 });
+// Seeds made from exam problems the lecturer chose to build; each flower is drawn from its own equation.
+const EXAM_LOOK = [
+  ['ovate', pal('#c9785e', '#f6d6c6', '#97452e')], ['elliptic', pal('#7d8fc4', '#dfe5f5', '#4a5c94')], ['runcinate', pal('#d4a03c', '#f8e6b8', '#9c6c16')],
+  ['heart', pal('#b86aa8', '#f2daec', '#80407a')], ['trifoliate', pal('#5f9a8a', '#d5ece5', '#356c5e')], ['ovate', pal('#a9665a', '#f0d2cb', '#723a30')],
+  ['compound', pal('#8a7cc0', '#e3def4', '#574a8e')], ['linear', pal('#d0704a', '#f7d3c0', '#953d1e')], ['elliptic', pal('#6f8fb0', '#dbe6f1', '#3f5f80')],
+  ['pinnatifid', pal('#c4586c', '#f4d2d8', '#8c2f43')], ['heart', pal('#9a9a4a', '#ecedcf', '#66661f')], ['ovate', pal('#4f86a8', '#d2e5ef', '#2a5a7a')]
+];
+for (const [i, e] of require(path.join(__dirname, 'seeds', 'exam-seeds.js')).entries()) {
+  const [leaf, C] = EXAM_LOOK[i % EXAM_LOOK.length];
+  seeds.push({ id: e.id, title: e.title, eq: e.eq, shelf: 'exam', form: 'tree', price: 4, latin: e.latin, flower: e.id, leaf, C, source: e.source, meaning: e.meaning, topics: e.topics, anticipation: e.anticipation, draft: true });
+}
 for (const [i, m] of require(path.join(__dirname, 'seeds', 'mysteries.js')).entries())
   seeds.push({ id: m.id, mystery: m.number, title: m.title, eq: m.eq, latin: m.latin, flower: m.flower, shelf: 'mystery', form: 'wild', price: 1, ...MYSTERY_LOOK[i], meaning: m.meaning, topics: m.topics, anticipation: m.anticipation, draft: true });
 const n = seeds.reduce((a, s) => a + Object.values(s.topics).reduce((b, t) => b + t.questions.length, 0), 0);

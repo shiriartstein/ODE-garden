@@ -71,7 +71,7 @@ window.SEEDS = [
      {
       "id": "lg-form",
       "kind": "many",
-      "prompt": "Which equations have the form ẋ = kx(c − x) for some positive constants k and c? Select all that apply.",
+      "prompt": "Which equations are of the form ẋ = kx(c − x), for a suitable choice of positive constants k and c? Select all that apply.",
       "choices": [
        "ẋ = 5x(1 − x/8)",
        "ẋ = 6x − 2x²",
@@ -427,16 +427,16 @@ window.SEEDS = [
      {
       "id": "lg-stab",
       "kind": "one",
-      "prompt": "Which description of the equilibria fits?",
+      "prompt": "Read the phase line near each equilibrium. What does it show? (Stability is defined and proved later in the course; here you read it from the picture.)",
       "choices": [
-       "0 is unstable and c is asymptotically stable",
-       "Both are asymptotically stable",
-       "0 is asymptotically stable and c is unstable",
-       "Both are unstable"
+       "Solutions near 0 move away from it; solutions near c, on both sides, move toward c",
+       "Solutions near both equilibria move toward them",
+       "Solutions near 0 move toward it; solutions near c move away",
+       "Solutions near both move away"
       ],
       "correct": 0,
       "hint": "Look at the arrows next to each equilibrium.",
-      "explain": "A small positive state moves right, away from 0. States on either side of c move toward c and converge to it.",
+      "explain": "A small positive state moves right, away from 0. States on either side of c move toward c. The phase line is enough to see this. Later in the course this is named and proved: 0 is unstable and c is asymptotically stable (see Linearization).",
       "ladder": [
        {
         "prompt": "Start at a small positive x. Which way does it move?",
@@ -483,12 +483,12 @@ window.SEEDS = [
       "prompt": "How many maximal solutions pass through a given point (t₀, x₀)?",
       "choices": [
        "None if x₀ < 0",
-       "Exactly one, although its interval may be finite",
+       "Exactly one, although the interval of time where it is defined may be finite",
        "Exactly one, always defined for every real t"
       ],
       "correct": 1,
       "hint": "Existence and uniqueness is local; global existence is a separate question.",
-      "explain": "F is a polynomial, so it is locally Lipschitz. The existence and uniqueness theorem gives exactly one maximal solution through each point. Its interval need not be all of ℝ: for x₀ < 0 it explodes in finite time.",
+      "explain": "F is a polynomial, so it is locally Lipschitz. The existence and uniqueness theorem gives exactly one maximal solution through each point. The interval of time where it is defined need not be all of ℝ: for x₀ < 0 it explodes in finite time.",
       "ladder": [
        {
         "prompt": "Is F(x) = kx(c − x) locally Lipschitz?",
@@ -511,7 +511,7 @@ window.SEEDS = [
       ],
       "correct": 1,
       "hint": "Which other solution takes the value c at time T?",
-      "explain": "If x(T) = c, the solution and the constant solution c would agree at time T. By uniqueness they would agree everywhere, so x₀ = c, a contradiction.",
+      "explain": "F(x) = kx(c − x) is a polynomial, hence locally Lipschitz, so the existence and uniqueness theorem applies: two different solutions can never meet. The constant x ≡ c is a solution. If our solution had x(T) = c, it would meet that constant solution at time T, so the two would be the same solution and x₀ = c, a contradiction. So it approaches c but never reaches it.",
       "ladder": [
        {
         "prompt": "Suppose x(T) = c. Which other solution has the value c at time T?",
@@ -525,16 +525,10 @@ window.SEEDS = [
      },
      {
       "id": "lg-limit",
-      "kind": "one",
-      "prompt": "For x₀ > c the solution decreases and stays above c, so it has a limit L ≥ c. Why is L = c?",
-      "choices": [
-       "A convergent differentiable function always has derivative tending to zero",
-       "If L > c then ẋ → kL(c − L) < 0, so eventually ẋ ≤ −δ and x would fall below every bound",
-       "A decreasing function always reaches its infimum"
-      ],
-      "correct": 1,
+      "kind": "write",
+      "prompt": "For x₀ > c the solution decreases and stays above c, so it has a limit L ≥ c. Prove that L = c. Write your argument, then compare it with a worked answer.",
+      "explain": "Suppose L > c. By continuity, ẋ = kx(c − x) → kL(c − L) < 0, so there are δ > 0 and T with ẋ ≤ −δ for all t ≥ T. Integrating, x(t) ≤ x(T) − δ(t − T), which goes below c for large t: impossible. So L = c. Note that convergence of x alone does not force ẋ → 0; here the equation gives the limit of ẋ.",
       "hint": "Use the equation to find the limit of ẋ.",
-      "explain": "If ẋ ≤ −δ for t ≥ T, then x(t) ≤ x(T) − δ(t − T) → −∞, impossible since x > c. So L = c. (Convergence alone does not force ẋ → 0: here the equation does.)",
       "ladder": [
        {
         "prompt": "If x(t) → L, what does ẋ = kx(c − x) tend to?",
@@ -582,16 +576,16 @@ window.SEEDS = [
      {
       "id": "lg-lin",
       "kind": "one",
-      "prompt": "Let F(x) = kx(c − x). What are F′(0) and F′(c)?",
+      "prompt": "Let F(x) = kx(c − x). Compute F′(0) and F′(c). What do they say about the stability of the equilibria?",
       "choices": [
-       "F′(0) = kc and F′(c) = −kc",
-       "F′(0) = 0 and F′(c) = −kc",
-       "F′(0) = kc and F′(c) = kc",
-       "F′(0) = −kc and F′(c) = kc"
+       "F′(0) = kc > 0: 0 is unstable; F′(c) = −kc < 0: c is asymptotically stable",
+       "F′(0) = 0: nothing can be said about 0; F′(c) = −kc: c is stable",
+       "F′(0) = kc and F′(c) = kc: both unstable",
+       "F′(0) = −kc and F′(c) = kc: 0 is stable, c unstable"
       ],
       "correct": 0,
       "hint": "Differentiate kcx − kx².",
-      "explain": "F′(x) = kc − 2kx. At 0 it is kc > 0 (unstable); at c it is −kc < 0 (asymptotically stable).",
+      "explain": "F′(x) = kc − 2kx. At 0 it is kc > 0, so 0 is unstable; at c it is −kc < 0, so c is asymptotically stable. This proves what the phase line showed in Phase portraits.",
       "ladder": [
        {
         "prompt": "Differentiate F(x) = kcx − kx².",
@@ -606,7 +600,7 @@ window.SEEDS = [
      {
       "id": "lg-rate-c",
       "kind": "one",
-      "prompt": "How fast does a solution near c approach c?",
+      "prompt": "You can do this without the explicit solution. How fast does a solution near c approach c?",
       "choices": [
        "Like e^{−kct}",
        "Like e^{−kt}",
@@ -640,7 +634,8 @@ window.SEEDS = [
    ],
    "correct": 1,
    "revealTopic": 3,
-   "reveal": "Between 0 and c the rate kx(c − x) is positive, so x increases. It can never reach or cross the constant solution c, so it rises and levels off at c."
+   "caution": "This is a guess, not a proof. Why a solution can never reach or cross c needs the existence and uniqueness theorem, which comes later in the course: for now, go by the picture.",
+   "reveal": "Between 0 and c the rate kx(c − x) is positive, so x increases and levels off at c. That it never reaches or crosses c is proved later, with existence and uniqueness: two solutions cannot meet."
   },
   "draft": true
  },
@@ -6292,6 +6287,2231 @@ window.SEEDS = [
    "correct": 0,
    "revealTopic": 5,
    "reveal": "x ≡ 0, (2t/3)^{3/2}, −(2t/3)^{3/2}, and any of these delayed by a waiting time at 0 are all solutions with x(0) = 0. ∛x is continuous but not Lipschitz at 0: existence stays, uniqueness fails."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-saddle-ivp",
+  "title": "A saddle with a chosen start",
+  "eq": "ẋ = Ax,  A = (3 −4 ; 1 −2)",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Sella directa",
+  "flower": "exam-saddle-ivp",
+  "leaf": "ovate",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#c9785e",
+   "petalLight": "#f6d6c6",
+   "petalDeep": "#97452e",
+   "bark": "#8b7258"
+  },
+  "source": "2006 A Q1; 2012 A Q1",
+  "meaning": "A linear saddle, started exactly on its stable line: the solution from (1, 1) runs straight into the origin.",
+  "topics": {
+   "0": {
+    "know": "A two-dimensional linear system with constant coefficients.",
+    "questions": [
+     {
+      "id": "esv-kind",
+      "kind": "one",
+      "prompt": "What kind of system is ẋ = Ax with A = (3 −4 ; 1 −2)?",
+      "choices": [
+       "Linear, autonomous, in the plane",
+       "Nonlinear, autonomous",
+       "Linear, non-autonomous",
+       "A single second-order equation"
+      ],
+      "correct": 0,
+      "hint": "Is the matrix constant?",
+      "explain": "The right-hand side is the constant matrix A times the state: linear, with no explicit t.",
+      "ladder": [
+       {
+        "prompt": "Write the system in coordinates.",
+        "answer": "ẋ₁ = 3x₁ − 4x₂, ẋ₂ = x₁ − 2x₂."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "det A = −2 ≠ 0, so the origin is the only equilibrium.",
+    "questions": [
+     {
+      "id": "esv-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "Only the origin",
+       "A whole line",
+       "The origin and (4, 1)",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Compute det A.",
+      "explain": "Ax = 0 has only the zero solution because det A = 3·(−2) − (−4)·1 = −2 ≠ 0.",
+      "ladder": [
+       {
+        "prompt": "Compute det A.",
+        "answer": "3·(−2) − (−4)·1 = −6 + 4 = −2."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "A saddle: solutions on the line spanned by (1, 1) run into the origin; those on (4, 1) run out; all others follow hyperbola-like curves.",
+    "questions": [
+     {
+      "id": "esv-lines",
+      "kind": "one",
+      "prompt": "Which lines through the origin are made of trajectories?",
+      "choices": [
+       "The lines spanned by (4, 1) and by (1, 1)",
+       "The two axes",
+       "The line y = −x only",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Eigenvectors span invariant lines.",
+      "explain": "Eigenvectors span invariant lines: (4, 1) for eigenvalue 2 (outgoing), (1, 1) for eigenvalue −1 (incoming).",
+      "ladder": [
+       {
+        "prompt": "Is A(1, 1) a multiple of (1, 1)?",
+        "choices": [
+         "Yes: A(1, 1) = (−1, −1)",
+         "No"
+        ],
+        "correct": 0
+       },
+       {
+        "prompt": "Is A(4, 1) a multiple of (4, 1)?",
+        "choices": [
+         "Yes: A(4, 1) = (8, 2)",
+         "No"
+        ],
+        "correct": 0
+       }
+      ]
+     }
+    ]
+   },
+   "6": {
+    "know": "Eigenvalues 2 and −1 with eigenvectors (4, 1) and (1, 1): a saddle. Since (1, 1) is an eigenvector, x(t) = e^{−t}(1, 1).",
+    "questions": [
+     {
+      "id": "esv-eig",
+      "kind": "one",
+      "prompt": "What are the eigenvalues of A?",
+      "choices": [
+       "2 and −1",
+       "−2 and 1",
+       "±i",
+       "1 and 1"
+      ],
+      "correct": 0,
+      "hint": "Use trace and determinant.",
+      "explain": "trace A = 1 and det A = −2, so λ² − λ − 2 = (λ − 2)(λ + 1) = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute trace A and det A.",
+        "answer": "trace 1, determinant −2."
+       },
+       {
+        "prompt": "Solve λ² − λ − 2 = 0.",
+        "answer": "λ = 2 or λ = −1."
+       }
+      ]
+     },
+     {
+      "id": "esv-sol",
+      "kind": "one",
+      "prompt": "Which is the solution with x(0) = (1, 1)?",
+      "choices": [
+       "x(t) = e^{−t}(1, 1)",
+       "x(t) = e^{2t}(1, 1)",
+       "x(t) = e^{2t}(4, 1) − e^{−t}(3, 0)",
+       "x(t) = (cos t, sin t)"
+      ],
+      "correct": 0,
+      "hint": "Compute A(1, 1).",
+      "explain": "A(1, 1) = (−1, −1) = −(1, 1): the start is an eigenvector for −1, so the solution stays on that line and decays like e^{−t}.",
+      "ladder": [
+       {
+        "prompt": "Compute A(1, 1).",
+        "answer": "(3 − 4, 1 − 2) = (−1, −1)."
+       },
+       {
+        "prompt": "What does that make (1, 1)?",
+        "answer": "An eigenvector for the eigenvalue −1."
+       }
+      ]
+     },
+     {
+      "id": "esv-type",
+      "kind": "one",
+      "prompt": "What kind of equilibrium is the origin?",
+      "choices": [
+       "A saddle",
+       "A stable node",
+       "An unstable node",
+       "A center"
+      ],
+      "correct": 0,
+      "hint": "Look at the signs of the eigenvalues.",
+      "explain": "Real eigenvalues of opposite signs give a saddle: unstable, although solutions on the stable line approach it.",
+      "ladder": [
+       {
+        "prompt": "Do the eigenvalues have the same sign?",
+        "choices": [
+         "No: 2 > 0 > −1",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "esv-det",
+      "kind": "one",
+      "prompt": "What is det e^{tA}?",
+      "choices": [
+       "eᵗ",
+       "e^{−2t}",
+       "1",
+       "e^{2t}"
+      ],
+      "correct": 0,
+      "hint": "Use det e^{tA} = e^{t · trace A}.",
+      "explain": "det e^{tA} = e^{t · trace A} = eᵗ, also the product e^{2t}e^{−t}.",
+      "ladder": [
+       {
+        "prompt": "What is trace A?",
+        "answer": "1."
+       }
+      ]
+     }
+    ]
+   },
+   "9": {
+    "know": "The ω-limit set of (1, 1) is the origin.",
+    "questions": [
+     {
+      "id": "esv-omega",
+      "kind": "one",
+      "prompt": "What is the ω-limit set of (1, 1)?",
+      "choices": [
+       "The origin",
+       "The empty set",
+       "The line through (1, 1)",
+       "The line through (4, 1)"
+      ],
+      "correct": 0,
+      "hint": "Where does the solution go?",
+      "explain": "e^{−t}(1, 1) tends to the origin.",
+      "ladder": [
+       {
+        "prompt": "What is lim e^{−t}(1, 1)?",
+        "answer": "(0, 0)."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = Ax with A = (3 −4 ; 1 −2). A solution starts at (1, 1). What will it do in the long run?",
+   "choices": [
+    "Run straight into the origin",
+    "Run off to infinity",
+    "Circle the origin",
+    "Spiral into the origin"
+   ],
+   "correct": 0,
+   "revealTopic": 6,
+   "caution": "This is a guess: most starting points of a saddle run off to infinity, so think about whether (1, 1) is special.",
+   "reveal": "(1, 1) is an eigenvector for the eigenvalue −1, so x(t) = e^{−t}(1, 1): the solution runs straight into the origin along the stable line."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-lyap-sink",
+  "title": "A Lyapunov function for a nonlinear sink",
+  "eq": "ẋ = −x − 2y + x²,  ẏ = x − 4y + xy",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Fovea quadrata",
+  "flower": "exam-lyap-sink",
+  "leaf": "elliptic",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#7d8fc4",
+   "petalLight": "#dfe5f5",
+   "petalDeep": "#4a5c94",
+   "bark": "#8b7258"
+  },
+  "source": "2012 A Q3",
+  "meaning": "A nonlinear system whose origin is a stable node. V = x² + 2y² proves it by Lyapunov's method, on the region x < 1.",
+  "topics": {
+   "2": {
+    "know": "The equilibria are (0, 0), (2, 1) and (3, 3).",
+    "questions": [
+     {
+      "id": "els-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "(0, 0), (2, 1) and (3, 3)",
+       "Only (0, 0)",
+       "(0, 0) and (1, 0)",
+       "(0, 0) and (4, 0)"
+      ],
+      "correct": 0,
+      "hint": "Solve the second equation for y first.",
+      "explain": "From the second equation y = x/(4 − x). Substituting into the first gives x = 0 or (x − 1)(4 − x) = 2, that is x² − 5x + 6 = 0, so x = 2 or x = 3.",
+      "ladder": [
+       {
+        "prompt": "Solve x − 4y + xy = 0 for y.",
+        "answer": "y(4 − x) = x, so y = x/(4 − x) (x = 4 gives no solution)."
+       },
+       {
+        "prompt": "Substitute into −x − 2y + x² = 0 and simplify.",
+        "answer": "x[(x − 1)(4 − x) − 2] = 0, i.e. x = 0 or x² − 5x + 6 = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "The linearization at 0 is (−1 −2 ; 1 −4), with eigenvalues −2 and −3: a stable node.",
+    "questions": [
+     {
+      "id": "els-lin",
+      "kind": "one",
+      "prompt": "What does linearization at the origin give?",
+      "choices": [
+       "Eigenvalues −2 and −3: a stable node",
+       "Eigenvalues ±i: inconclusive",
+       "Eigenvalues 2 and −3: a saddle",
+       "A double eigenvalue 0"
+      ],
+      "correct": 0,
+      "hint": "Drop the quadratic terms.",
+      "explain": "D F(0, 0) = (−1 −2 ; 1 −4): trace −5, determinant 4 + 2 = 6, so λ² + 5λ + 6 = (λ + 2)(λ + 3).",
+      "ladder": [
+       {
+        "prompt": "Write the linear part.",
+        "answer": "ẋ = −x − 2y, ẏ = x − 4y."
+       },
+       {
+        "prompt": "Trace and determinant?",
+        "answer": "Trace −5, determinant 6."
+       }
+      ]
+     }
+    ]
+   },
+   "8": {
+    "know": "V = x² + 2y² gives V̇ = −2x²(1 − x) − 4y²(4 − x) < 0 for x < 1, (x, y) ≠ 0: the origin is asymptotically stable.",
+    "questions": [
+     {
+      "id": "els-choose",
+      "kind": "one",
+      "prompt": "Try V = x² + by². Which b cancels the mixed terms xy in V̇?",
+      "choices": [
+       "b = 2",
+       "b = 1",
+       "b = 4",
+       "b = 1/2"
+      ],
+      "correct": 0,
+      "hint": "Collect the xy terms of V̇.",
+      "explain": "V̇ = 2x(−x − 2y + x²) + 2by(x − 4y + xy). The xy terms are −4xy + 2bxy, which cancel when b = 2.",
+      "ladder": [
+       {
+        "prompt": "Write the xy terms of 2x(−x − 2y) + 2by(x − 4y).",
+        "answer": "−4xy + 2bxy."
+       }
+      ]
+     },
+     {
+      "id": "els-vdot",
+      "kind": "one",
+      "prompt": "With V = x² + 2y², what is V̇?",
+      "choices": [
+       "−2x²(1 − x) − 4y²(4 − x)",
+       "−2x² − 16y²",
+       "2x³ − 2x²",
+       "0"
+      ],
+      "correct": 0,
+      "hint": "Expand and group by x² and y².",
+      "explain": "V̇ = 2x³ − 2x² + 4xy² − 16y² = −2x²(1 − x) − 4y²(4 − x).",
+      "ladder": [
+       {
+        "prompt": "Expand V̇.",
+        "answer": "2x³ − 2x² + 4xy² − 16y²."
+       },
+       {
+        "prompt": "Group the terms.",
+        "answer": "−2x²(1 − x) − 4y²(4 − x)."
+       }
+      ]
+     },
+     {
+      "id": "els-concl",
+      "kind": "one",
+      "prompt": "What does V prove?",
+      "choices": [
+       "The origin is asymptotically stable: V > 0 and V̇ < 0 near it (x < 1)",
+       "Only that the origin is stable",
+       "That every solution tends to the origin",
+       "Nothing, since V̇ > 0 for x > 4"
+      ],
+      "correct": 0,
+      "hint": "Lyapunov's theorem is local.",
+      "explain": "Lyapunov's theorem needs V̇ < 0 only in a neighbourhood of the equilibrium. It does not say that every solution tends to 0: (2, 1) and (3, 3) are equilibria too.",
+      "ladder": [
+       {
+        "prompt": "Where is V̇ < 0?",
+        "answer": "Wherever x < 1, except at the origin."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = −x − 2y + x², ẏ = x − 4y + xy. A solution starts near the origin. What will it do?",
+   "choices": [
+    "Tend to the origin",
+    "Circle the origin",
+    "Run away from the origin",
+    "Stay where it starts"
+   ],
+   "correct": 0,
+   "revealTopic": 8,
+   "reveal": "Near the origin the linear part −x − 2y, x − 4y dominates. V = x² + 2y² decreases there, so solutions tend to the origin."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-cubic-repel",
+  "title": "A repelling cubic force",
+  "eq": "ẍ − 2x³ = 0",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Fuga cubica",
+  "flower": "exam-cubic-repel",
+  "leaf": "runcinate",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#d4a03c",
+   "petalLight": "#f8e6b8",
+   "petalDeep": "#9c6c16",
+   "bark": "#8b7258"
+  },
+  "source": "2012 A Q5",
+  "meaning": "Newton's equation with a force 2x³ pushing away from the origin. Energy y²/2 − x⁴/2 is conserved, and every nonzero solution explodes in finite time.",
+  "topics": {
+   "0": {
+    "know": "With y = ẋ: ẋ = y, ẏ = 2x³. The force 2x³ pushes away from 0.",
+    "questions": [
+     {
+      "id": "ecr-system",
+      "kind": "one",
+      "prompt": "Which first-order system is equivalent?",
+      "choices": [
+       "ẋ = y, ẏ = 2x³",
+       "ẋ = y, ẏ = −2x³",
+       "ẋ = 2x³, ẏ = y",
+       "ẋ = y, ẏ = 2y³"
+      ],
+      "correct": 0,
+      "hint": "Solve for ẍ.",
+      "explain": "ẍ = 2x³, so ẏ = ẍ = 2x³.",
+      "ladder": [
+       {
+        "prompt": "Solve ẍ − 2x³ = 0 for ẍ.",
+        "answer": "ẍ = 2x³."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is the origin.",
+    "questions": [
+     {
+      "id": "ecr-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "Only (0, 0)",
+       "The whole x-axis",
+       "(±1, 0)",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Both components must vanish.",
+      "explain": "y = 0 and 2x³ = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve y = 0, 2x³ = 0.",
+        "answer": "x = y = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "Every nonzero orbit leaves every bounded set; only the origin stays put.",
+    "questions": [
+     {
+      "id": "ecr-bounded",
+      "kind": "one",
+      "prompt": "Which solutions are bounded on their whole interval of definition?",
+      "choices": [
+       "Only x ≡ 0",
+       "Those with E < 0",
+       "Those with E = 0",
+       "All of them"
+      ],
+      "correct": 0,
+      "hint": "Look at each energy level.",
+      "explain": "For E > 0, y never vanishes and x runs off monotonically. For E < 0, |x| ≥ (−2E)^{1/4}: the orbit turns once on the x-axis and runs off on both ends. For E = 0, y = ±x²: one time direction approaches 0, the other explodes.",
+      "ladder": [
+       {
+        "prompt": "If E > 0, can y vanish?",
+        "answer": "No: y² = 2E + x⁴ > 0, so x is monotone and goes to infinity."
+       },
+       {
+        "prompt": "On y = −x² with x > 0, what happens backward in time?",
+        "answer": "ẋ = −x², so backward x grows and explodes in finite time."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "E = y²/2 − x⁴/2 is conserved; E = 0 gives the curves y = ±x² through the origin.",
+    "questions": [
+     {
+      "id": "ecr-energy",
+      "kind": "one",
+      "prompt": "Which quantity is conserved?",
+      "choices": [
+       "y²/2 − x⁴/2",
+       "y²/2 + x⁴/2",
+       "y² + x²",
+       "y − x²"
+      ],
+      "correct": 0,
+      "hint": "Differentiate along a solution.",
+      "explain": "d/dt(y²/2 − x⁴/2) = y·2x³ − 2x³·y = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute d/dt(y²/2 − x⁴/2).",
+        "answer": "yẏ − 2x³ẋ = 2x³y − 2x³y = 0."
+       }
+      ]
+     },
+     {
+      "id": "ecr-zero",
+      "kind": "one",
+      "prompt": "What does the level E = 0 look like?",
+      "choices": [
+       "The two curves y = x² and y = −x², meeting at the origin",
+       "A circle",
+       "The x-axis",
+       "A single point"
+      ],
+      "correct": 0,
+      "hint": "Solve y² = x⁴.",
+      "explain": "y²/2 = x⁴/2 means y = ±x².",
+      "ladder": [
+       {
+        "prompt": "Solve y² = x⁴.",
+        "answer": "y = x² or y = −x²."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "F(x, y) = (y, 2x³) is locally Lipschitz: solutions are unique, but they can explode in finite time.",
+    "questions": [
+     {
+      "id": "ecr-explode",
+      "kind": "one",
+      "prompt": "On E = 0 with x > 0 and y = x², how does x behave?",
+      "choices": [
+       "ẋ = x², so x explodes in finite time",
+       "x → 0",
+       "x grows like eᵗ",
+       "x is periodic"
+      ],
+      "correct": 0,
+      "hint": "Use ẋ = y on the curve.",
+      "explain": "On that curve ẋ = y = x², a first-order equation whose positive solutions explode in finite time, like 1/(T − t).",
+      "ladder": [
+       {
+        "prompt": "What is ẋ on y = x²?",
+        "answer": "ẋ = x²."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẍ − 2x³ = 0. Which solutions stay bounded?",
+   "choices": [
+    "Only x ≡ 0",
+    "All of them",
+    "Those starting near 0",
+    "Those with ẋ(0) = 0"
+   ],
+   "correct": 0,
+   "revealTopic": 4,
+   "reveal": "E = ẋ²/2 − x⁴/2 is conserved. Every orbit other than the origin leaves to infinity in at least one time direction, in finite time, so only x ≡ 0 is bounded."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-cubic-osc",
+  "title": "A hardening oscillator",
+  "eq": "ẍ + 2x³ = 0",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Pulsus cubicus",
+  "flower": "exam-cubic-osc",
+  "leaf": "heart",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#b86aa8",
+   "petalLight": "#f2daec",
+   "petalDeep": "#80407a",
+   "bark": "#8b7258"
+  },
+  "source": "2006 B Q4",
+  "meaning": "A spring whose force 2x³ is weak near rest and strong far away. Energy y²/2 + x⁴/2 is conserved: every motion is periodic, and larger swings are faster.",
+  "topics": {
+   "0": {
+    "know": "With y = ẋ: ẋ = y, ẏ = −2x³.",
+    "questions": [
+     {
+      "id": "eco-system",
+      "kind": "one",
+      "prompt": "Which system is equivalent?",
+      "choices": [
+       "ẋ = y, ẏ = −2x³",
+       "ẋ = y, ẏ = 2x³",
+       "ẋ = −2x³, ẏ = y",
+       "ẋ = y, ẏ = −2x"
+      ],
+      "correct": 0,
+      "hint": "Solve for ẍ.",
+      "explain": "ẍ = −2x³.",
+      "ladder": [
+       {
+        "prompt": "Solve for ẍ.",
+        "answer": "ẍ = −2x³."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "The only equilibrium is the origin.",
+    "questions": [
+     {
+      "id": "eco-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "Only (0, 0)",
+       "(±1, 0) and (0, 0)",
+       "The x-axis",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Both components vanish.",
+      "explain": "y = 0 and x³ = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve y = 0, −2x³ = 0.",
+        "answer": "x = y = 0."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "E = y²/2 + x⁴/2 is conserved; its positive levels are closed curves round the origin.",
+    "questions": [
+     {
+      "id": "eco-energy",
+      "kind": "one",
+      "prompt": "Which quantity is conserved?",
+      "choices": [
+       "y²/2 + x⁴/2",
+       "y²/2 − x⁴/2",
+       "y² + x²",
+       "xy"
+      ],
+      "correct": 0,
+      "hint": "Differentiate along a solution.",
+      "explain": "d/dt(y²/2 + x⁴/2) = y(−2x³) + 2x³y = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute the derivative.",
+        "answer": "yẏ + 2x³ẋ = −2x³y + 2x³y = 0."
+       }
+      ]
+     },
+     {
+      "id": "eco-closed",
+      "kind": "one",
+      "prompt": "Why is every solution periodic (apart from the origin)?",
+      "choices": [
+       "Each positive level of E is a closed curve with no equilibrium on it",
+       "Because the system is linear",
+       "Because the force is odd",
+       "It is not"
+      ],
+      "correct": 0,
+      "hint": "Look at the level sets of E.",
+      "explain": "E has a strict minimum at the origin and grows to ∞ in every direction, so its positive levels are closed curves. With no equilibrium on them, the motion goes round and round.",
+      "ladder": [
+       {
+        "prompt": "Is E bounded on a level set?",
+        "answer": "Yes, and so are x and y: |x| ≤ (2E)^{1/4}, |y| ≤ √(2E)."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "Every solution is bounded, so it exists for all time.",
+    "questions": [
+     {
+      "id": "eco-global",
+      "kind": "one",
+      "prompt": "Why does every solution exist for all t?",
+      "choices": [
+       "It stays on a bounded level set of E, and a bounded solution cannot stop at a finite time",
+       "The field is globally Lipschitz",
+       "Because it is periodic by definition"
+      ],
+      "correct": 0,
+      "hint": "Is the field globally Lipschitz?",
+      "explain": "The field (y, −2x³) is only locally Lipschitz, so the argument is boundedness plus the continuation theorem.",
+      "ladder": [
+       {
+        "prompt": "Is (y, −2x³) globally Lipschitz?",
+        "answer": "No: the derivative 6x² is unbounded."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "Linearization at 0 has a double eigenvalue 0 and decides nothing; energy decides.",
+    "questions": [
+     {
+      "id": "eco-lin",
+      "kind": "one",
+      "prompt": "What does linearization at the origin say?",
+      "choices": [
+       "Nothing: D F(0, 0) = (0 1 ; 0 0) has eigenvalues 0, 0",
+       "It is a center",
+       "It is a saddle",
+       "It is a sink"
+      ],
+      "correct": 0,
+      "hint": "Compute D F(0, 0).",
+      "explain": "∂(−2x³)/∂x = −6x² vanishes at 0. The origin is non-hyperbolic; the energy shows it is stable (surrounded by closed orbits).",
+      "ladder": [
+       {
+        "prompt": "Compute D F(x, y).",
+        "answer": "(0 1 ; −6x² 0)."
+       }
+      ]
+     },
+     {
+      "id": "eco-period",
+      "kind": "one",
+      "prompt": "If x(t) is a solution, so is A·x(At). What does this say about the period of a swing of amplitude A?",
+      "choices": [
+       "It is proportional to 1/A: larger swings are faster",
+       "It does not depend on A",
+       "It is proportional to A",
+       "It is proportional to A²"
+      ],
+      "correct": 0,
+      "hint": "Check the claim, then compare periods.",
+      "explain": "d²/dt² [A x(At)] = A³ẍ(At) = −2A³x(At)³ = −2(A x(At))³. Scaling the amplitude by A divides the period by A.",
+      "ladder": [
+       {
+        "prompt": "Compute d²/dt² of A·x(At).",
+        "answer": "A³ẍ(At) = −2(A x(At))³."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẍ + 2x³ = 0. The mass is pulled to x = 1 and released. What will it do?",
+   "choices": [
+    "Swing between −1 and 1 for ever",
+    "Come to rest at 0",
+    "Swing with growing swings",
+    "Move off to infinity"
+   ],
+   "correct": 0,
+   "revealTopic": 4,
+   "reveal": "Energy ẋ²/2 + x⁴/2 is conserved, so x swings between −1 and 1 for ever."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-escape-3d",
+  "title": "Which solutions escape",
+  "eq": "ẋ = Ax,  A = (−2 1 −2 ; 1 −2 2 ; 3 −3 5)",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Effugium planum",
+  "flower": "exam-escape-3d",
+  "leaf": "trifoliate",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#5f9a8a",
+   "petalLight": "#d5ece5",
+   "petalDeep": "#356c5e",
+   "bark": "#8b7258"
+  },
+  "source": "2012 B Q2",
+  "meaning": "A 3×3 system with eigenvalues 3, −1, −1. Solutions escape to infinity exactly when they start off the plane x₁ − x₂ + 2x₃ = 0.",
+  "topics": {
+   "6": {
+    "know": "Eigenvalues 3 (eigenvector (−1, 1, 3)) and −1 (the plane x₁ − x₂ + 2x₃ = 0). |x(t)| → ∞ exactly for x(0) off that plane.",
+    "questions": [
+     {
+      "id": "ee-eig",
+      "kind": "one",
+      "prompt": "Which are the eigenvalues of A?",
+      "choices": [
+       "3, −1, −1",
+       "1, 1, 3",
+       "−3, 1, 1",
+       "0, 1, 2"
+      ],
+      "correct": 0,
+      "hint": "Check A + I and the trace.",
+      "explain": "trace A = 1 = 3 − 1 − 1 and det A = 3 = 3 · (−1) · (−1); one checks that A + I has rank 1.",
+      "ladder": [
+       {
+        "prompt": "Compute A + I.",
+        "answer": "(−1 1 −2 ; 1 −1 2 ; 3 −3 6): every row is a multiple of (1, −1, 2), so rank 1."
+       },
+       {
+        "prompt": "What does rank 1 give?",
+        "answer": "The eigenvalue −1 has a two-dimensional eigenspace. The trace then gives the third eigenvalue: 1 − (−1) − (−1) = 3."
+       }
+      ]
+     },
+     {
+      "id": "ee-plane",
+      "kind": "one",
+      "prompt": "What is the eigenspace of −1?",
+      "choices": [
+       "The plane x₁ − x₂ + 2x₃ = 0",
+       "The line through (1, 1, 0)",
+       "The plane x₃ = 0",
+       "The line through (−1, 1, 3)"
+      ],
+      "correct": 0,
+      "hint": "Look at the rows of A + I.",
+      "explain": "Every row of A + I is a multiple of (1, −1, 2), so (A + I)x = 0 is the single equation x₁ − x₂ + 2x₃ = 0.",
+      "ladder": [
+       {
+        "prompt": "Which equation do the rows of A + I give?",
+        "answer": "x₁ − x₂ + 2x₃ = 0."
+       }
+      ]
+     },
+     {
+      "id": "ee-escape",
+      "kind": "one",
+      "prompt": "Which solutions satisfy |x(t)| → ∞ as t → ∞?",
+      "choices": [
+       "Exactly those with x(0) not on the plane x₁ − x₂ + 2x₃ = 0",
+       "All of them",
+       "Those with x(0) on the line through (−1, 1, 3) only",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Decompose x(0) along the eigenspaces.",
+      "explain": "Write x(0) = p + c(−1, 1, 3) with p on the plane. Then x(t) = e^{−t}p + c e^{3t}(−1, 1, 3), which escapes iff c ≠ 0. Since (−1, 1, 3) is not on the plane, c ≠ 0 iff x(0) is off the plane.",
+      "ladder": [
+       {
+        "prompt": "Write the solution for x(0) = p + c v, with p in the plane and v = (−1, 1, 3).",
+        "answer": "x(t) = e^{−t}p + c e^{3t}v."
+       },
+       {
+        "prompt": "Is v on the plane x₁ − x₂ + 2x₃ = 0?",
+        "choices": [
+         "No: −1 − 1 + 6 = 4 ≠ 0",
+         "Yes"
+        ],
+        "correct": 0
+       }
+      ]
+     },
+     {
+      "id": "ee-diag",
+      "kind": "one",
+      "prompt": "Is A diagonalizable?",
+      "choices": [
+       "Yes: the eigenspaces have dimensions 2 and 1",
+       "No: −1 is a double eigenvalue",
+       "Only over ℂ"
+      ],
+      "correct": 0,
+      "hint": "Compare multiplicity with eigenspace dimension.",
+      "explain": "The eigenvalue −1 has a two-dimensional eigenspace, matching its multiplicity, so there is a basis of eigenvectors.",
+      "ladder": [
+       {
+        "prompt": "What is the dimension of the eigenspace of −1?",
+        "answer": "2, the plane."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = Ax with A = (−2 1 −2 ; 1 −2 2 ; 3 −3 5). Do most solutions escape to infinity?",
+   "choices": [
+    "Yes: all except those starting on one plane",
+    "No: all tend to 0",
+    "Only those on one line escape",
+    "None escapes"
+   ],
+   "correct": 0,
+   "revealTopic": 6,
+   "reveal": "The eigenvalue 3 has eigenvector (−1, 1, 3); the eigenvalue −1 has the whole plane x₁ − x₂ + 2x₃ = 0. A solution escapes iff it has a component along (−1, 1, 3), that is iff it starts off that plane."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-center-lyap",
+  "title": "Linearization says center, Lyapunov decides",
+  "eq": "ẋ = x − y − xy²,  ẏ = 2x − y − y³",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Vortex decisus",
+  "flower": "exam-center-lyap",
+  "leaf": "ovate",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#a9665a",
+   "petalLight": "#f0d2cb",
+   "petalDeep": "#723a30",
+   "bark": "#8b7258"
+  },
+  "source": "2012 B Q4",
+  "meaning": "The linear part is a center, so linearization decides nothing. V = 2x² − 2xy + y² has V̇ = −2y²V, and LaSalle shows the origin is asymptotically stable.",
+  "topics": {
+   "2": {
+    "know": "The origin is the only real equilibrium.",
+    "questions": [
+     {
+      "id": "ecl-eq",
+      "kind": "one",
+      "prompt": "Which real points are equilibria?",
+      "choices": [
+       "Only the origin",
+       "The origin and (1, 1)",
+       "The whole line y = x",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Solve the first equation for x.",
+      "explain": "From the first equation x(1 − y²) = y. Substituting into the second leads, for y ≠ 0, to y⁴ = −1, which has no real solution.",
+      "ladder": [
+       {
+        "prompt": "From x − y − xy² = 0, express x.",
+        "answer": "x = y/(1 − y²) (y = ±1 is impossible)."
+       },
+       {
+        "prompt": "Substitute into 2x − y − y³ = 0.",
+        "answer": "y = 0, or 2 = (1 + y²)(1 − y²) = 1 − y⁴: no real y."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "D F(0, 0) = (1 −1 ; 2 −1): trace 0, determinant 1, eigenvalues ±i. The test is inconclusive.",
+    "questions": [
+     {
+      "id": "ecl-lin",
+      "kind": "one",
+      "prompt": "What does linearization at the origin give?",
+      "choices": [
+       "Eigenvalues ±i: inconclusive",
+       "A stable focus",
+       "A saddle",
+       "An unstable node"
+      ],
+      "correct": 0,
+      "hint": "Trace and determinant.",
+      "explain": "trace 0 and det 1, so λ² + 1 = 0. Purely imaginary eigenvalues are not hyperbolic: the nonlinear terms decide.",
+      "ladder": [
+       {
+        "prompt": "Write the linear part.",
+        "answer": "ẋ = x − y, ẏ = 2x − y."
+       },
+       {
+        "prompt": "Trace and determinant?",
+        "answer": "0 and 1."
+       }
+      ]
+     }
+    ]
+   },
+   "8": {
+    "know": "V = 2x² − 2xy + y² is positive definite, V̇ = −2y²V ≤ 0, and by LaSalle the origin is asymptotically stable.",
+    "questions": [
+     {
+      "id": "ecl-V",
+      "kind": "one",
+      "prompt": "For V = 2x² − 2xy + y², what is V̇?",
+      "choices": [
+       "−2y²V",
+       "0",
+       "−2x²V",
+       "−V"
+      ],
+      "correct": 0,
+      "hint": "Compute the linear and the cubic parts separately.",
+      "explain": "The linear part gives 0 (V is a conserved quantity of the linearization). The cubic terms give (4x − 2y)(−xy²) + (2y − 2x)(−y³) = −2y²(2x² − 2xy + y²).",
+      "ladder": [
+       {
+        "prompt": "V̇ from the linear part?",
+        "answer": "(4x − 2y)(x − y) + (2y − 2x)(2x − y) = 0."
+       },
+       {
+        "prompt": "V̇ from the cubic part?",
+        "answer": "−4x²y² + 4xy³ − 2y⁴ = −2y²V."
+       }
+      ]
+     },
+     {
+      "id": "ecl-posdef",
+      "kind": "one",
+      "prompt": "Why is V = 2x² − 2xy + y² positive away from the origin?",
+      "choices": [
+       "V = x² + (x − y)², a sum of squares vanishing only at 0",
+       "All its coefficients are positive",
+       "Because V̇ ≤ 0"
+      ],
+      "correct": 0,
+      "hint": "Complete the square.",
+      "explain": "x² + (x − y)² = 2x² − 2xy + y².",
+      "ladder": [
+       {
+        "prompt": "Expand x² + (x − y)².",
+        "answer": "2x² − 2xy + y²."
+       }
+      ]
+     },
+     {
+      "id": "ecl-lasalle",
+      "kind": "one",
+      "prompt": "V̇ = 0 on the line y = 0. Which solutions can stay there?",
+      "choices": [
+       "Only the origin, so by LaSalle the origin is asymptotically stable",
+       "All of them",
+       "Those with x > 0",
+       "None, so the origin is unstable"
+      ],
+      "correct": 0,
+      "hint": "If y stays 0, what is ẏ?",
+      "explain": "On y ≡ 0 we need ẏ = 2x = 0, so x = 0. The largest invariant set in {V̇ = 0} is the origin.",
+      "ladder": [
+       {
+        "prompt": "If y ≡ 0, what does the second equation force?",
+        "answer": "ẏ = 2x = 0, so x = 0."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = x − y − xy², ẏ = 2x − y − y³. Start near the origin. What will the solution do?",
+   "choices": [
+    "Slowly spiral into the origin",
+    "Circle the origin for ever",
+    "Spiral out",
+    "Jump to another equilibrium"
+   ],
+   "correct": 0,
+   "revealTopic": 8,
+   "reveal": "V = 2x² − 2xy + y² satisfies V̇ = −2y²V ≤ 0, and by LaSalle every solution near the origin tends to it."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-variation",
+  "title": "Derivative with respect to a parameter",
+  "eq": "ẍ − x = (x + 1)² − μx²,  x(0) = 1/2, ẋ(0) = −1",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Variatio parametrica",
+  "flower": "exam-variation",
+  "leaf": "compound",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#8a7cc0",
+   "petalLight": "#e3def4",
+   "petalDeep": "#574a8e",
+   "bark": "#8b7258"
+  },
+  "source": "2006 A Q3",
+  "meaning": "How a solution changes when a parameter μ changes: y = ∂x/∂μ solves the equation of variation, a linear equation along the solution.",
+  "topics": {
+   "0": {
+    "know": "A second-order equation depending on a parameter μ, with initial values that do not depend on μ.",
+    "questions": [
+     {
+      "id": "evr-dep",
+      "kind": "one",
+      "prompt": "Do the initial values depend on μ?",
+      "choices": [
+       "No: x(0) = 1/2 and ẋ(0) = −1 for every μ",
+       "Yes",
+       "Only ẋ(0)"
+      ],
+      "correct": 0,
+      "hint": "Read the initial conditions.",
+      "explain": "They are fixed numbers, which is why y = ∂x/∂μ will start at 0 with zero derivative.",
+      "ladder": [
+       {
+        "prompt": "What is ∂/∂μ of the constant 1/2?",
+        "answer": "0."
+       }
+      ]
+     }
+    ]
+   },
+   "1": {
+    "know": "At μ = 1 the equation becomes ẍ = 3x + 1, solved by x = −1/3 + a e^{√3 t} + b e^{−√3 t}.",
+    "questions": [
+     {
+      "id": "evr-mu1",
+      "kind": "one",
+      "prompt": "What does the equation become at μ = 1?",
+      "choices": [
+       "ẍ = 3x + 1",
+       "ẍ = x + 1",
+       "ẍ = 3x² + 1",
+       "ẍ = 2x + 1"
+      ],
+      "correct": 0,
+      "hint": "Expand (x + 1)² − x².",
+      "explain": "(x + 1)² − x² = 2x + 1, so ẍ − x = 2x + 1.",
+      "ladder": [
+       {
+        "prompt": "Expand (x + 1)² − x².",
+        "answer": "2x + 1."
+       }
+      ]
+     },
+     {
+      "id": "evr-xsol",
+      "kind": "one",
+      "prompt": "Which form does x(t) have at μ = 1?",
+      "choices": [
+       "−1/3 + a e^{√3 t} + b e^{−√3 t}",
+       "a cos √3 t + b sin √3 t",
+       "−1/3 + (a + bt)eᵗ",
+       "e^{3t}"
+      ],
+      "correct": 0,
+      "hint": "Find a constant solution first.",
+      "explain": "ẍ − 3x = 1 has the constant solution −1/3; the homogeneous part has characteristic roots ±√3.",
+      "ladder": [
+       {
+        "prompt": "Which constant solves ẍ = 3x + 1?",
+        "answer": "x = −1/3."
+       },
+       {
+        "prompt": "Roots of λ² − 3 = 0?",
+        "answer": "±√3."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "y = ∂x/∂μ solves ÿ − y = 2(x + 1)y − 2μxy − x², y(0) = ẏ(0) = 0; at μ = 1, ÿ = 3y − x².",
+    "questions": [
+     {
+      "id": "evr-eq",
+      "kind": "one",
+      "prompt": "Which equation does y = ∂x/∂μ satisfy?",
+      "choices": [
+       "ÿ − y = 2(x + 1)y − 2μxy − x²",
+       "ÿ − y = (y + 1)² − μy²",
+       "ÿ − y = −x²",
+       "ÿ = 2(x + 1) − 2μx"
+      ],
+      "correct": 0,
+      "hint": "Differentiate each term with respect to μ.",
+      "explain": "Differentiate both sides in μ, using the chain rule: ∂/∂μ (x + 1)² = 2(x + 1)y and ∂/∂μ (μx²) = x² + 2μxy.",
+      "ladder": [
+       {
+        "prompt": "∂/∂μ of (x + 1)²?",
+        "answer": "2(x + 1)y."
+       },
+       {
+        "prompt": "∂/∂μ of μx²?",
+        "answer": "x² + 2μxy, by the product rule."
+       }
+      ]
+     },
+     {
+      "id": "evr-init",
+      "kind": "one",
+      "prompt": "What are y(0) and ẏ(0)?",
+      "choices": [
+       "0 and 0",
+       "1/2 and −1",
+       "1 and 0",
+       "They are unknown"
+      ],
+      "correct": 0,
+      "hint": "Differentiate x(0) = 1/2 in μ.",
+      "explain": "The initial values do not depend on μ, so their derivatives in μ are zero.",
+      "ladder": [
+       {
+        "prompt": "Differentiate x(0; μ) = 1/2 in μ.",
+        "answer": "y(0) = 0; the same for ẋ(0) = −1 gives ẏ(0) = 0."
+       }
+      ]
+     },
+     {
+      "id": "evr-mu1y",
+      "kind": "one",
+      "prompt": "What is the equation for y at μ = 1?",
+      "choices": [
+       "ÿ = 3y − x²",
+       "ÿ = y − x²",
+       "ÿ = 3y + 1",
+       "ÿ = −x²"
+      ],
+      "correct": 0,
+      "hint": "Substitute μ = 1 and simplify.",
+      "explain": "2(x + 1)y − 2xy = 2y, so ÿ − y = 2y − x², i.e. ÿ = 3y − x², a linear equation solved by variation of parameters with x(t) from above.",
+      "ladder": [
+       {
+        "prompt": "Simplify 2(x + 1)y − 2xy.",
+        "answer": "2y."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẍ − x = (x + 1)² − μx² with fixed initial values. Which equation does y = ∂x/∂μ satisfy?",
+   "choices": [
+    "A linear equation, with coefficients that depend on the solution x(t)",
+    "The same nonlinear equation",
+    "No equation: y is not differentiable",
+    "y ≡ 0"
+   ],
+   "correct": 0,
+   "revealTopic": 5,
+   "reveal": "Differentiating in μ gives ÿ − y = 2(x + 1)y − 2μxy − x², linear in y, with y(0) = ẏ(0) = 0."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-global-zero",
+  "title": "Only zero lives for ever",
+  "eq": "ẋ = 2x² + x sin²x",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Ephemera duplex",
+  "flower": "exam-global-zero",
+  "leaf": "linear",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#d0704a",
+   "petalLight": "#f7d3c0",
+   "petalDeep": "#953d1e",
+   "bark": "#8b7258"
+  },
+  "source": "2006 A Q4",
+  "meaning": "Every nonzero solution explodes, forward in time if it starts positive and backward if it starts negative. Only x ≡ 0 is defined on all of ℝ.",
+  "topics": {
+   "2": {
+    "know": "F(x) = x(2x + sin²x) vanishes only at 0, since g(x) = 2x + sin²x is strictly increasing with g(0) = 0.",
+    "questions": [
+     {
+      "id": "egz-eq",
+      "kind": "one",
+      "prompt": "Which points are equilibria?",
+      "choices": [
+       "Only 0",
+       "0 and −1/2",
+       "All multiples of π",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Factor out x.",
+      "explain": "F(x) = x·g(x) with g(x) = 2x + sin²x. g′(x) = 2 + sin 2x ≥ 1, so g is strictly increasing and vanishes only at 0.",
+      "ladder": [
+       {
+        "prompt": "Factor F.",
+        "answer": "F(x) = x(2x + sin²x)."
+       },
+       {
+        "prompt": "Compute g′ for g(x) = 2x + sin²x.",
+        "answer": "2 + 2 sin x cos x = 2 + sin 2x ≥ 1."
+       }
+      ]
+     }
+    ]
+   },
+   "3": {
+    "know": "F(x) > 0 for every x ≠ 0: the arrows point right on both sides of 0.",
+    "questions": [
+     {
+      "id": "egz-arrows",
+      "kind": "arrows",
+      "prompt": "Set the direction of motion on each side of 0.",
+      "intervals": [
+       "x < 0",
+       "x > 0"
+      ],
+      "correct": "→→",
+      "hint": "Signs of x and of g(x).",
+      "explain": "F = x·g(x) with g of the same sign as x, so F > 0 on both sides.",
+      "ladder": [
+       {
+        "prompt": "For x < 0, what is the sign of g(x) = 2x + sin²x?",
+        "choices": [
+         "Negative, since g is increasing with g(0) = 0",
+         "Positive"
+        ],
+        "correct": 0
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "For |x| ≥ 1, F(x) ≥ x²: positive solutions explode forward and negative ones explode backward, by comparison with ẋ = x².",
+    "questions": [
+     {
+      "id": "egz-bound",
+      "kind": "one",
+      "prompt": "Which bound holds for |x| ≥ 1?",
+      "choices": [
+       "F(x) ≥ x²",
+       "F(x) ≤ x",
+       "F(x) ≥ 3x²",
+       "F(x) ≤ 0"
+      ],
+      "correct": 0,
+      "hint": "Bound x sin²x from below by −|x|.",
+      "explain": "F(x) = 2x² + x sin²x ≥ 2x² − |x| ≥ x² when |x| ≥ 1.",
+      "ladder": [
+       {
+        "prompt": "Bound x sin²x from below.",
+        "answer": "x sin²x ≥ −|x|, since 0 ≤ sin²x ≤ 1."
+       }
+      ]
+     },
+     {
+      "id": "egz-pos",
+      "kind": "one",
+      "prompt": "Start at x(0) > 0. Why does the solution explode forward in time?",
+      "choices": [
+       "It increases, eventually exceeds 1, and from then on ẋ ≥ x², which explodes in finite time",
+       "Because F is not Lipschitz",
+       "It does not: it tends to a limit"
+      ],
+      "correct": 0,
+      "hint": "Combine the phase line with the bound.",
+      "explain": "There is no equilibrium above 0, so x increases without bound (a bounded increasing solution would tend to an equilibrium). Once x ≥ 1, comparison with ẋ = x² gives explosion in finite time.",
+      "ladder": [
+       {
+        "prompt": "Can an increasing solution stay bounded without an equilibrium above it?",
+        "answer": "No: its limit would be an equilibrium."
+       },
+       {
+        "prompt": "What does ẋ ≥ x² with x(T) ≥ 1 give?",
+        "answer": "x(t) ≥ 1/(1/x(T) − (t − T)), which explodes before T + 1/x(T)."
+       }
+      ]
+     },
+     {
+      "id": "egz-only",
+      "kind": "one",
+      "prompt": "So which solutions are defined on all of ℝ?",
+      "choices": [
+       "Only x ≡ 0",
+       "All of them",
+       "None"
+      ],
+      "correct": 0,
+      "hint": "Treat x(0) > 0, x(0) < 0 and x(0) = 0.",
+      "explain": "Positive solutions explode forward, negative solutions explode backward (by the same argument in reversed time), and x ≡ 0 is the equilibrium.",
+      "ladder": [
+       {
+        "prompt": "For x(0) < 0, what happens backward in time?",
+        "answer": "x decreases (backward), passes −1, and explodes by comparison with ẋ = x²."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "F′(0) = 0: linearization at 0 is inconclusive; the phase line shows 0 attracts from the left and repels to the right.",
+    "questions": [
+     {
+      "id": "egz-lin",
+      "kind": "one",
+      "prompt": "What is F′(0)?",
+      "choices": [
+       "0: inconclusive",
+       "1: unstable",
+       "−1: stable",
+       "2"
+      ],
+      "correct": 0,
+      "hint": "Differentiate F.",
+      "explain": "F′(x) = 4x + sin²x + x sin 2x, which is 0 at 0.",
+      "ladder": [
+       {
+        "prompt": "Differentiate F(x) = 2x² + x sin²x.",
+        "answer": "4x + sin²x + x·2 sin x cos x."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = 2x² + x sin²x. Which solutions are defined for all real t?",
+   "choices": [
+    "Only x ≡ 0",
+    "All of them",
+    "Those with x(0) < 0",
+    "Those with x(0) > 0"
+   ],
+   "correct": 0,
+   "revealTopic": 5,
+   "reveal": "For x ≠ 0 the rate is positive and behaves like 2x² for large |x|: positive solutions explode forward, negative ones explode backward."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-picard-damped",
+  "title": "Picard iterates of a damped oscillator",
+  "eq": "ẋ = y,  ẏ = −x − (8/5)y,  (x, y)(0) = (1, 5)",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Iteratio amortizata",
+  "flower": "exam-picard-damped",
+  "leaf": "elliptic",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#6f8fb0",
+   "petalLight": "#dbe6f1",
+   "petalDeep": "#3f5f80",
+   "bark": "#8b7258"
+  },
+  "source": "2006 B Q2",
+  "meaning": "A damped oscillator, solved two ways: Picard iterates near t = 0, and the exact solution e^{−4t/5}(cos(3t/5) + (29/3) sin(3t/5)).",
+  "topics": {
+   "3": {
+    "know": "Trajectories spiral clockwise into the origin.",
+    "questions": [
+     {
+      "id": "epd-turn",
+      "kind": "one",
+      "prompt": "Which way do trajectories turn?",
+      "choices": [
+       "Clockwise",
+       "Counterclockwise",
+       "They do not turn"
+      ],
+      "correct": 0,
+      "hint": "Evaluate the field at (0, 1).",
+      "explain": "At (0, 1) the field is (1, −8/5): moving right at the top, so clockwise.",
+      "ladder": [
+       {
+        "prompt": "Evaluate (y, −x − (8/5)y) at (0, 1).",
+        "answer": "(1, −8/5)."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "Picard: φ₁ = (1 + 5t, 5 − 9t), φ₂ = (1 + 5t − 9t²/2, 5 − 9t + 47t²/10).",
+    "questions": [
+     {
+      "id": "epd-p1",
+      "kind": "one",
+      "prompt": "Starting from the constant φ₀ = (1, 5), what is the first Picard iterate φ₁(t)?",
+      "choices": [
+       "(1 + 5t, 5 − 9t)",
+       "(1 + 5t, 5 − t)",
+       "(1, 5 − 9t)",
+       "(5t, −9t)"
+      ],
+      "correct": 0,
+      "hint": "φ₁ = x₀ + ∫₀ᵗ F(φ₀) ds.",
+      "explain": "φ₁(t) = (1, 5) + ∫₀ᵗ F(1, 5) ds with F(1, 5) = (5, −1 − 8) = (5, −9).",
+      "ladder": [
+       {
+        "prompt": "Compute F(1, 5).",
+        "answer": "(5, −1 − (8/5)·5) = (5, −9)."
+       }
+      ]
+     },
+     {
+      "id": "epd-p2",
+      "kind": "one",
+      "prompt": "What is the second iterate φ₂(t)?",
+      "choices": [
+       "(1 + 5t − 9t²/2, 5 − 9t + 47t²/10)",
+       "(1 + 5t − 9t², 5 − 9t + 47t²)",
+       "(1 + 5t, 5 − 9t + 47t²/10)",
+       "(1 + 5t − 9t²/2, 5 − 9t)"
+      ],
+      "correct": 0,
+      "hint": "Compute F(φ₁(s)), then integrate.",
+      "explain": "F(φ₁(s)) = (5 − 9s, −(1 + 5s) − (8/5)(5 − 9s)) = (5 − 9s, −9 + 47s/5). Integrating from 0 to t and adding (1, 5) gives φ₂.",
+      "ladder": [
+       {
+        "prompt": "Compute F(φ₁(s)).",
+        "answer": "(5 − 9s, −9 + (47/5)s)."
+       },
+       {
+        "prompt": "Integrate from 0 to t.",
+        "answer": "(5t − 9t²/2, −9t + 47t²/10)."
+       }
+      ]
+     }
+    ]
+   },
+   "6": {
+    "know": "Eigenvalues −4/5 ± 3i/5: a stable focus. x(t) = e^{−4t/5}(cos(3t/5) + (29/3) sin(3t/5)).",
+    "questions": [
+     {
+      "id": "epd-eig",
+      "kind": "one",
+      "prompt": "What are the eigenvalues of (0 1 ; −1 −8/5)?",
+      "choices": [
+       "−4/5 ± 3i/5",
+       "−4/5 ± 3/5",
+       "±i",
+       "−8/5 and 0"
+      ],
+      "correct": 0,
+      "hint": "Trace −8/5, determinant 1.",
+      "explain": "λ² + (8/5)λ + 1 = 0 gives λ = −4/5 ± √(16/25 − 1) = −4/5 ± 3i/5.",
+      "ladder": [
+       {
+        "prompt": "Write the characteristic polynomial.",
+        "answer": "λ² + (8/5)λ + 1."
+       },
+       {
+        "prompt": "Discriminant / 4?",
+        "answer": "16/25 − 1 = −9/25."
+       }
+      ]
+     },
+     {
+      "id": "epd-sol",
+      "kind": "one",
+      "prompt": "Which is x(t)?",
+      "choices": [
+       "e^{−4t/5}(cos(3t/5) + (29/3) sin(3t/5))",
+       "e^{−4t/5}(cos(3t/5) + 5 sin(3t/5))",
+       "cos(3t/5) + (29/3) sin(3t/5)",
+       "e^{−4t/5}(1 + 5t)"
+      ],
+      "correct": 0,
+      "hint": "Use x(0) = 1 and ẋ(0) = y(0) = 5.",
+      "explain": "x = e^{−4t/5}(a cos(3t/5) + b sin(3t/5)) with x(0) = a = 1 and ẋ(0) = −4a/5 + 3b/5 = 5, so b = 29/3.",
+      "ladder": [
+       {
+        "prompt": "What is ẋ(0) in terms of a and b?",
+        "answer": "−4a/5 + 3b/5."
+       },
+       {
+        "prompt": "Solve −4/5 + 3b/5 = 5.",
+        "answer": "b = 29/3."
+       }
+      ]
+     }
+    ]
+   },
+   "8": {
+    "know": "E = (x² + y²)/2 decreases: Ė = −(8/5)y².",
+    "questions": [
+     {
+      "id": "epd-energy",
+      "kind": "one",
+      "prompt": "With E = (x² + y²)/2, what is Ė?",
+      "choices": [
+       "−(8/5)y²",
+       "0",
+       "−x²",
+       "(8/5)y²"
+      ],
+      "correct": 0,
+      "hint": "Differentiate along a solution.",
+      "explain": "Ė = xy + y(−x − (8/5)y) = −(8/5)y². With LaSalle this gives asymptotic stability, as the eigenvalues do.",
+      "ladder": [
+       {
+        "prompt": "Compute xẋ + yẏ.",
+        "answer": "xy − xy − (8/5)y²."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẋ = y, ẏ = −x − (8/5)y, started at (1, 5). What will it do in the long run?",
+   "choices": [
+    "Spiral into the origin",
+    "Circle the origin for ever",
+    "Run off to infinity",
+    "Go straight to the origin without turning"
+   ],
+   "correct": 0,
+   "revealTopic": 6,
+   "reveal": "The eigenvalues are −4/5 ± 3i/5: complex with negative real part, so the solution spirals into the origin."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-forced-osc",
+  "title": "A forced oscillator and resonance",
+  "eq": "ẍ + aẋ + bx = sin t",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Resonantia",
+  "flower": "exam-forced-osc",
+  "leaf": "pinnatifid",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#c4586c",
+   "petalLight": "#f4d2d8",
+   "petalDeep": "#8c2f43",
+   "bark": "#8b7258"
+  },
+  "source": "2006 B Q3; 2007 B Q4; 2014 C Q4; 2009 A Q2",
+  "meaning": "A forced oscillator. All solutions are bounded on ℝ exactly when a = 0, b > 0, b ≠ 1; all are periodic when moreover √b is rational.",
+  "topics": {
+   "6": {
+    "know": "Bounded on all of ℝ: a = 0, b > 0, b ≠ 1. Periodic: also √b rational. Resonance at b = 1 gives t cos t.",
+    "questions": [
+     {
+      "id": "efo-hom",
+      "kind": "one",
+      "prompt": "For which a, b are all solutions of the homogeneous ẍ + aẋ + bx = 0 bounded on all of ℝ (both directions of time)?",
+      "choices": [
+       "a = 0 and b > 0",
+       "a > 0 and b > 0",
+       "a ≥ 0",
+       "b > 0"
+      ],
+      "correct": 0,
+      "hint": "Bounded in both time directions is stronger than stable.",
+      "explain": "If a ≠ 0, some solution grows like an exponential in one time direction. If a = 0 and b ≤ 0, solutions are exponentials or c₁ + c₂t. Only a = 0, b > 0 gives cos √b t, sin √b t.",
+      "ladder": [
+       {
+        "prompt": "Roots of λ² + aλ + b when a ≠ 0?",
+        "answer": "Their real parts sum to −a ≠ 0, so one is nonzero, and its exponential is unbounded in one direction of time."
+       },
+       {
+        "prompt": "And a = 0, b ≤ 0?",
+        "answer": "Roots ±√(−b) real, or a double root 0: unbounded solutions."
+       }
+      ]
+     },
+     {
+      "id": "efo-part",
+      "kind": "one",
+      "prompt": "With a = 0, b > 0, b ≠ 1, which is a particular solution of ẍ + bx = sin t?",
+      "choices": [
+       "sin t / (b − 1)",
+       "t sin t",
+       "sin t / b",
+       "cos t / (b − 1)"
+      ],
+      "correct": 0,
+      "hint": "Try c sin t.",
+      "explain": "Try x = c sin t: −c sin t + bc sin t = sin t, so c = 1/(b − 1). (Variation of parameters gives the same.)",
+      "ladder": [
+       {
+        "prompt": "Substitute x = c sin t.",
+        "answer": "(b − 1)c sin t = sin t."
+       }
+      ]
+     },
+     {
+      "id": "efo-res",
+      "kind": "one",
+      "prompt": "What happens at b = 1 (and a = 0)?",
+      "choices": [
+       "Resonance: a particular solution is −(t/2) cos t, unbounded",
+       "Everything stays bounded",
+       "No solution exists",
+       "Solutions decay"
+      ],
+      "correct": 0,
+      "hint": "Is sin t a solution of ẍ + x = 0?",
+      "explain": "sin t is itself a homogeneous solution, so the particular solution gains a factor t: −(t/2) cos t.",
+      "ladder": [
+       {
+        "prompt": "Check −(t/2) cos t.",
+        "answer": "Its second derivative is sin t + (t/2) cos t, and adding −(t/2) cos t leaves sin t."
+       }
+      ]
+     },
+     {
+      "id": "efo-bdd",
+      "kind": "one",
+      "prompt": "So for which a, b are all solutions of ẍ + aẋ + bx = sin t bounded on ℝ?",
+      "choices": [
+       "a = 0, b > 0, b ≠ 1",
+       "a = 0, b > 0",
+       "a > 0, b > 0",
+       "b ≠ 1"
+      ],
+      "correct": 0,
+      "hint": "Combine the two previous answers.",
+      "explain": "All solutions = particular + homogeneous. Both must be bounded: a = 0, b > 0, and b ≠ 1 to avoid resonance.",
+      "ladder": [
+       {
+        "prompt": "Can a bounded particular solution make up for an unbounded homogeneous one?",
+        "answer": "No: the difference of two solutions is a homogeneous solution."
+       }
+      ]
+     },
+     {
+      "id": "efo-per",
+      "kind": "one",
+      "prompt": "For which b (with a = 0) are all solutions periodic?",
+      "choices": [
+       "b = (p/q)² with p, q positive integers and b ≠ 1",
+       "Every b > 0, b ≠ 1",
+       "Only b = 4",
+       "b < 0"
+      ],
+      "correct": 0,
+      "hint": "When is a sum of two periodic functions periodic?",
+      "explain": "A solution is sin t/(b − 1) plus c₁ cos √b t + c₂ sin √b t. A sum of periodic functions with periods 2π and 2π/√b is periodic iff the ratio √b is rational.",
+      "ladder": [
+       {
+        "prompt": "Periods of the two parts?",
+        "answer": "2π and 2π/√b."
+       },
+       {
+        "prompt": "When do they have a common period?",
+        "answer": "When √b is rational."
+       }
+      ]
+     },
+     {
+      "id": "efo-minper",
+      "kind": "one",
+      "prompt": "With √b = p/q in lowest terms (b ≠ 1), what is the minimal common period of all solutions?",
+      "choices": [
+       "2πq",
+       "2π",
+       "2πp",
+       "2π/p"
+      ],
+      "correct": 0,
+      "hint": "Find the smallest common multiple of 2π and 2πq/p.",
+      "explain": "2πq is a multiple of 2π and of 2πq/p (q times and p times). Since gcd(p, q) = 1, no smaller positive number is a multiple of both.",
+      "ladder": [
+       {
+        "prompt": "Write both periods as multiples of 2π/p.",
+        "answer": "2π = p·(2π/p) and 2πq/p = q·(2π/p)."
+       },
+       {
+        "prompt": "Least common multiple of p and q in lowest terms?",
+        "answer": "pq, which is pq·(2π/p) = 2πq."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẍ + ẋ·0 + x = sin t (a = 0, b = 1). What do the solutions do?",
+   "choices": [
+    "Their swings grow without bound (resonance)",
+    "They stay bounded and periodic",
+    "They decay to 0",
+    "They become constant"
+   ],
+   "correct": 0,
+   "revealTopic": 6,
+   "reveal": "With b = 1 the forcing has the natural frequency: a particular solution is −(t/2) cos t, which grows without bound."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-picard-osc",
+  "title": "Picard for a nonlinear oscillator",
+  "eq": "ẍ + x² − 2x = 0,  x(0) = 1, ẋ(0) = 0",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Iteratio oscillans",
+  "flower": "exam-picard-osc",
+  "leaf": "heart",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#9a9a4a",
+   "petalLight": "#ecedcf",
+   "petalDeep": "#66661f",
+   "bark": "#8b7258"
+  },
+  "source": "2007 A Q1a",
+  "meaning": "A nonlinear oscillator round the center x = 2. From (1, 0) the energy is −2/3, and x swings between 1 and 1 + √3.",
+  "topics": {
+   "0": {
+    "know": "With y = ẋ: ẋ = y, ẏ = 2x − x².",
+    "questions": [
+     {
+      "id": "epo2-system",
+      "kind": "one",
+      "prompt": "Which system is equivalent?",
+      "choices": [
+       "ẋ = y, ẏ = 2x − x²",
+       "ẋ = y, ẏ = x² − 2x",
+       "ẋ = 2x − x², ẏ = y",
+       "ẋ = y, ẏ = −x²"
+      ],
+      "correct": 0,
+      "hint": "Solve for ẍ.",
+      "explain": "ẍ = 2x − x².",
+      "ladder": [
+       {
+        "prompt": "Solve for ẍ.",
+        "answer": "ẍ = 2x − x²."
+       }
+      ]
+     }
+    ]
+   },
+   "2": {
+    "know": "Equilibria (0, 0) and (2, 0).",
+    "questions": [
+     {
+      "id": "epo2-eq",
+      "kind": "one",
+      "prompt": "Which are the equilibria?",
+      "choices": [
+       "(0, 0) and (2, 0)",
+       "Only (0, 0)",
+       "(1, 0)",
+       "(±2, 0)"
+      ],
+      "correct": 0,
+      "hint": "Both components vanish.",
+      "explain": "y = 0 and x(2 − x) = 0.",
+      "ladder": [
+       {
+        "prompt": "Solve 2x − x² = 0.",
+        "answer": "x = 0 or x = 2."
+       }
+      ]
+     }
+    ]
+   },
+   "4": {
+    "know": "E = y²/2 − x² + x³/3 is conserved; from (1, 0), E = −2/3 and x swings between 1 and 1 + √3.",
+    "questions": [
+     {
+      "id": "epo2-E",
+      "kind": "one",
+      "prompt": "Which quantity is conserved?",
+      "choices": [
+       "y²/2 − x² + x³/3",
+       "y²/2 + x² − x³/3",
+       "y² + x²",
+       "y²/2 − x²"
+      ],
+      "correct": 0,
+      "hint": "Integrate the force: potential −x² + x³/3.",
+      "explain": "d/dt(y²/2 − x² + x³/3) = y(2x − x²) + (−2x + x²)y = 0.",
+      "ladder": [
+       {
+        "prompt": "A potential V with −V′(x) = 2x − x²?",
+        "answer": "V(x) = −x² + x³/3."
+       }
+      ]
+     },
+     {
+      "id": "epo2-range",
+      "kind": "one",
+      "prompt": "From x(0) = 1, ẋ(0) = 0, between which values does x swing?",
+      "choices": [
+       "1 and 1 + √3",
+       "0 and 2",
+       "1 and 2",
+       "1 − √3 and 1"
+      ],
+      "correct": 0,
+      "hint": "Set y = 0 in E = −2/3.",
+      "explain": "E = −1 + 1/3 = −2/3. Turning points solve x³/3 − x² + 2/3 = 0, i.e. (x − 1)(x² − 2x − 2) = 0: x = 1, 1 ± √3. The orbit round (2, 0) turns at 1 and 1 + √3.",
+      "ladder": [
+       {
+        "prompt": "Compute E at (1, 0).",
+        "answer": "−1 + 1/3 = −2/3."
+       },
+       {
+        "prompt": "Factor x³ − 3x² + 2.",
+        "answer": "(x − 1)(x² − 2x − 2)."
+       }
+      ]
+     }
+    ]
+   },
+   "5": {
+    "know": "Picard from (1, 0): φ₁ = (1, t), φ₂ = (1 + t²/2, t).",
+    "questions": [
+     {
+      "id": "epo2-p1",
+      "kind": "one",
+      "prompt": "From φ₀ = (1, 0), what is φ₁(t)?",
+      "choices": [
+       "(1, t)",
+       "(1 + t, 0)",
+       "(1, 2t)",
+       "(t, 1)"
+      ],
+      "correct": 0,
+      "hint": "Compute F(1, 0).",
+      "explain": "F(1, 0) = (0, 2 − 1) = (0, 1), so φ₁ = (1, 0) + t(0, 1).",
+      "ladder": [
+       {
+        "prompt": "Compute F(1, 0).",
+        "answer": "(0, 1)."
+       }
+      ]
+     },
+     {
+      "id": "epo2-p2",
+      "kind": "one",
+      "prompt": "What is φ₂(t)?",
+      "choices": [
+       "(1 + t²/2, t)",
+       "(1 + t², t)",
+       "(1, t + t²/2)",
+       "(1 + t²/2, t − t³/3)"
+      ],
+      "correct": 0,
+      "hint": "Compute F(1, s).",
+      "explain": "F(φ₁(s)) = F(1, s) = (s, 1). Integrating gives (t²/2, t).",
+      "ladder": [
+       {
+        "prompt": "Compute F(1, s).",
+        "answer": "(s, 2 − 1) = (s, 1)."
+       }
+      ]
+     }
+    ]
+   },
+   "7": {
+    "know": "(0, 0) is a saddle (eigenvalues ±√2), (2, 0) has eigenvalues ±i√2.",
+    "questions": [
+     {
+      "id": "epo2-lin",
+      "kind": "one",
+      "prompt": "What does linearization give at (0, 0) and at (2, 0)?",
+      "choices": [
+       "A saddle at (0, 0); purely imaginary eigenvalues at (2, 0)",
+       "Two saddles",
+       "Two centers",
+       "A sink and a source"
+      ],
+      "correct": 0,
+      "hint": "Compute D F.",
+      "explain": "D F = (0 1 ; 2 − 2x 0): at x = 0, eigenvalues ±√2; at x = 2, eigenvalues ±i√2 (inconclusive alone; energy shows a center).",
+      "ladder": [
+       {
+        "prompt": "Compute D F(x, y).",
+        "answer": "(0 1 ; 2 − 2x 0)."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at ẍ = 2x − x², started at x = 1 at rest. What will x do?",
+   "choices": [
+    "Swing between 1 and a larger value, for ever",
+    "Move off to infinity",
+    "Come to rest at 2",
+    "Fall to 0"
+   ],
+   "correct": 0,
+   "revealTopic": 4,
+   "reveal": "Energy ẋ²/2 − x² + x³/3 = −2/3 is conserved: the orbit is closed round the center (2, 0), and x swings between 1 and 1 + √3."
+  },
+  "draft": true
+ },
+ {
+  "id": "exam-forced-center",
+  "title": "A forced center",
+  "eq": "ẋ = 2x − 5y + 3 − eᵗ,  ẏ = x − 2y + 1 − eᵗ",
+  "shelf": "exam",
+  "form": "tree",
+  "price": 4,
+  "latin": "Centrum impulsum",
+  "flower": "exam-forced-center",
+  "leaf": "ovate",
+  "C": {
+   "leafLight": "#a3ae6e",
+   "leafDark": "#617245",
+   "stem": "#8b9758",
+   "ochre": "#d1a33f",
+   "pistil": "#a3ad5c",
+   "petal": "#4f86a8",
+   "petalLight": "#d2e5ef",
+   "petalDeep": "#2a5a7a",
+   "bark": "#8b7258"
+  },
+  "source": "2007 A Q2",
+  "meaning": "A center pushed by a constant and an exponential force. The homogeneous flow is e^{tA} = I cos t + A sin t; a particular solution is (1, 1) + (eᵗ, 0); and ∂x/∂x₀ = e^{tA}.",
+  "topics": {
+   "5": {
+    "know": "Y(t) = ∂x/∂x₀ solves Ẏ = AY, Y(0) = I, so Y(t) = e^{tA}.",
+    "questions": [
+     {
+      "id": "efc-Y",
+      "kind": "one",
+      "prompt": "Let Y(t) be the matrix of derivatives of the solution with respect to the initial conditions. Which problem does Y solve?",
+      "choices": [
+       "Ẏ = AY, Y(0) = I",
+       "Ẏ = AY + (3, 1), Y(0) = 0",
+       "Ẏ = 0, Y(0) = I",
+       "Ẏ = AY − eᵗ, Y(0) = I"
+      ],
+      "correct": 0,
+      "hint": "Differentiate the system with respect to x₀.",
+      "explain": "The equation of variation is Ẏ = D F(x(t)) Y with Y(0) = I. Here D F = A and the forcing does not depend on x, so it drops out.",
+      "ladder": [
+       {
+        "prompt": "What is D F for F(x) = Ax + f(t)?",
+        "answer": "A: the forcing f(t) does not depend on x."
+       },
+       {
+        "prompt": "What is Y(0)?",
+        "answer": "I, since x(0) = x₀."
+       }
+      ]
+     },
+     {
+      "id": "efc-Ysol",
+      "kind": "one",
+      "prompt": "So Y(t) equals",
+      "choices": [
+       "I cos t + A sin t",
+       "I",
+       "eᵗ I",
+       "A"
+      ],
+      "correct": 0,
+      "hint": "Compare with e^{tA}.",
+      "explain": "Y solves the homogeneous matrix equation with Y(0) = I, so Y(t) = e^{tA}, which we computed.",
+      "ladder": [
+       {
+        "prompt": "What solves Ẏ = AY, Y(0) = I?",
+        "answer": "e^{tA}."
+       }
+      ]
+     }
+    ]
+   },
+   "6": {
+    "know": "A = (2 −5 ; 1 −2), A² = −I, e^{tA} = I cos t + A sin t; a particular solution is (1, 1) + (eᵗ, 0).",
+    "questions": [
+     {
+      "id": "efc-eig",
+      "kind": "one",
+      "prompt": "What are the eigenvalues of A = (2 −5 ; 1 −2)?",
+      "choices": [
+       "±i",
+       "±1",
+       "2 and −2",
+       "0 and 0"
+      ],
+      "correct": 0,
+      "hint": "Trace and determinant.",
+      "explain": "trace 0 and det −4 + 5 = 1, so λ² + 1 = 0.",
+      "ladder": [
+       {
+        "prompt": "Compute det A.",
+        "answer": "2·(−2) − (−5)·1 = 1."
+       }
+      ]
+     },
+     {
+      "id": "efc-exp",
+      "kind": "one",
+      "prompt": "Using A² = −I, what is e^{tA}?",
+      "choices": [
+       "I cos t + A sin t",
+       "I eᵗ",
+       "I cos t − A sin t",
+       "A e^{−t}"
+      ],
+      "correct": 0,
+      "hint": "Sum the series using A² = −I.",
+      "explain": "The exponential series splits into even powers (±I) and odd powers (±A): e^{tA} = I(1 − t²/2! + …) + A(t − t³/3! + …).",
+      "ladder": [
+       {
+        "prompt": "Compute A².",
+        "answer": "(4 − 5, −10 + 10 ; 2 − 2, −5 + 4) = −I."
+       }
+      ]
+     },
+     {
+      "id": "efc-part",
+      "kind": "one",
+      "prompt": "Which is a particular solution of the full system?",
+      "choices": [
+       "(1, 1) + (eᵗ, 0)",
+       "(1, 1)",
+       "(eᵗ, eᵗ)",
+       "(3, 1) + (eᵗ, eᵗ)"
+      ],
+      "correct": 0,
+      "hint": "Look for a constant plus a multiple of eᵗ.",
+      "explain": "A constant c with Ac = −(3, 1) gives c = (1, 1). A term v eᵗ with v = Av − (1, 1) gives v = (1, 0). Check: ẋ = eᵗ = 2(1 + eᵗ) − 5 + 3 − eᵗ and ẏ = 0 = (1 + eᵗ) − 2 + 1 − eᵗ.",
+      "ladder": [
+       {
+        "prompt": "Solve Ac = −(3, 1).",
+        "answer": "c = (1, 1)."
+       },
+       {
+        "prompt": "Solve (I − A)v = −(1, 1).",
+        "answer": "v = (1, 0)."
+       }
+      ]
+     },
+     {
+      "id": "efc-general",
+      "kind": "one",
+      "prompt": "What is the general solution?",
+      "choices": [
+       "e^{tA}c + (1, 1) + (eᵗ, 0), for any constant vector c",
+       "e^{tA}c only",
+       "(1, 1) + (eᵗ, 0) only",
+       "c eᵗ"
+      ],
+      "correct": 0,
+      "hint": "Homogeneous plus particular.",
+      "explain": "General solution = homogeneous solutions + one particular solution. Variation of parameters gives the same.",
+      "ladder": [
+       {
+        "prompt": "Why does adding a homogeneous solution keep a solution?",
+        "answer": "The equation is linear: the difference of two solutions solves the homogeneous system."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "anticipation": {
+   "prompt": "Look only at the homogeneous part ẋ = 2x − 5y, ẏ = x − 2y. What do its solutions do?",
+   "choices": [
+    "Go round the origin on closed curves (ellipses)",
+    "Spiral into the origin",
+    "Run off to infinity",
+    "Stay put"
+   ],
+   "correct": 0,
+   "revealTopic": 6,
+   "reveal": "A = (2 −5 ; 1 −2) has trace 0 and determinant 1: eigenvalues ±i, so the orbits are ellipses round the origin."
   },
   "draft": true
  },

@@ -165,7 +165,7 @@ async function openPacket(id) {
   d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
   <div class="pback"><div class="pfront" data-big></div><div>
-    ${sd.shelf === 'exam' ? '<p class="kicker">From an exam</p>' : ''}
+    ${sd.shelf === 'exam' ? `<p class="kicker">From an exam${sd.source ? ': ' + esc(sd.source) : ''}</p>` : ''}
     <h2>${esc(nameOf(sd))}</h2><p class="eq big">${mx(eqOf(sd))}</p>
     <dl class="sow">
       <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>

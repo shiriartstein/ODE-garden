@@ -4,10 +4,10 @@ const fs = require('fs');
 global.window = {}; eval(fs.readFileSync(process.argv[2], 'utf8'));
 const STORY = /\b(rumou?rs?|informed|town|people|normali[sz]ed|bacteria|cells|fish)\b/i;
 // letters any question may use: time, constants it introduces itself, common names of functions and sets
-const COMMON = new Set('t e i C A T V E H L F Q W u p q s n m δ ε λ ℝ R a I π ω D Δ f'.split(' '));
+const COMMON = new Set('t e i C A T V E H L F Q W u p q s n m δ ε λ ℝ R a I π ω D Δ f φ'.split(' '));
 const words = s => String(s || '').normalize('NFD');
 // letters a seed's questions introduce on purpose (v = θ̇ or ẋ, y and z as a second point in a Lipschitz estimate, constants of a mystery label)
-const EXTRA = { 'damped-spring': 'v', 'ideal-pendulum': 'v k b x', 'damped-pendulum': 'v', 'decay': 'y', 'exponential-growth': 'y', 'blowup': 'y', 'prescribed-velocity': 'y z', 'mystery-1': 'b d y' };
+const EXTRA = { 'damped-spring': 'v', 'ideal-pendulum': 'v k b x', 'damped-pendulum': 'v', 'decay': 'y', 'exponential-growth': 'y', 'blowup': 'y', 'prescribed-velocity': 'y z', 'mystery-1': 'b d y', 'exam-saddle-ivp': 'x y', 'exam-lyap-sink': 'V b', 'exam-cubic-repel': 'y E T', 'exam-cubic-osc': 'y d', 'exam-escape-3d': 'c v p', 'exam-center-lyap': 'V', 'exam-variation': 'y a b', 'exam-global-zero': 'g T', 'exam-picard-damped': 'a b', 'exam-forced-osc': 'c p q', 'exam-picard-osc': 'y', 'exam-forced-center': 'Y c v' };
 let errors = 0, warnings = 0; const ids = new Set();
 const err = (sd, q, m) => { errors++; console.log(`ERROR  ${sd.id} ${q ? q.id : ''}: ${m}`); };
 const warn = (sd, q, m) => { warnings++; console.log(`check  ${sd.id} ${q ? q.id : ''}: ${m}`); };
