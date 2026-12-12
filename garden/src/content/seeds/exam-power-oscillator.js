@@ -29,7 +29,7 @@ module.exports = {
         [show('Compute d/dt (y²/2 + x^{n+1}/(n+1)).', 'yẏ + xⁿẋ = y(−xⁿ) + xⁿy = 0.')])),
     7: T('For n = 1 the linearization has eigenvalues ±i and −1; for n ≥ 2 it has 0, 0, −1. In both cases it is not hyperbolic and decides nothing.',
       Q('epo-lin', 'For n ≥ 2, what are the eigenvalues of the linearization at the origin?', ['0, 0 and −1', '±i and −1', '1, −1 and −1', '0, 0 and 0'], 0,
-        'D F = (0 1 0 ; −n x^{n−1} 0 0 ; 0 0 −1), which at the origin is (0 1 0 ; 0 0 0 ; 0 0 −1) when n ≥ 2.',
+        'D F = (0  1  0 ; −n x^{n−1}  0  0 ; 0  0  −1), which at the origin is (0 1 0 ; 0 0 0 ; 0 0 −1) when n ≥ 2.',
         'Compute the Jacobian at the origin.',
         [show('What is ∂(−xⁿ)/∂x at x = 0 for n ≥ 2?', '−n·0^{n−1} = 0.')]),
       Q('epo-unstable', 'For n = 2, start at (−ε, 0, 0) with ε > 0. Which observation proves instability?', ['ẏ = −x² ≤ −ε² while x ≤ −ε, so x is driven further left without bound', 'Both planar eigenvalues are zero', 'z is constant'], 0,

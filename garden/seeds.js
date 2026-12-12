@@ -4841,7 +4841,7 @@ window.SEEDS = [
       ],
       "correct": 0,
       "hint": "Compute the Jacobian at the origin.",
-      "explain": "D F = (0 1 0 ; −n x^{n−1} 0 0 ; 0 0 −1), which at the origin is (0 1 0 ; 0 0 0 ; 0 0 −1) when n ≥ 2.",
+      "explain": "D F = (0  1  0 ; −n x^{n−1}  0  0 ; 0  0  −1), which at the origin is (0 1 0 ; 0 0 0 ; 0 0 −1) when n ≥ 2.",
       "ladder": [
        {
         "prompt": "What is ∂(−xⁿ)/∂x at x = 0 for n ≥ 2?",

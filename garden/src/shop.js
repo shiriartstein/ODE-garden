@@ -2,7 +2,7 @@
 // Each shelf holds one kind of seed; each seed is a paper packet with its flower painted on the front.
 // Pictures are painted once into canvases (textures become CSS backgrounds), like the garden.
 const SHOP_K = () => Math.min(2, window.devicePixelRatio || 1);
-const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins', mystery: 'wildflowers · 1 coin' };
+const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins', mystery: 'wildflowers · 1 coin', mine: 'you choose A · 2 coins for 2 × 2, 3 coins for 3 × 3' };
 
 function grainSVG(L, T, key, base, dark, opts = {}) {
   // wood seen along its length L (grain runs along x), thickness T
@@ -112,13 +112,13 @@ function packetHTML(sd, i) {
 }
 function shopHTML() {
   const shelves = SHELVES.map(([sh, name]) => {
-    const list = SEEDS.filter(s => s.shelf === sh); if (!list.length) return '';
+    const list = SEEDS.filter(s => s.shelf === sh); if (sh === 'mine') list.unshift(DESIGNER_ID); if (!list.length) return '';
     // one plank per row: long shelves are split evenly so price tags hang under their own packets
     const max = sh === 'exam' ? 5 : 6, rows = Math.ceil(list.length / max), base = Math.floor(list.length / rows), extra = list.length % rows;
     let out = '', at = 0;
     for (let r = 0; r < rows; r++) {
       const n = base + (r < extra ? 1 : 0), part = list.slice(at, at += n), last = r === rows - 1;
-      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map(packetHTML).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
+      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map((x, i) => x === DESIGNER_ID ? designerPacketHTML() : packetHTML(x, i)).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
     }
     return out;
   }).join('');
@@ -139,6 +139,7 @@ async function openStore() {
   document.querySelector('header h1').textContent = 'The seed store'; $('storebtn').textContent = 'Back to my garden';
   window.scrollTo(0, 0);
   shop.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => openPacket(b.dataset.seed));
+  const dz = shop.querySelector('[data-design]'); if (dz) dz.onclick = () => openDesigner();
   shop.querySelectorAll('[data-plant]').forEach(b => b.onclick = () => { closeStore(); startPlanting(b.dataset.plant); });
   shop.querySelector('[data-leave]').onclick = closeStore;
   // paint: textures first (they set the mood), then every packet
@@ -149,7 +150,7 @@ async function openStore() {
   st.setProperty('--wall', `url(${wall})`); st.setProperty('--plank', `url(${plank})`); st.setProperty('--back', `url(${back})`);
   st.setProperty('--post', `url(${post})`); st.setProperty('--crown', `url(${crown})`); st.setProperty('--counter', `url(${counter})`); st.setProperty('--sign', `url(${sign})`);
   shop.classList.add('painted');
-  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(await packetCanvas(SEED(el.dataset.art))); }
+  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(el.dataset.art === DESIGNER_ID ? cloneCanvas(await (shopCache.designer = shopCache.designer || raster(designerPacketSVG(), ...PACKET.shrub, [], SHOP_K()))) : await packetCanvas(SEED(el.dataset.art))); }
 }
 function closeStore() {
   if (!shopOpen) return; shopOpen = false;
@@ -172,7 +173,7 @@ async function openPacket(id) {
   d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
   <div class="pback"><div class="pfront" data-big></div><div>
-    ${sd.shelf === 'exam' ? `<p class="kicker">From an exam${sd.source ? ': ' + esc(sd.source) : ''}</p>` : ''}
+    ${sd.shelf === 'exam' ? `<p class="kicker">From an exam${sd.source ? ': ' + esc(sd.source) : ''}</p>` : ''}${sd.custom ? '<p class="kicker">Your own seed</p>' : ''}
     <h2>${esc(nameOf(sd))}</h2><p class="eq big">${mx(eqOf(sd))}</p>
     <dl class="sow">
       <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>

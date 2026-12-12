@@ -5,7 +5,7 @@ const SEED = id => SEEDS.find(s => s.id === id);
 const solved = sd => !sd.mystery || Object.values(sd.topics).every(t => t.questions.every(q => ST.ans[q.id]));
 const nameOf = sd => solved(sd) ? sd.latin : `Mystery packet No. ${sd.mystery}`;
 const eqOf = sd => solved(sd) ? sd.eq : 'Equation hidden: work from the clues';
-const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams'], ['mystery', 'Mystery packets']];
+const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams'], ['mystery', 'Mystery packets'], ['mine', 'Your own linear seeds']];
 const FORM_NAME = { wild: 'wildflower', shrub: 'shrub', tree: 'tree' }, SCALE = { wild: .5, shrub: .52, tree: .7 };
 const KEY = 'odeGarden2';
 const coinSVG = '<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg>';
@@ -15,7 +15,31 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
 const lectureNow = () => ST.preview ?? COURSE.lecture;
 // mx: escape, then show ^{…} as a superscript (questions are written as e^{−t}, x^{1/3}).
-const mx = v => esc(v).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+// text with x^{…} superscripts; "(a b ; c d)" is drawn as a matrix. Entries are split at commas, at double spaces,
+// or else at single spaces with "x − 2" and "cos θ" kept together. Anything that is not a clean grid stays as text.
+const sup = t => esc(t).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+const MAT_FN = /^[−-]?(cos|sin|tan|exp|ln|log)$/;
+function matCells(inner) {
+  const rows = inner.split(';').map(r => r.trim()); if (rows.length < 2 || rows.some(r => !r)) return null;
+  const cells = rows.map(r => {
+    if (r.includes(',')) return r.split(',').map(x => x.trim());
+    if (/\s{2,}/.test(r)) return r.split(/\s{2,}/).map(x => x.trim());
+    const t = r.split(/\s+/), out = [];
+    for (let i = 0; i < t.length; i++) {
+      if ((t[i] === '−' || t[i] === '+' || t[i] === '·') && out.length && i + 1 < t.length) { out[out.length - 1] += ' ' + t[i] + ' ' + t[++i]; continue; }
+      if (MAT_FN.test(t[i]) && i + 1 < t.length) { out.push(t[i] + ' ' + t[++i]); continue; }
+      out.push(t[i]);
+    }
+    return out;
+  });
+  const c = cells[0].length; if (cells.some(r => r.length !== c) || !(c === rows.length || c === 1)) return null;
+  if (cells.flat().some(x => !x || x.length > 18)) return null;
+  return cells;
+}
+const matHTML = cells => `<span class="mtx" role="img" aria-label="${esc('matrix with rows ' + cells.map(r => r.join(', ')).join('; '))}"><span class="mtx-g" style="grid-template-columns:repeat(${cells[0].length},auto)" aria-hidden="true">${cells.flat().map(x => `<span>${sup(x)}</span>`).join('')}</span></span>`;
+const mx = v => { const s = String(v ?? ''); let out = '', last = 0;
+  for (const m of s.matchAll(/\(([^()]*;[^()]*)\)/g)) { const c = matCells(m[1]); out += sup(s.slice(last, m.index)) + (c ? matHTML(c) : sup(m[0])); last = m.index + m[0].length; }
+  return out + sup(s.slice(last)); };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id), sceneEl = $('scene'), inner = $('inner'), layer = $('plants'), fx = $('fx');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -106,7 +130,7 @@ $('zone').addEventListener('click', e => {
 function askGuess(id, x, y) {
   const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
   d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCD'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
     <p class="caution">${mx(a.caution || 'This is a guess, not a proof: go by what the equation suggests. Some of the reasons come only later in the course.')}</p>
     <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
     <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
@@ -293,6 +317,8 @@ function setAnim(on) {
   if (anim) { BEES.forEach(c => c.g.removeAttribute('display')); last = performance.now() / 1000; requestAnimationFrame(frame); } else rest();
 }
 $('anim').onclick = () => setAnim(!anim);
+// the student's own linear seeds are rebuilt from their matrices
+(ST.custom || []).forEach(r => LINEAR.register(r));
 // a plant whose seed no longer exists is dropped rather than breaking the garden
 ST.plants = ST.plants.filter(p => SEED(p.seed)); ST.bag = ST.bag.filter(id => SEED(id));
 hud(); paintBackdrop().then(async () => { for (const e of ST.plants) await mount(e); setAnim(false); hud(); });

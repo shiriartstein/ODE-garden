@@ -195,6 +195,19 @@ body.in-shop #scene,body.in-shop .help{display:none}
 .sow dt{font-variant:small-caps;letter-spacing:.04em;color:var(--deep);font-weight:600}.sow dd{margin:0}
 .have{margin:0;color:#5a4a2c;font-style:italic;flex:1}
 #packet .row{justify-content:flex-start;margin-top:16px}
+.designer{max-width:560px}.designer h2{margin:2px 0 4px}.designer p{margin:6px 0}
+.sizes{justify-content:flex-start;margin:10px 0}.sizes .btn[aria-pressed="true"]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.matwrap{display:flex;align-items:center;gap:14px;margin:14px 0 6px}.Aeq{font:italic 24px Georgia,serif}
+.mat{display:grid;grid-template-columns:repeat(var(--n),5.2em);gap:8px 10px;padding:6px 16px;position:relative}
+.mat::before,.mat::after{content:"";position:absolute;top:0;bottom:0;width:10px;border:2px solid #2d291c;border-radius:50%/12px}.mat::before{left:0;border-right:0}.mat::after{right:0;border-left:0}
+.mat input{width:100%;box-sizing:border-box;font:18px Georgia,serif;text-align:center;padding:6px 4px;border:1px solid #b9a77f;border-radius:6px;background:#fffdf6}
+.mat input.bad{border-color:#b3412c;background:#fbe9e4}.lerr{min-height:1.3em;color:#9b3522;font-size:15px}
+.lname{display:block;margin:8px 0;font-size:15px}.lname input{display:block;margin-top:4px;width:min(320px,100%);font:16px Georgia,serif;padding:5px 8px;border:1px solid #b9a77f;border-radius:6px;background:#fffdf6}
+.mtx{display:inline-flex;vertical-align:middle;position:relative;padding:.15em .75em;margin:.1em .2em;font-style:normal}
+.mtx::before,.mtx::after{content:"";position:absolute;top:0;bottom:0;width:.4em;border:1.4px solid currentColor;border-radius:50%/1.2em}
+.mtx::before{left:0;border-right:0}.mtx::after{right:0;border-left:0}
+.mtx-g{display:inline-grid;gap:.08em .9em;text-align:center;line-height:1.2}
+.pk-eq .mtx{font-size:.9em;margin:0 .1em}
 @media (max-width:640px){.slot{zoom:.78}.ptag{top:auto;bottom:-16px}.slot::after,.ptag::after{display:none}.row{gap:50px 14px;padding:0 4px}.pback{grid-template-columns:1fr}.pfront{width:150px}.cabinet{padding:0 14px 14px}.plate{left:20px;font-size:12px}.cabinet::before,.cabinet::after{width:14px}.crown{margin:0 -20px}.plank{margin:0 -14px}}
 </style>
 <main id="shop" hidden></main>
@@ -649,12 +662,15 @@ function orbitFlower(R, C, rand, spec) {
   const back = spec.both ? rk4(p => spec.F(p).map(v => -v), p0, dt, Math.round((spec.Tb || spec.T) / dt)).reverse() : [];
   const proj = spec.proj || (p => [p[0], p[1]]);
   let pts = [...back, ...fwd].map(proj).filter(p => isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) < 1e4 && Math.abs(p[1]) < 1e4);
+  // a solution that does not move, or moves along a straight line, still gets a petal: a plain lens
+  if (pts.length < 3 || Math.max(...pts.map(p => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]))) < 1e-9) pts = [...Array(41)].map((_, i) => [i / 40, 0]);
   const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
   let sxx = 0, syy = 0, sxy = 0; for (const [x, y] of pts) { sxx += (x - cx) ** 2; syy += (y - cy) ** 2; sxy += (x - cx) * (y - cy); }
   const th = .5 * Math.atan2(2 * sxy, sxx - syy);
   let loc = pts.map(([x, y]) => rot([x - cx, y - cy], -th));
   const ex = Math.max(...loc.map(p => Math.abs(p[0]))) || 1, ey = Math.max(...loc.map(p => Math.abs(p[1]))) || 1;
   loc = loc.map(([x, y]) => [x / ex * R * .46, y / ey * R * Math.min(.3, Math.max(.13, .46 * ey / ex))]);
+  if (ey / ex < .03) loc = loc.map(([x, y], i) => [x, y + R * .13 * Math.sin(Math.PI * i / (loc.length - 1))]);
   const mn = Math.min(...loc.map(p => p[0])), mid = R * .5; loc = loc.map(([x, y]) => [x - mn + R * .05, y]);
   let s = grad(g, R, C); const N = spec.N || 5;
   for (const k of [0, 2, 4, 1, 3].slice(0, N).concat([...Array(Math.max(0, N - 5)).keys()].map(i => i + 5))) {
@@ -882,6 +898,490 @@ const beeSVG = () => `<g class="bee"><ellipse class="bw" cx="-3" cy="-5" rx="5" 
 const seedSVG = () => `<g class="seed"><path d="M0 0L0 -10" stroke="#7d6a4c" stroke-width=".7"/>${[-60, -40, -20, 0, 20, 40, 60].map(a => `<path d="M0 -10L${f(Math.sin(a * Math.PI / 180) * 9)} ${f(-10 - Math.cos(a * Math.PI / 180) * 9)}" stroke="#9b9585" stroke-width=".45"/>`).join('')}<ellipse rx="1.1" ry="2" fill="#6b5236"/></g>`;
 const petalSVG = c => `<ellipse rx="4" ry="2.3" fill="${c}" stroke="${INK}" stroke-width=".3" opacity=".9"/>`;
 
+// ---------------- linear seeds: the student chooses A in ẋ = Ax ----------------
+// The maths core (LIN) works with exact fractions whenever every entry is rational, so the borderline cases
+// (a center, a repeated eigenvalue, a zero eigenvalue) are decided exactly, never by rounding. Entries with
+// √, π or e are handled in floating point, and the seed says that its checks are numerical.
+const LIN = (() => {
+  // ---- exact rationals with BigInt ----
+  const babs = x => x < 0n ? -x : x;
+  const gcd = (a, b) => { a = babs(a); b = babs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const Q = (n, d = 1n) => { n = BigInt(n); d = BigInt(d); if (d === 0n) throw new Error('division by zero'); if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
+  const qa = (x, y) => Q(x.n * y.d + y.n * x.d, x.d * y.d), qs = (x, y) => Q(x.n * y.d - y.n * x.d, x.d * y.d);
+  const qm = (x, y) => Q(x.n * y.n, x.d * y.d), qd = (x, y) => Q(x.n * y.d, x.d * y.n), qneg = x => Q(-x.n, x.d);
+  const qsign = x => x.n > 0n ? 1 : x.n < 0n ? -1 : 0, qnum = x => Number(x.n) / Number(x.d);
+  const qeq = (x, y) => x.n === y.n && x.d === y.d;
+  const MINUS = '−';
+  const qstr = x => (x.n < 0n ? MINUS : '') + babs(x.n) + (x.d === 1n ? '' : '/' + x.d);
+  const isqrt = n => { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; };
+  // √(N/D) = k√m / D' with m square-free (as far as trial division up to 10⁴ finds); exact when m = 1
+  function surd(r) { // r ≥ 0 rational
+    let N = r.n * r.d, D = r.d, k = 1n, m = N;
+    for (let p = 2n; p * p <= m && p < 10000n; p++) while (m % (p * p) === 0n) { m /= p * p; k *= p; }
+    const s = isqrt(m); if (s * s === m) { k *= s; m = 1n; }
+    return { coef: Q(k, D), m };
+  }
+  // ---- numbers in floating point, for entries with √, π or e ----
+  const fmt = v => { if (!isFinite(v)) return '?'; let s = (Math.abs(v) < 1e-12 ? 0 : v).toPrecision(4); if (s.includes('e')) return s.replace('-', MINUS); s = s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s; return s.replace('-', MINUS); };
+
+  // ---- reading an entry: numbers, fractions, decimals, + − × / ^, brackets, √ or sqrt, π or pi, e ----
+  function parse(src) {
+    const s = String(src).replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/\s+/g, '').toLowerCase();
+    if (!s) throw new Error('empty');
+    if (s.length > 40) throw new Error('too long');
+    let i = 0;
+    const peek = () => s[i], eat = c => { if (s[i] === c) { i++; return true; } return false; };
+    const val = (q, v) => ({ q, v: q ? qnum(q) : v });
+    const op = (x, y, f, g) => { if (x.q && y.q) { const q = g(x.q, y.q); return val(q); } return val(null, f(x.v, y.v)); };
+    function expr() { let x = term(); for (;;) { if (eat('+')) x = op(x, term(), (a, b) => a + b, qa); else if (eat('-')) x = op(x, term(), (a, b) => a - b, qs); else return x; } }
+    function term() {
+      let x = unary();
+      for (;;) {
+        if (eat('*')) x = op(x, unary(), (a, b) => a * b, qm);
+        else if (eat('/')) { const y = unary(); if (y.q ? y.q.n === 0n : y.v === 0) throw new Error('division by zero'); x = op(x, y, (a, b) => a / b, qd); }
+        else if (peek() && /[0-9.(√πe]|s|p/.test(peek())) x = op(x, power(), (a, b) => a * b, qm); // 2π, 3√2, 2(1+1)
+        else return x;
+      }
+    }
+    function unary() { if (eat('-')) { const x = unary(); return x.q ? val(qneg(x.q)) : val(null, -x.v); } if (eat('+')) return unary(); return power(); }
+    function power() {
+      const b = atom(); if (!eat('^')) return b; const e = unary();
+      if (b.q && e.q && e.q.d === 1n && babs(e.q.n) <= 12n) { const k = Number(e.q.n); let r = Q(1); for (let j = 0; j < Math.abs(k); j++) r = qm(r, b.q); if (k < 0) { if (r.n === 0n) throw new Error('division by zero'); r = qd(Q(1), r); } return val(r); }
+      return val(null, Math.pow(b.v, e.v));
+    }
+    function atom() {
+      if (eat('(')) { const x = expr(); if (!eat(')')) throw new Error('bracket'); return x; }
+      if (eat('√') || s.startsWith('sqrt', i) && (i += 4)) {
+        const x = s[i] === '(' ? atom() : power(); if ((x.q ? qsign(x.q) : Math.sign(x.v)) < 0) throw new Error('square root of a negative number');
+        if (x.q) { const r = surd(x.q); if (r.m === 1n) return val(r.coef); return val(null, qnum(r.coef) * Math.sqrt(Number(r.m))); }
+        return val(null, Math.sqrt(x.v));
+      }
+      if (eat('π') || s.startsWith('pi', i) && (i += 2)) return val(null, Math.PI);
+      if (s[i] === 'e') { if (/[0-9.]/.test(s[i - 1] || '') && /[0-9+-]/.test(s[i + 1] || '')) throw new Error('write the number out in full'); i++; return val(null, Math.E); }
+      const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if (!m) throw new Error('not a number');
+      i += m[0].length; const [w, f = ''] = m[0].split('.');
+      return val(Q(BigInt((w || '0') + f), 10n ** BigInt(f.length)));
+    }
+    const x = expr(); if (i < s.length) throw new Error('not a number');
+    if (!isFinite(x.v) || Math.abs(x.v) > 1e6) throw new Error('too large');
+    return x;
+  }
+
+  // ---- a field: the same algebra, exact (K = QF) or in floating point (K = NF) ----
+  const QF = { exact: true, z: Q(0), one: Q(1), add: qa, sub: qs, mul: qm, div: qd, neg: qneg, sign: qsign, num: qnum, str: qstr, eq: qeq };
+  const tol = 1e-9;
+  const NF = { exact: false, z: 0, one: 1, add: (a, b) => a + b, sub: (a, b) => a - b, mul: (a, b) => a * b, div: (a, b) => a / b, neg: a => -a, sign: a => Math.abs(a) < tol ? 0 : Math.sign(a), num: a => a, str: fmt, eq: (a, b) => Math.abs(a - b) < tol };
+
+  const det2 = (K, a, b, c, d) => K.sub(K.mul(a, d), K.mul(b, c));
+  function rank(K, M) {
+    const A = M.map(r => r.slice()), n = A.length; let rk = 0;
+    for (let col = 0; col < n && rk < n; col++) {
+      let piv = -1, best = 0; for (let r = rk; r < n; r++) { const s = K.sign(A[r][col]); if (s && (K.exact ? piv < 0 : Math.abs(A[r][col]) > best)) { piv = r; best = Math.abs(K.num(A[r][col])); } }
+      if (piv < 0) continue; [A[rk], A[piv]] = [A[piv], A[rk]];
+      for (let r = 0; r < n; r++) if (r !== rk && K.sign(A[r][col])) { const f = K.div(A[r][col], A[rk][col]); for (let c = col; c < n; c++) A[r][c] = K.sub(A[r][c], K.mul(f, A[rk][c])); }
+      rk++;
+    }
+    return rk;
+  }
+  // a basis of the null space, exact (used for eigenvectors of rational eigenvalues)
+  function nullSpace(M) {
+    const A = M.map(r => r.slice()), n = A.length, pivots = []; let rk = 0;
+    for (let col = 0; col < n && rk < n; col++) {
+      let piv = -1; for (let r = rk; r < n; r++) if (qsign(A[r][col])) { piv = r; break; }
+      if (piv < 0) continue; [A[rk], A[piv]] = [A[piv], A[rk]];
+      const p = A[rk][col]; for (let c = 0; c < n; c++) A[rk][c] = qd(A[rk][c], p);
+      for (let r = 0; r < n; r++) if (r !== rk && qsign(A[r][col])) { const f = A[r][col]; for (let c = 0; c < n; c++) A[r][c] = qs(A[r][c], qm(f, A[rk][c])); }
+      pivots.push(col); rk++;
+    }
+    const free = [...Array(n).keys()].filter(c => !pivots.includes(c));
+    return free.map(fc => { const v = Array(n).fill(Q(0)); v[fc] = Q(1); pivots.forEach((pc, r) => { v[pc] = qneg(A[r][fc]); }); return intVec(v); });
+  }
+  function intVec(v) { // scale to whole numbers with no common factor, first nonzero entry positive
+    let L = 1n; for (const x of v) L = L / gcd(L, x.d) * x.d;
+    let w = v.map(x => x.n * (L / x.d)); let g = 0n; for (const x of w) g = gcd(g, x); if (g) w = w.map(x => x / g);
+    const f = w.find(x => x !== 0n); if (f < 0n) w = w.map(x => -x); return w.map(x => Q(x));
+  }
+  const vstr = v => '(' + v.map(x => typeof x === 'string' ? x : x.n !== undefined ? qstr(x) : fmt(x)).join(', ') + ')';
+
+  // ---- roots of a monic polynomial λⁿ + c[0]λⁿ⁻¹ + … ; each root: rational, a quadratic surd, or numeric ----
+  // root kinds: {k:'q', q} | {k:'s', c, coef, m, s:±1} (c + s·coef·√m, real) | {k:'i', c, coef, m, s:±1} (c + s·i·coef·√m) | {k:'n', re, im}
+  function quadRoots(K, p, q) { // λ² + pλ + q
+    const c = K.neg(K.div(p, K.exact ? Q(2) : 2)), disc = K.sub(K.mul(c, c), q); // roots c ± √disc
+    if (!K.exact) { const dv = disc; if (Math.abs(dv) < tol * (1 + c * c)) return [{ k: 'n', re: c, im: 0 }, { k: 'n', re: c, im: 0 }]; if (dv > 0) return [{ k: 'n', re: c + Math.sqrt(dv), im: 0 }, { k: 'n', re: c - Math.sqrt(dv), im: 0 }]; return [{ k: 'n', re: c, im: Math.sqrt(-dv) }, { k: 'n', re: c, im: -Math.sqrt(-dv) }]; }
+    const sg = qsign(disc); if (sg === 0) return [{ k: 'q', q: c }, { k: 'q', q: c }];
+    const r = surd(sg > 0 ? disc : qneg(disc));
+    if (sg > 0 && r.m === 1n) return [{ k: 'q', q: qa(c, r.coef) }, { k: 'q', q: qs(c, r.coef) }];
+    const kind = sg > 0 ? 's' : 'i'; return [1, -1].map(s => ({ k: kind, c, coef: r.coef, m: r.m, s }));
+  }
+  function divisors(n) { n = babs(n); const out = []; if (n > 10n ** 12n) return null; for (let d = 1n; d * d <= n; d++) if (n % d === 0n) { out.push(d); if (d * d !== n) out.push(n / d); } return out; }
+  function cubicRoots(K, a, b, c) { // λ³ + aλ² + bλ + c
+    if (K.exact) {
+      const ev = x => qa(qm(qa(qm(qa(x, a), x), b), x), c);
+      let r = null;
+      if (c.n === 0n) r = Q(0);
+      else { let L = 1n; for (const x of [a, b, c]) L = L / gcd(L, x.d) * x.d; const C = c.n * (L / c.d), ps = divisors(C), qs_ = divisors(L);
+        if (ps && qs_) outer: for (const p of ps) for (const q of qs_) for (const sgn of [1n, -1n]) { const t = Q(sgn * p, q); if (ev(t).n === 0n) { r = t; break outer; } } }
+      if (r) { const p = qa(a, r), q = qa(b, qm(r, p)); return [{ k: 'q', q: r }, ...quadRoots(K, p, q)]; }
+      a = qnum(a); b = qnum(b); c = qnum(c); // irreducible over ℚ: no root on the imaginary axis, so floating point is safe for signs
+    }
+    const ev = x => ((x + a) * x + b) * x + c, B = 1 + Math.max(Math.abs(a), Math.abs(b), Math.abs(c));
+    let lo = -B, hi = B; for (let k = 0; k < 200; k++) { const mid = (lo + hi) / 2; (ev(mid) < 0) === (ev(lo) < 0) ? lo = mid : hi = mid; }
+    const r = (lo + hi) / 2, p = a + r, q = b + r * p;
+    return [{ k: 'n', re: r, im: 0 }, ...quadRoots(NF, p, q)];
+  }
+  const reNum = z => z.k === 'q' ? qnum(z.q) : z.k === 's' ? qnum(z.c) + z.s * qnum(z.coef) * Math.sqrt(Number(z.m)) : z.k === 'i' ? qnum(z.c) : z.re;
+  const imNum = z => z.k === 'i' ? z.s * qnum(z.coef) * Math.sqrt(Number(z.m)) : z.k === 'n' ? z.im : 0;
+  function reSign(z) {
+    if (z.k === 'q') return qsign(z.q);
+    if (z.k === 'i') return qsign(z.c);
+    if (z.k === 's') { const c2 = qm(z.c, z.c), r2 = qm(qm(z.coef, z.coef), Q(z.m)); const cs = qsign(z.c);
+      if (z.s > 0) return cs >= 0 ? 1 : -qsign(qs(c2, r2)); return cs <= 0 ? -1 : qsign(qs(c2, r2)); }
+    return Math.abs(z.re) < 1e-9 ? 0 : Math.sign(z.re);
+  }
+  // printing: c ± coef√m, c ± i·coef√m
+  const rad = (coef, m) => { const n = coef.n, d = coef.d, root = m === 1n ? '' : '√' + m; return (n === 1n && root ? '' : String(n)) + root + (d === 1n ? '' : '/' + d); };
+  const radI = (coef, m) => { const n = coef.n, d = coef.d; return (n === 1n ? '' : String(n)) + 'i' + (m === 1n ? '' : '√' + m) + (d === 1n ? '' : '/' + d); };
+  const zstr = z => z.k === 'q' ? qstr(z.q) : z.k === 's' ? (qsign(z.c) ? qstr(z.c) + (z.s > 0 ? ' + ' : ' − ') : z.s > 0 ? '' : MINUS) + rad(z.coef, z.m)
+    : z.k === 'i' ? (qsign(z.c) ? qstr(z.c) + (z.s > 0 ? ' + ' : ' − ') : z.s > 0 ? '' : MINUS) + radI(z.coef, z.m)
+    : Math.abs(z.im) < 1e-12 ? '≈ ' + fmt(z.re) : '≈ ' + fmt(z.re) + (z.im > 0 ? ' + ' : ' − ') + fmt(Math.abs(z.im)) + 'i';
+  const same = (u, v) => u.k === v.k && (u.k === 'q' ? qeq(u.q, v.q) : u.k === 'n' ? Math.abs(u.re - v.re) < 1e-7 && Math.abs(u.im - v.im) < 1e-7 : qeq(u.c, v.c) && qeq(u.coef, v.coef) && u.m === v.m && u.s === v.s);
+  // the list of eigenvalues, read aloud: "−1 and 3", "2 (double)", "−1 ± 2i", "0, 1 ± i√2"
+  function listStr(roots) {
+    const parts = [], used = roots.map(() => false);
+    roots.forEach((z, i) => {
+      if (used[i]) return; used[i] = true;
+      const j = roots.findIndex((w, k) => !used[k] && (w.k === 's' || w.k === 'i') && w.k === z.k && qeq(w.c, z.c) && qeq(w.coef, z.coef) && w.m === z.m && w.s === -z.s);
+      const jn = roots.findIndex((w, k) => !used[k] && z.k === 'n' && w.k === 'n' && Math.abs(z.im) > 1e-12 && Math.abs(w.re - z.re) < 1e-9 && Math.abs(w.im + z.im) < 1e-9);
+      if (j >= 0) { used[j] = true; const c = qsign(z.c) ? qstr(z.c) + ' ± ' : '±'; parts.push(c + (z.k === 's' ? rad(z.coef, z.m) : radI(z.coef, z.m))); return; }
+      if (jn >= 0) { used[jn] = true; parts.push('≈ ' + fmt(z.re) + ' ± ' + fmt(Math.abs(z.im)) + 'i'); return; }
+      let mult = 1; roots.forEach((w, k) => { if (!used[k] && same(w, z)) { used[k] = true; mult++; } });
+      parts.push(zstr(z) + (mult === 2 ? ' (double)' : mult === 3 ? ' (triple)' : ''));
+    });
+    return parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+  }
+  // characteristic polynomial, printed
+  const lam = ['', 'λ', 'λ²', 'λ³'];
+  function polyStr(K, cs) { // cs: coefficients of λⁿ⁻¹ … λ⁰ (monic)
+    const n = cs.length; let s = lam[n];
+    cs.forEach((c, i) => { const pw = n - 1 - i, sg = K.sign(c); if (!sg) return; const a = sg < 0 ? K.neg(c) : c;
+      const one = K.eq(a, K.one), as = K.str(a), body = pw === 0 ? as : (one ? '' : as.includes('/') ? '(' + as + ')' : as) + lam[pw];
+      s += (sg < 0 ? ' − ' : ' + ') + body; });
+    return s;
+  }
+
+  // ---- everything about one matrix ----
+  function analyse(cells) { // cells: n×n of parsed entries {q, v}
+    const n = cells.length, exact = cells.every(r => r.every(x => x.q)), K = exact ? QF : NF;
+    const A = cells.map(r => r.map(x => exact ? x.q : x.v));
+    const tr = A.reduce((s, r, i) => K.add(s, r[i]), K.z);
+    let det, M, poly; // poly: coefficients of the monic characteristic polynomial det(λI − A), highest power left out
+    if (n === 2) { det = det2(K, A[0][0], A[0][1], A[1][0], A[1][1]); poly = [K.neg(tr), det]; }
+    else {
+      M = K.add(K.add(det2(K, A[0][0], A[0][1], A[1][0], A[1][1]), det2(K, A[0][0], A[0][2], A[2][0], A[2][2])), det2(K, A[1][1], A[1][2], A[2][1], A[2][2]));
+      det = K.add(K.sub(K.mul(A[0][0], det2(K, A[1][1], A[1][2], A[2][1], A[2][2])), K.mul(A[0][1], det2(K, A[1][0], A[1][2], A[2][0], A[2][2]))), K.mul(A[0][2], det2(K, A[1][0], A[1][1], A[2][0], A[2][1])));
+      poly = [K.neg(tr), M, K.neg(det)];
+    }
+    const roots = n === 2 ? quadRoots(K, poly[0], poly[1]) : cubicRoots(K, ...poly);
+    const signs = roots.map(reSign), neg = signs.filter(s => s < 0).length, pos = signs.filter(s => s > 0).length, zeroRe = n - neg - pos;
+    const zeroCount = roots.filter(z => reSign(z) === 0 && Math.abs(imNum(z)) < 1e-12).length;
+    const rk = rank(K, A), semisimpleZero = rk === n - zeroCount;
+    const asym = pos === 0 && zeroRe === 0, stable = pos === 0 && semisimpleZero; // imaginary pairs here are always simple
+    const complex = roots.some(z => Math.abs(imNum(z)) > 1e-12);
+    const out = { n, exact, K, A, tr, det, M, poly, roots, neg, pos, zeroRe, zeroCount, rank: rk, asym, stable, complex,
+      eig: listStr(roots), polyStr: polyStr(K, poly), trStr: K.str(tr), detStr: K.str(det), MStr: M !== undefined ? K.str(M) : null };
+    if (n === 2) Object.assign(out, type2(out)); else Object.assign(out, type3(out));
+    return out;
+  }
+  function type2(o) {
+    const { K, A, tr, det, roots } = o, ds = K.sign(det), ts = K.sign(tr), disc = K.sub(K.mul(tr, tr), K.mul(K.exact ? Q(4) : 4, det)), qs_ = K.sign(disc);
+    const scalar = !K.sign(A[0][1]) && !K.sign(A[1][0]) && K.eq(A[0][0], A[1][1]);
+    let type, guess;
+    if (ds < 0) { type = 'saddle'; guess = 'saddle'; }
+    else if (ds > 0) {
+      if (qs_ > 0) { type = ts < 0 ? 'stable node' : 'unstable node'; guess = ts < 0 ? 'in' : 'out'; }
+      else if (qs_ === 0) { type = (ts < 0 ? 'stable ' : 'unstable ') + (scalar ? 'star' : 'degenerate node'); guess = ts < 0 ? 'in' : 'out'; }
+      else if (ts === 0) { type = 'center'; guess = 'center'; } else { type = ts < 0 ? 'stable spiral' : 'unstable spiral'; guess = ts < 0 ? 'spiral in' : 'spiral out'; }
+    } else {
+      guess = 'line';
+      if (o.rank === 0) type = 'all equilibria';
+      else if (ts < 0) type = 'line, approach'; else if (ts > 0) type = 'line, leave'; else type = 'line, shear';
+    }
+    // eigen-directions
+    let vecs = null;
+    if (!o.complex) {
+      if (K.exact && roots.every(z => z.k === 'q')) {
+        const ls = qeq(roots[0].q, roots[1].q) ? [roots[0].q] : [roots[0].q, roots[1].q];
+        vecs = ls.map(l => ({ l: qstr(l), vs: nullSpace(A.map((r, i) => r.map((x, j) => i === j ? qs(x, l) : x))) }));
+      } else if (K.exact) { // c ± coef√m: (b, λ − a), or (λ − d, c) when b = 0
+        const [a, b, c, d] = [A[0][0], A[0][1], A[1][0], A[1][1]];
+        vecs = roots.map(z => {
+          if (qsign(b)) { const off = qs(z.c, a); return { l: zstr(z), vs: [[qstr(b), zstr({ ...z, c: off })]] }; }
+          const off = qs(z.c, d); return { l: zstr(z), vs: [[zstr({ ...z, c: off }), qstr(c)]] }; });
+      } else {
+        const [a, b, c, d] = A.flat();
+        vecs = roots.map(z => { const l = z.re; let v = Math.abs(b) > tol ? [b, l - a] : Math.abs(c) > tol ? [l - d, c] : (Math.abs(a - l) < tol ? [1, 0] : [0, 1]); const s = Math.abs(v[0]) > tol ? v[0] : v[1]; return { l: zstr(z), vs: [v.map(x => fmt(x / s))] }; });
+        if (Math.abs(roots[0].re - roots[1].re) < 1e-9) vecs = [vecs[0]];
+      }
+    }
+    // turning direction for complex eigenvalues: at (1, 0) the velocity is (a, c)
+    const turn = o.complex ? (K.sign(A[1][0]) > 0 ? 'anticlockwise' : 'clockwise') : null;
+    return { type, guess, vecs, turn, discStr: K.str(disc), discSign: qs_ };
+  }
+  function type3(o) {
+    const guess = o.asym ? 'all to 0' : o.stable ? 'bounded' : o.neg > 0 ? 'some to 0' : 'none to 0';
+    return { type: null, guess };
+  }
+  return { parse, analyse, polyStr, quadRoots, cubicRoots, listStr, reNum, imNum, QF, NF, Q, qstr, fmt, vstr, MINUS };
+})();
+
+// ---- a seed made from the student's matrix: questions, ladders, the first guess and the flower ----
+const LINEAR = (() => {
+  const { MINUS } = LIN, T6 = 6;
+  const uniq = (correct, cands, max = 4) => { const out = [correct]; for (const c of cands) if (c && !out.includes(c) && out.length < max) out.push(c); return out; };
+  // choices with the right answer first, shuffled the same way every time for this seed (as the built seeds are)
+  function shuffled(key, choices) {
+    let h = 2166136261; for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+    const idx = choices.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return { choices: idx.map(i => choices[i]), correct: idx.indexOf(0) };
+  }
+  const Qn = (id, prompt, choices, explain, hint, ladder) => ({ id, kind: 'one', prompt, ...shuffled(id, choices), explain, hint, ladder });
+  const show = (prompt, answer) => ({ prompt, answer });
+  const clean = t => String(t).trim().replace(/-/g, MINUS).replace(/\s+/g, '');
+  const matStr = cells => '(' + cells.map(r => r.map(clean).join(' ')).join(' ; ') + ')';
+  const TYPE = {
+    'saddle': 'A saddle', 'stable node': 'A stable node', 'unstable node': 'An unstable node',
+    'stable spiral': 'A stable spiral (focus)', 'unstable spiral': 'An unstable spiral (focus)', 'center': 'A center: closed orbits round the origin',
+    'stable degenerate node': 'A stable degenerate node (a single eigen-direction)', 'unstable degenerate node': 'An unstable degenerate node (a single eigen-direction)',
+    'stable star': 'A stable star (every direction is an eigen-direction)', 'unstable star': 'An unstable star (every direction is an eigen-direction)',
+    'line, approach': 'A line of equilibria; the other solutions approach it', 'line, leave': 'A line of equilibria; the other solutions move away from it',
+    'line, shear': 'A line of equilibria; the other solutions move parallel to it', 'all equilibria': 'Every point is an equilibrium'
+  };
+  const NEAR = {
+    'saddle': ['stable node', 'unstable node', 'center'], 'stable node': ['unstable node', 'stable spiral', 'saddle'], 'unstable node': ['stable node', 'unstable spiral', 'saddle'],
+    'stable spiral': ['unstable spiral', 'center', 'stable node'], 'unstable spiral': ['stable spiral', 'center', 'unstable node'], 'center': ['stable spiral', 'unstable spiral', 'saddle'],
+    'stable degenerate node': ['stable star', 'stable spiral', 'unstable degenerate node'], 'unstable degenerate node': ['unstable star', 'unstable spiral', 'stable degenerate node'],
+    'stable star': ['stable degenerate node', 'stable node', 'unstable star'], 'unstable star': ['unstable degenerate node', 'unstable node', 'stable star'],
+    'line, approach': ['line, leave', 'line, shear', 'saddle'], 'line, leave': ['line, approach', 'line, shear', 'saddle'], 'line, shear': ['line, approach', 'all equilibria', 'center'],
+    'all equilibria': ['line, shear', 'center', 'stable star']
+  };
+  const GUESS2 = [['in', 'Tend to the origin without circling it'], ['spiral in', 'Spiral into the origin'], ['center', 'Go round closed curves'], ['spiral out', 'Spiral away from the origin'],
+    ['out', 'Run away from the origin without circling it'], ['saddle', 'A few come in, most run away'], ['line', 'Something else: whole lines of rest points']];
+  const GUESS3 = [['all to 0', 'Every solution tends to 0'], ['bounded', 'Every solution stays bounded, but not all tend to 0'], ['some to 0', 'Some solutions tend to 0, others run off'], ['none to 0', 'No solution tends to 0 except the one at rest there']];
+  const SHORT = { 'saddle': 'a saddle', 'stable node': 'a stable node', 'unstable node': 'an unstable node', 'stable spiral': 'a stable spiral', 'unstable spiral': 'an unstable spiral',
+    'center': 'a center', 'stable degenerate node': 'a stable degenerate node', 'unstable degenerate node': 'an unstable degenerate node', 'stable star': 'a stable star', 'unstable star': 'an unstable star',
+    'line, approach': 'a line of equilibria that the other solutions approach', 'line, leave': 'a line of equilibria that the other solutions leave',
+    'line, shear': 'a line of equilibria, with the other solutions sliding parallel to it', 'all equilibria': 'every point is at rest' };
+  const STAB = ['Asymptotically stable', 'Stable, but not asymptotically stable', 'Unstable'];
+
+  // wrong eigenvalues that look like the right ones: all negated, all shifted by ±1, real and imaginary swapped
+  function eigChoices(o) {
+    const QF = LIN.QF, one = LIN.Q(1), map = (f) => o.roots.map(f);
+    const neg = z => z.k === 'q' ? { ...z, q: QF.neg(z.q) } : z.k === 'n' ? { ...z, re: -z.re, im: -z.im } : { ...z, c: QF.neg(z.c), s: z.k === 's' ? -z.s : z.s };
+    const shift = d => z => z.k === 'q' ? { ...z, q: QF.add(z.q, LIN.Q(d)) } : z.k === 'n' ? { ...z, re: z.re + d } : { ...z, c: QF.add(z.c, LIN.Q(d)) };
+    const flip = z => z.k === 's' ? { ...z, k: 'i' } : z.k === 'i' ? { ...z, k: 's' } : z.k === 'n' ? { ...z, re: z.re, im: 0, _im: z.im } : z;
+    const flipN = rs => rs.some(z => z.k === 'n' && Math.abs(z.im) > 1e-12) ? rs.map(z => Math.abs(z.im) > 1e-12 ? { ...z, re: z.re + (z.im > 0 ? 1 : -1) * Math.abs(z.im), im: 0 } : z) : rs;
+    const key = rs => rs.map(z => [LIN.reNum(z), LIN.imNum(z)]).map(([a, b]) => a.toFixed(6) + ',' + Math.abs(b).toFixed(6)).sort().join(';');
+    const cands = [map(neg), map(shift(1)), map(shift(-1)), flipN(map(flip)), map(shift(2)), map(shift(-2))];
+    const out = [o.eig], keys = [key(o.roots)];
+    for (const rs of cands) { const k = key(rs); if (!keys.includes(k) && out.length < 4) { keys.push(k); out.push(LIN.listStr(rs)); } }
+    return out;
+  }
+  // a fallback when trace and determinant leave too few different choices
+  const pad = (list, more) => { for (const m of more) if (list.length < 4 && !list.includes(m)) list.push(m); return list; };
+  function stabilityQ(id, o) {
+    const k = o.asym ? 0 : o.stable ? 1 : 2;
+    const why = o.asym ? `Every eigenvalue (${o.eig}) has negative real part, so every solution tends to 0.`
+      : o.stable ? `No eigenvalue (${o.eig}) has positive real part, and those with real part 0 come with a full set of eigenvectors, so solutions stay bounded but do not all tend to 0.`
+      : o.pos ? `An eigenvalue (${o.eig}) has positive real part, so some solutions grow without bound.`
+      : `No eigenvalue has positive real part, but the eigenvalue 0 has fewer independent eigenvectors than its multiplicity (A has rank ${o.rank}), so some solutions grow like t.`;
+    return Qn(id, 'Is the origin stable?', [STAB[k], ...STAB.filter((_, i) => i !== k)], why,
+      'Look at the real parts of the eigenvalues.',
+      [show('How many eigenvalues, counted with multiplicity, have negative, zero and positive real part?', `${o.neg} negative, ${o.zeroRe} zero, ${o.pos} positive.`),
+       show('What is the rule?', 'All real parts negative: asymptotically stable. Any positive: unstable. Real parts zero (none positive): stable exactly when those eigenvalues have a full set of eigenvectors.')]);
+  }
+
+  function questions2(id, o, cells) {
+    const { K } = o, [[a, b], [c, d]] = o.A, ct = cells.flat().map(clean), Qs = [];
+    const s = x => K.str(x), T = o.tr, D = o.det, ad = K.mul(a, d), bc = K.mul(b, c);
+    Qs.push(Qn(id + '-trdet', 'What are the trace and the determinant of A?',
+      uniq(`trace ${s(T)}, determinant ${s(D)}`, [`trace ${s(T)}, determinant ${s(K.neg(D))}`, `trace ${s(K.neg(T))}, determinant ${s(D)}`, `trace ${s(T)}, determinant ${s(K.add(ad, bc))}`, `trace ${s(D)}, determinant ${s(T)}`, `trace ${s(K.sub(a, d))}, determinant ${s(D)}`, `trace ${s(K.add(T, K.one))}, determinant ${s(D)}`, `trace ${s(T)}, determinant ${s(K.add(D, K.one))}`, `trace ${s(T)}, determinant ${s(K.sub(D, K.one))}`]),
+      `The trace is the sum of the diagonal entries: ${ct[0]} + ${ct[3]} = ${s(T)}. The determinant is ad − bc = ${s(ad)} − (${s(bc)}) = ${s(D)}.`,
+      'Trace: add the diagonal. Determinant: ad − bc.',
+      [show('Which entries lie on the diagonal?', `${ct[0]} and ${ct[3]}.`), show('Compute ad and bc.', `ad = ${s(ad)}, bc = ${s(bc)}.`)]));
+    const P = p => LIN.polyStr(K, p);
+    Qs.push(Qn(id + '-poly', 'Which polynomial has the eigenvalues of A as its roots?',
+      uniq(o.polyStr, [P([T, D]), P([K.neg(T), K.neg(D)]), P([K.neg(D), T]), P([T, K.neg(D)]), P([K.neg(T), K.add(D, K.one)]), P([K.neg(K.add(T, K.one)), D]), P([K.neg(T), K.sub(D, K.one)])]),
+      `det(λI − A) = λ² − (trace A)λ + det A = ${o.polyStr}.`, 'For a 2×2 matrix: λ² − (trace)λ + (determinant).',
+      [show('What are trace A and det A?', `${s(T)} and ${s(D)}.`)]));
+    const discWord = o.discSign > 0 ? 'positive: two different real eigenvalues' : o.discSign < 0 ? 'negative: a complex pair' : 'zero: one double eigenvalue';
+    Qs.push(Qn(id + '-eig', 'What are the eigenvalues of A?', eigChoices(o),
+      `With T = trace A = ${s(T)} and D = det A = ${s(D)}, the roots of ${o.polyStr} are λ = (T ± √(T² − 4D))/2, and T² − 4D = ${o.discStr}. So the eigenvalues are ${o.eig}.`,
+      'Use the quadratic formula on the characteristic polynomial.',
+      [show('Compute the discriminant T² − 4D.', o.discStr + '.'), show('Is it positive, zero or negative? What does that tell you?', discWord[0].toUpperCase() + discWord.slice(1) + '.')]));
+    // eigen-directions, or the sense of turning
+    if (o.complex) {
+      const cs = K.sign(c), ccw = o.turn === 'anticlockwise';
+      Qs.push(Qn(id + '-turn', 'Which way do the solutions turn round the origin?',
+        [ccw ? 'Anticlockwise' : 'Clockwise', ccw ? 'Clockwise' : 'Anticlockwise', 'They do not turn'],
+        `At the point (1, 0) the velocity is Ax = (${ct[0]}, ${ct[2]}). Its second component is ${cs > 0 ? 'positive, so solutions there move up' : 'negative, so solutions there move down'}: ${o.turn}.`,
+        'Look at the velocity at one point, say (1, 0).',
+        [show('What is Ax at the point (1, 0)?', `(${ct[0]}, ${ct[2]}), the first column of A.`)]));
+    } else if (o.vecs && o.vecs.length === 2) {
+      const [e1, e2] = o.vecs, v1 = LIN.vstr(e1.vs[0]), v2 = LIN.vstr(e2.vs[0]), raw = e1.vs[0];
+      const sw = LIN.vstr([raw[1], raw[0]]), perp = typeof raw[0] === 'object' && raw[0].n !== undefined ? LIN.vstr([LIN.QF.neg(raw[1]), raw[0]]) : null;
+      Qs.push(Qn(id + '-vec', `Which vector is an eigenvector for λ = ${e1.l}?`, uniq(v1, [v2, perp, sw, '(1, 0)', '(0, 1)', '(1, 1)']),
+        `An eigenvector v solves (A − λI)v = 0. With λ = ${e1.l} the two rows of A − λI are multiples of each other, and ${v1} solves them: A${v1} = ${e1.l}·${v1}.`,
+        'Solve (A − λI)v = 0, using one row.',
+        [show('Write the first row of (A − λI)v = 0.', `(a − λ)v₁ + b v₂ = 0, with a = ${ct[0]}, b = ${ct[1]}.`), show('Which vector solves it?', `v = (b, λ − a) works when b ≠ 0, or else (λ − d, c): here ${v1}, up to a multiple.`)]));
+    } else if (o.vecs && o.vecs.length === 1) {
+      const e = o.vecs[0], all = e.vs.length === 2, v = all ? null : LIN.vstr(e.vs[0]);
+      const right = all ? 'Every nonzero vector' : `Only the multiples of ${v}`;
+      Qs.push(Qn(id + '-vec', `A has the single eigenvalue ${e.l}. Which vectors are its eigenvectors?`,
+        uniq(right, ['Every nonzero vector', ...['(1, 0)', '(0, 1)', '(1, 1)', '(1, −1)'].map(w => `Only the multiples of ${w}`)]),
+        all ? `A = ${e.l}·I, so Av = ${e.l}v for every v.` : `A − ${e.l}I is not zero but has rank 1, so its null space is a single line: the multiples of ${v}.`,
+        'Find the null space of A − λI.', [show('Is A − λI the zero matrix?', all ? 'Yes.' : 'No: it has rank 1, so its null space is a line.')]));
+    }
+    const t = o.type, tb = [t, ...NEAR[t]].map(k => TYPE[k]);
+    const ds = K.sign(D), ts = K.sign(T);
+    const why = ds < 0 ? `det A = ${s(D)} < 0: the eigenvalues are real with opposite signs, so the origin is a saddle.`
+      : ds === 0 ? (o.rank === 0 ? 'A is the zero matrix, so nothing moves.' : `det A = 0: the eigenvalue 0 gives a line of equilibria (the null space of A). The other eigenvalue, ${s(T)}, ${ts < 0 ? 'is negative, so the other solutions approach the line' : ts > 0 ? 'is positive, so the other solutions move away from it' : 'is 0 too, so the other solutions slide parallel to the line'}.`)
+      : o.discSign < 0 ? (ts === 0 ? `det A > 0, T² − 4D < 0 and trace 0: purely imaginary eigenvalues, a center.` : `det A > 0 and T² − 4D < 0: complex eigenvalues with real part ${s(LIN.QF.exact && o.exact ? LIN.QF.div(T, LIN.Q(2)) : K.div(T, 2))}, a ${ts < 0 ? 'stable' : 'unstable'} spiral.`)
+      : o.discSign === 0 ? `det A > 0 and T² − 4D = 0: a double eigenvalue, ${t.includes('star') ? 'and A is a multiple of I, so every direction is an eigen-direction: a star' : 'with only one eigen-direction: a degenerate node'}; trace ${ts < 0 ? 'negative: stable' : 'positive: unstable'}.`
+      : `det A > 0 and T² − 4D > 0: two real eigenvalues of the same sign, a node; trace ${ts < 0 ? 'negative: stable' : 'positive: unstable'}.`;
+    Qs.push(Qn(id + '-type', 'What does the phase portrait near the origin look like?', tb, why, 'Determinant first, then the discriminant, then the trace.',
+      [show('What is the sign of det A? (Negative means a saddle; zero means a line of equilibria.)', s(D) + '.'), show('What is the sign of T² − 4 det A? (Negative means the solutions turn.)', o.discStr + '.'), show('What is the sign of the trace? (It decides in or out.)', s(T) + '.')]));
+    Qs.push(stabilityQ(id + '-stab', o));
+    return Qs;
+  }
+
+  function questions3(id, o, cells) {
+    const { K } = o, Qs = [], s = x => K.str(x), T = o.tr, D = o.det, M = o.M, ct = cells.map(r => r.map(clean));
+    Qs.push(Qn(id + '-trdet', 'What are the trace and the determinant of A?',
+      uniq(`trace ${s(T)}, determinant ${s(D)}`, [`trace ${s(T)}, determinant ${s(K.neg(D))}`, `trace ${s(K.neg(T))}, determinant ${s(D)}`, `trace ${s(D)}, determinant ${s(T)}`, `trace ${s(K.add(T, K.one))}, determinant ${s(D)}`, `trace ${s(T)}, determinant ${s(K.add(D, K.one))}`, `trace ${s(T)}, determinant ${s(K.sub(D, K.one))}`]),
+      `The trace is the sum of the diagonal entries, ${ct[0][0]} + ${ct[1][1]} + ${ct[2][2]} = ${s(T)}. Expanding along the first row gives the determinant ${s(D)}.`,
+      'Trace: add the diagonal. Determinant: expand along a row.',
+      [show('Which entries lie on the diagonal?', `${ct[0][0]}, ${ct[1][1]} and ${ct[2][2]}.`), show('Expanding along the first row, what are the three 2×2 minors?', 'The determinants left after crossing out row 1 and each column in turn; then add them with signs +, −, +, each times its entry.')]));
+    const P = p => LIN.polyStr(K, p);
+    Qs.push(Qn(id + '-poly', 'Which polynomial has the eigenvalues of A as its roots?',
+      uniq(o.polyStr, [P([T, M, D]), P([K.neg(T), K.neg(M), K.neg(D)]), P([K.neg(T), M, D]), P([T, M, K.neg(D)]), P([K.neg(T), K.add(M, K.one), K.neg(D)]), P([K.neg(T), M, K.neg(K.add(D, K.one))])]),
+      `det(λI − A) = λ³ − (trace A)λ² + Mλ − det A, where M = ${s(M)} is the sum of the three principal 2×2 minors. So it is ${o.polyStr}.`,
+      'The coefficients are the trace, the sum of the principal 2×2 minors, and the determinant.',
+      [show('What is M, the sum of the principal 2×2 minors (cross out row and column i, for i = 1, 2, 3)?', s(M) + '.')]));
+    const anyRational = o.roots.some(z => z.k === 'q');
+    Qs.push(Qn(id + '-eig', 'What are the eigenvalues of A?', eigChoices(o),
+      anyRational && o.exact ? `${o.polyStr} has the root λ = ${LIN.qstr(o.roots.find(z => z.k === 'q').q)} (try small divisors of the constant term); dividing it out leaves a quadratic. The eigenvalues are ${o.eig}.` : `${o.polyStr} has no rational root, so its roots are found numerically: ${o.eig}.`,
+      'Look for a root among small whole numbers or fractions, then divide it out.',
+      [show('Try λ = 0, ±1, ±2, … in the characteristic polynomial. Which is a root?', anyRational && o.exact ? `λ = ${LIN.qstr(o.roots.find(z => z.k === 'q').q)}.` : 'None of them: this one has to be solved numerically.')]));
+    Qs.push(stabilityQ(id + '-stab', o));
+    const where = ['From every starting point', 'From the points of a plane through 0', 'From the points of a line through 0', 'Only from 0 itself'];
+    const kk = 3 - o.neg;
+    Qs.push(Qn(id + '-basin', 'From which starting points do the solutions tend to 0?', [where[kk], ...where.filter((_, i) => i !== kk)],
+      `The solutions that tend to 0 are those starting in the stable subspace, spanned by the (generalised) eigenvectors of the eigenvalues with negative real part. Here ${o.neg} of the three eigenvalues, counted with multiplicity, have negative real part, so that subspace has dimension ${o.neg}.`,
+      'Count the eigenvalues with negative real part.',
+      [show('How many eigenvalues, counted with multiplicity, have negative real part?', String(o.neg) + '.')]));
+    Qs.push(Qn(id + '-turn', 'Do some solutions turn round an axis as they move?',
+      o.complex ? ['Yes: A has a complex pair of eigenvalues', 'No: all eigenvalues of A are real'] : ['No: all eigenvalues of A are real', 'Yes: A has a complex pair of eigenvalues'],
+      o.complex ? `The eigenvalues ${o.eig} include a complex pair, so in the plane of its eigenvectors the solutions turn.` : `The eigenvalues ${o.eig} are all real, so nothing turns.`,
+      'Are all the eigenvalues real?', [show('Are all the eigenvalues real?', o.complex ? 'No.' : 'Yes.')]));
+    return Qs;
+  }
+
+  // the flower: one petal is a trajectory of ẋ = Ax
+  function flowerSpec(o) {
+    const A = o.A.map(r => r.map(x => o.exact ? LIN.QF.num(x) : x)), n = o.n;
+    const F = p => A.map(r => r.reduce((s, x, j) => s + x * p[j], 0));
+    const sz = Math.max(1e-3, ...o.roots.map(z => Math.hypot(LIN.reNum(z), LIN.imNum(z))));
+    const spec = { F, p0: n === 2 ? [1, .37] : [1, .37, -.21], T: 2.5 / sz, h: Math.min(.01, .25 / sz), N: 5 };
+    if (n === 3) spec.proj = p => [p[0] + .45 * p[2], p[1] - .3 * p[2]];
+    if (o.type === 'center') { const w = Math.abs(LIN.imNum(o.roots[0])); spec.T = 2 * Math.PI / w * 1.02; spec.closed = .02; spec.N = 6; }
+    if (o.neg && o.pos) { spec.both = true; spec.T = 1.4 / sz; }
+    return spec;
+  }
+
+  function build(rec) {
+    const cells = rec.cells.map(r => r.map(LIN.parse)), o = LIN.analyse(cells), id = rec.id, n = o.n;
+    const eq = `ẋ = Ax,  A = ${matStr(rec.cells)}`;
+    const qs = n === 2 ? questions2(id, o, rec.cells) : questions3(id, o, rec.cells);
+    const G = n === 2 ? GUESS2 : GUESS3, gi = G.findIndex(g => g[0] === o.guess);
+    const title = n === 2 ? TYPE[o.type] : o.asym ? 'A sink in space' : o.stable ? 'Bounded motion in space' : o.neg ? 'A saddle in space' : o.pos ? 'A source in space' : 'A slow drift in space';
+    const sentence = o.asym ? 'every solution tends to 0' : o.stable ? 'solutions stay bounded but do not all tend to 0' : o.neg ? 'some solutions tend to 0 while others run off' : 'no solution except 0 tends to 0';
+    const look = SEEDS.filter(x => x.C && !x.custom), C = look.length ? look[(rec.k * 7 + 3) % look.length].C : undefined;
+    return {
+      id, custom: true, n, cells: rec.cells, title, eq, shelf: 'mine', form: n === 2 ? 'shrub' : 'tree', price: n === 2 ? 2 : 3,
+      latin: rec.name || (n === 2 ? 'Linearis plana' : 'Linearis spatialis') + ' No. ' + rec.k, flower: id, leaf: 'ovate', C,
+      meaning: `Eigenvalues ${o.eig}: ${sentence}.${o.exact ? '' : ' (Your entries include √, π or e, so these checks were done numerically.)'}`,
+      topics: { [T6]: { know: `Eigenvalues ${o.eig}; ${title.toLowerCase()}.`, questions: qs } },
+      anticipation: { prompt: 'Look at the matrix you chose. What will the solutions do?', choices: G.map(g => g[1]), correct: gi, revealTopic: T6,
+        caution: 'This is a guess from the numbers alone. The plant will check it once you have answered its questions.',
+        reveal: `The eigenvalues are ${o.eig}${n === 2 ? (o.type.startsWith('line') ? ', so there is ' : o.type === 'all equilibria' ? ', so ' : ', so the origin is ') + SHORT[o.type] : ''}: ${sentence}.` },
+      analysis: o, spec: flowerSpec(o)
+    };
+  }
+  function register(rec) {
+    try { const sd = build(rec); const old = SEEDS.findIndex(x => x.id === sd.id); if (old >= 0) SEEDS.splice(old, 1); SEEDS.push(sd); FLOWERS[sd.id] = (R, C, rand) => orbitFlower(R, C, rand, sd.spec); return sd; }
+    catch (e) { console.warn('linear seed', rec, e); return null; }
+  }
+  return { build, register, matStr, clean };
+})();
+
+// ---- the designer: a blank packet on the store's last shelf; the student fills in A ----
+function designerPacketSVG() {
+  const [W, H] = PACKET.shrub, r = rng('designer'), j = () => f((r() - .5) * 1.6), paper = '#efe6cf', deep = '#4f6a7a';
+  const body = `M4 ${18 + +j()} L${W / 2} ${17 + +j()} L${W - 4} ${18 + +j()} L${W - 4 + +j()} ${H - 4} L${W / 2} ${H - 3 + +j()} L${4 + +j()} ${H - 4}Z`;
+  const br = (x, flip) => `<path d="M${x} 78 Q${x + (flip ? 9 : -9)} 102 ${x} 126" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" filter="url(#ink)"/>`;
+  const q = (x, y) => `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="17" font-style="italic" fill="${deep}" text-anchor="middle">?</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${DEFS2}
+  <path d="M8 6 L${W - 8} 6 L${W - 4} 19 L4 19Z" fill="${mix(paper, '#8a7a5a', .3)}" stroke="${INK}" stroke-width=".7" filter="url(#ink)"/>
+  <path d="${body}" fill="${paper}" filter="url(#wash)"/><path d="${body}" fill="none" stroke="${INK}" stroke-width=".8" filter="url(#ink)"/>
+  <rect x="11" y="27" width="${W - 22}" height="${H - 37}" fill="none" stroke="${deep}" stroke-width="1" stroke-dasharray="5 3" opacity=".7"/>
+  <text x="${W / 2 - 34}" y="108" font-family="Georgia,serif" font-size="15" font-style="italic" fill="${INK}" text-anchor="end">A =</text>
+  ${br(W / 2 - 20, false)}${br(W / 2 + 32, true)}${q(W / 2 - 4, 97)}${q(W / 2 + 18, 97)}${q(W / 2 - 4, 120)}${q(W / 2 + 18, 120)}
+  <path d="M30 ${H - 52} Q${W / 2} ${H - 62} ${W - 30} ${H - 52}" fill="none" stroke="${deep}" stroke-width=".8" opacity=".5"/></svg>`;
+}
+const DESIGNER_ID = '__designer';
+function designerPacketHTML() {
+  const [W, H] = PACKET.shrub;
+  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:-1.2deg"><button class="pk" type="button" data-design aria-label="A blank linear packet: you choose the matrix. 2 coins for 2 by 2, 3 coins for 3 by 3">
+    <span class="art" data-art="${DESIGNER_ID}"></span><span class="pk-latin">Your own</span><span class="pk-foot"><span class="pk-eq">ẋ = Ax</span></span></button>
+    <span class="ptag" aria-hidden="true">${coinSVG}2–3</span></div>`;
+}
+function openDesigner(n = 2, keep) {
+  const d = $('packet'), price = n === 2 ? 2 : 3, old = keep || {};
+  d.style.setProperty('--deep', '#4f6a7a'); d.style.setProperty('--tint', '#f1ede0');
+  d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
+  <div class="designer"><p class="kicker">A seed of your own</p><h2>Choose the matrix A</h2><p class="eq big">ẋ = Ax</p>
+    <p>Any numbers you like: whole numbers, fractions such as 3/4, decimals, √2, π. You will guess what the solutions do, then grow the plant to find out.</p>
+    <div class="row sizes" role="group" aria-label="Size of A"><button class="btn" type="button" data-n="2" aria-pressed="${n === 2}">2 × 2 · 2 coins</button><button class="btn" type="button" data-n="3" aria-pressed="${n === 3}">3 × 3 · 3 coins</button></div>
+    <div class="matwrap"><span class="Aeq">A =</span><div class="mat" style="--n:${n}">${[...Array(n * n)].map((_, i) => `<input type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Row ${Math.floor(i / n) + 1}, column ${i % n + 1}" data-i="${i}" value="${esc((old.cells || [])[i] || '')}" placeholder="0">`).join('')}</div></div>
+    <p class="lerr" role="status"></p>
+    <label class="lname">Name your plant (optional) <input type="text" maxlength="28" data-name value="${esc(old.name || '')}" placeholder="e.g. Linearis mea"></label>
+    <div class="row"><button class="btn" type="button" data-close2>Back to the store</button><button class="btn main" type="button" data-make disabled>Make this seed · ${coins(price)}</button></div>
+    <p class="note small">Its questions belong to <i>${TOPICS[6]}</i> and open after lecture 7.</p></div>`;
+  if (!d.open) d.showModal();
+  const ins = [...d.querySelectorAll('.mat input')], err = d.querySelector('.lerr'), make = d.querySelector('[data-make]'), nm = d.querySelector('[data-name]');
+  const close = () => d.close(); d.querySelector('[data-close]').onclick = close; d.querySelector('[data-close2]').onclick = close;
+  d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const m = +b.dataset.n; if (m !== n) openDesigner(m, { name: nm.value }); });
+  const read = () => {
+    let bad = null; const cells = ins.map((el, i) => { const t = el.value.trim() || ''; let ok = !!t; if (t) try { LIN.parse(t); } catch (e) { ok = false; bad = bad || [i, e.message]; } el.classList.toggle('bad', !!t && !ok); return t; });
+    const empty = cells.some(c => !c);
+    err.textContent = bad ? `Row ${Math.floor(bad[0] / n) + 1}, column ${bad[0] % n + 1}: ${bad[1] === 'not a number' || bad[1] === 'bracket' ? 'this is not a number I can read. Try 3, −1/2, 0.25, √2 or 2π.' : bad[1] + '.'}` : '';
+    const poor = ST.coins < price; if (!bad && !empty && poor) err.textContent = `You need ${coins(price - ST.coins)} more. Answer real questions in your garden to earn them.`;
+    make.disabled = !!bad || empty || poor; return cells;
+  };
+  ins.forEach((el, i) => { el.oninput = read; el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); (ins[i + 1] || make).focus(); } }; });
+  read(); (ins.find(el => !el.value) || ins[0]).focus();
+  make.onclick = () => {
+    const flat = read(); if (make.disabled) return;
+    const cells = [...Array(n)].map((_, r) => flat.slice(r * n, r * n + n).map(t => t.replace(/\s+/g, ' ')));
+    const sameAs = (ST.custom || []).find(c => c.cells.length === n && c.cells.flat().map(LINEAR.clean).join('|') === cells.flat().map(LINEAR.clean).join('|'));
+    if (sameAs) { err.textContent = `You already grow this matrix: ${SEED(sameAs.id) ? nameOf(SEED(sameAs.id)) : 'it is in your garden'}. Change an entry to make a new seed.`; return; }
+    const k = (ST.custom || []).length + 1, rec = { id: 'lin-' + Date.now().toString(36), k, n, cells, name: nm.value.trim().slice(0, 28) || null };
+    const sd = LINEAR.register(rec); if (!sd) { err.textContent = 'Something went wrong with this matrix. Please try other numbers.'; return; }
+    ST.custom = [...(ST.custom || []), rec]; ST.coins -= sd.price; ST.bag.push(sd.id); save(); hud(); d.close(); closeStore(); startPlanting(sd.id);
+  };
+}
+
 // ---------------- ODE Garden: the playable garden ----------------
 const SEEDS = window.SEEDS || [], COURSE = window.COURSE || { lecture: 6, passcode: 'pendulum' };
 const SEED = id => SEEDS.find(s => s.id === id);
@@ -889,7 +1389,7 @@ const SEED = id => SEEDS.find(s => s.id === id);
 const solved = sd => !sd.mystery || Object.values(sd.topics).every(t => t.questions.every(q => ST.ans[q.id]));
 const nameOf = sd => solved(sd) ? sd.latin : `Mystery packet No. ${sd.mystery}`;
 const eqOf = sd => solved(sd) ? sd.eq : 'Equation hidden: work from the clues';
-const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams'], ['mystery', 'Mystery packets']];
+const SHELVES = [['simple', 'Simple examples'], ['other', 'Other examples'], ['variations', 'Variations'], ['exam', 'From exams'], ['mystery', 'Mystery packets'], ['mine', 'Your own linear seeds']];
 const FORM_NAME = { wild: 'wildflower', shrub: 'shrub', tree: 'tree' }, SCALE = { wild: .5, shrub: .52, tree: .7 };
 const KEY = 'odeGarden2';
 const coinSVG = '<svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="#e3b54a" stroke="#2d291c"/><circle cx="11" cy="11" r="6" fill="none" stroke="#2d291c" stroke-width=".8"/></svg>';
@@ -899,7 +1399,31 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) { } };
 const lectureNow = () => ST.preview ?? COURSE.lecture;
 // mx: escape, then show ^{…} as a superscript (questions are written as e^{−t}, x^{1/3}).
-const mx = v => esc(v).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+// text with x^{…} superscripts; "(a b ; c d)" is drawn as a matrix. Entries are split at commas, at double spaces,
+// or else at single spaces with "x − 2" and "cos θ" kept together. Anything that is not a clean grid stays as text.
+const sup = t => esc(t).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+const MAT_FN = /^[−-]?(cos|sin|tan|exp|ln|log)$/;
+function matCells(inner) {
+  const rows = inner.split(';').map(r => r.trim()); if (rows.length < 2 || rows.some(r => !r)) return null;
+  const cells = rows.map(r => {
+    if (r.includes(',')) return r.split(',').map(x => x.trim());
+    if (/\s{2,}/.test(r)) return r.split(/\s{2,}/).map(x => x.trim());
+    const t = r.split(/\s+/), out = [];
+    for (let i = 0; i < t.length; i++) {
+      if ((t[i] === '−' || t[i] === '+' || t[i] === '·') && out.length && i + 1 < t.length) { out[out.length - 1] += ' ' + t[i] + ' ' + t[++i]; continue; }
+      if (MAT_FN.test(t[i]) && i + 1 < t.length) { out.push(t[i] + ' ' + t[++i]); continue; }
+      out.push(t[i]);
+    }
+    return out;
+  });
+  const c = cells[0].length; if (cells.some(r => r.length !== c) || !(c === rows.length || c === 1)) return null;
+  if (cells.flat().some(x => !x || x.length > 18)) return null;
+  return cells;
+}
+const matHTML = cells => `<span class="mtx" role="img" aria-label="${esc('matrix with rows ' + cells.map(r => r.join(', ')).join('; '))}"><span class="mtx-g" style="grid-template-columns:repeat(${cells[0].length},auto)" aria-hidden="true">${cells.flat().map(x => `<span>${sup(x)}</span>`).join('')}</span></span>`;
+const mx = v => { const s = String(v ?? ''); let out = '', last = 0;
+  for (const m of s.matchAll(/\(([^()]*;[^()]*)\)/g)) { const c = matCells(m[1]); out += sup(s.slice(last, m.index)) + (c ? matHTML(c) : sup(m[0])); last = m.index + m[0].length; }
+  return out + sup(s.slice(last)); };
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id), sceneEl = $('scene'), inner = $('inner'), layer = $('plants'), fx = $('fx');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -990,7 +1514,7 @@ $('zone').addEventListener('click', e => {
 function askGuess(id, x, y) {
   const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
   d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCD'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
     <p class="caution">${mx(a.caution || 'This is a guess, not a proof: go by what the equation suggests. Some of the reasons come only later in the course.')}</p>
     <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
     <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
@@ -1177,6 +1701,8 @@ function setAnim(on) {
   if (anim) { BEES.forEach(c => c.g.removeAttribute('display')); last = performance.now() / 1000; requestAnimationFrame(frame); } else rest();
 }
 $('anim').onclick = () => setAnim(!anim);
+// the student's own linear seeds are rebuilt from their matrices
+(ST.custom || []).forEach(r => LINEAR.register(r));
 // a plant whose seed no longer exists is dropped rather than breaking the garden
 ST.plants = ST.plants.filter(p => SEED(p.seed)); ST.bag = ST.bag.filter(id => SEED(id));
 hud(); paintBackdrop().then(async () => { for (const e of ST.plants) await mount(e); setAnim(false); hud(); });
@@ -1185,7 +1711,7 @@ hud(); paintBackdrop().then(async () => { for (const e of ST.plants) await mount
 // Each shelf holds one kind of seed; each seed is a paper packet with its flower painted on the front.
 // Pictures are painted once into canvases (textures become CSS backgrounds), like the garden.
 const SHOP_K = () => Math.min(2, window.devicePixelRatio || 1);
-const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins', mystery: 'wildflowers · 1 coin' };
+const SHELF_INFO = { simple: 'wildflowers · 1 coin', other: 'shrubs · 2 coins', variations: 'shrubs · 2 coins', exam: 'trees · 4 coins', mystery: 'wildflowers · 1 coin', mine: 'you choose A · 2 coins for 2 × 2, 3 coins for 3 × 3' };
 
 function grainSVG(L, T, key, base, dark, opts = {}) {
   // wood seen along its length L (grain runs along x), thickness T
@@ -1295,13 +1821,13 @@ function packetHTML(sd, i) {
 }
 function shopHTML() {
   const shelves = SHELVES.map(([sh, name]) => {
-    const list = SEEDS.filter(s => s.shelf === sh); if (!list.length) return '';
+    const list = SEEDS.filter(s => s.shelf === sh); if (sh === 'mine') list.unshift(DESIGNER_ID); if (!list.length) return '';
     // one plank per row: long shelves are split evenly so price tags hang under their own packets
     const max = sh === 'exam' ? 5 : 6, rows = Math.ceil(list.length / max), base = Math.floor(list.length / rows), extra = list.length % rows;
     let out = '', at = 0;
     for (let r = 0; r < rows; r++) {
       const n = base + (r < extra ? 1 : 0), part = list.slice(at, at += n), last = r === rows - 1;
-      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map(packetHTML).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
+      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map((x, i) => x === DESIGNER_ID ? designerPacketHTML() : packetHTML(x, i)).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
     }
     return out;
   }).join('');
@@ -1322,6 +1848,7 @@ async function openStore() {
   document.querySelector('header h1').textContent = 'The seed store'; $('storebtn').textContent = 'Back to my garden';
   window.scrollTo(0, 0);
   shop.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => openPacket(b.dataset.seed));
+  const dz = shop.querySelector('[data-design]'); if (dz) dz.onclick = () => openDesigner();
   shop.querySelectorAll('[data-plant]').forEach(b => b.onclick = () => { closeStore(); startPlanting(b.dataset.plant); });
   shop.querySelector('[data-leave]').onclick = closeStore;
   // paint: textures first (they set the mood), then every packet
@@ -1332,7 +1859,7 @@ async function openStore() {
   st.setProperty('--wall', `url(${wall})`); st.setProperty('--plank', `url(${plank})`); st.setProperty('--back', `url(${back})`);
   st.setProperty('--post', `url(${post})`); st.setProperty('--crown', `url(${crown})`); st.setProperty('--counter', `url(${counter})`); st.setProperty('--sign', `url(${sign})`);
   shop.classList.add('painted');
-  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(await packetCanvas(SEED(el.dataset.art))); }
+  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(el.dataset.art === DESIGNER_ID ? cloneCanvas(await (shopCache.designer = shopCache.designer || raster(designerPacketSVG(), ...PACKET.shrub, [], SHOP_K()))) : await packetCanvas(SEED(el.dataset.art))); }
 }
 function closeStore() {
   if (!shopOpen) return; shopOpen = false;
@@ -1355,7 +1882,7 @@ async function openPacket(id) {
   d.style.setProperty('--deep', sd.C.petalDeep); d.style.setProperty('--tint', mix('#f6efdc', sd.C.petalLight, .25));
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
   <div class="pback"><div class="pfront" data-big></div><div>
-    ${sd.shelf === 'exam' ? `<p class="kicker">From an exam${sd.source ? ': ' + esc(sd.source) : ''}</p>` : ''}
+    ${sd.shelf === 'exam' ? `<p class="kicker">From an exam${sd.source ? ': ' + esc(sd.source) : ''}</p>` : ''}${sd.custom ? '<p class="kicker">Your own seed</p>' : ''}
     <h2>${esc(nameOf(sd))}</h2><p class="eq big">${mx(eqOf(sd))}</p>
     <dl class="sow">
       <dt>Grows into</dt><dd>a ${FORM_NAME[sd.form]}</dd>

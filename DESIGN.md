@@ -114,3 +114,5 @@ in a review sheet, one row per question, with a verdict and a comment.
   with their ladders.
 - **Each student**: planted seeds with positions, answers per question, coins, anticipation
   guesses, and when each plant was last practised (for weeds).
+  Also the matrices of the student's own linear seeds (each a short list of the entries as typed);
+  everything else about those seeds is recomputed from the matrix.

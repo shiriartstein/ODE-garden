@@ -34,12 +34,15 @@ function orbitFlower(R, C, rand, spec) {
   const back = spec.both ? rk4(p => spec.F(p).map(v => -v), p0, dt, Math.round((spec.Tb || spec.T) / dt)).reverse() : [];
   const proj = spec.proj || (p => [p[0], p[1]]);
   let pts = [...back, ...fwd].map(proj).filter(p => isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) < 1e4 && Math.abs(p[1]) < 1e4);
+  // a solution that does not move, or moves along a straight line, still gets a petal: a plain lens
+  if (pts.length < 3 || Math.max(...pts.map(p => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]))) < 1e-9) pts = [...Array(41)].map((_, i) => [i / 40, 0]);
   const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
   let sxx = 0, syy = 0, sxy = 0; for (const [x, y] of pts) { sxx += (x - cx) ** 2; syy += (y - cy) ** 2; sxy += (x - cx) * (y - cy); }
   const th = .5 * Math.atan2(2 * sxy, sxx - syy);
   let loc = pts.map(([x, y]) => rot([x - cx, y - cy], -th));
   const ex = Math.max(...loc.map(p => Math.abs(p[0]))) || 1, ey = Math.max(...loc.map(p => Math.abs(p[1]))) || 1;
   loc = loc.map(([x, y]) => [x / ex * R * .46, y / ey * R * Math.min(.3, Math.max(.13, .46 * ey / ex))]);
+  if (ey / ex < .03) loc = loc.map(([x, y], i) => [x, y + R * .13 * Math.sin(Math.PI * i / (loc.length - 1))]);
   const mn = Math.min(...loc.map(p => p[0])), mid = R * .5; loc = loc.map(([x, y]) => [x - mn + R * .05, y]);
   let s = grad(g, R, C); const N = spec.N || 5;
   for (const k of [0, 2, 4, 1, 3].slice(0, N).concat([...Array(Math.max(0, N - 5)).keys()].map(i => i + 5))) {
