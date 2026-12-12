@@ -209,6 +209,18 @@ body.in-shop #scene,body.in-shop .help{display:none}
 .mtx-g{display:inline-grid;gap:.08em .9em;text-align:center;line-height:1.2}
 .pk-eq .mtx{font-size:.9em;margin:0 .1em}
 sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sup{top:-.48em}sub{top:.28em}
+.shelf.turn{position:relative}.shelf.turn .track{position:relative;margin:0 56px;perspective:1300px;perspective-origin:50% 40%}
+.shelf.turn .slot{position:absolute;left:50%;bottom:0;transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .3s}
+.shelf.turn .slot:not(.flat) .ptag,.shelf.turn .slot:not(.flat)::after{opacity:0}
+.shelf.turn .slot:not(.flat) .pk{filter:drop-shadow(2px 3px 2px #1d12088c) brightness(.9)}
+.shelf.turn .slot:not(.flat) .pk:hover{transform:rotate(var(--tilt)) translateY(-6px)}
+.shelf.turn .slot.gone{opacity:0;pointer-events:none}
+.shelf.turn .nav{position:absolute;top:calc(50% - 46px);width:46px;height:46px;border-radius:50%;border:1px solid #3a2614;background:#f3e8cc;color:#2d291c;font:24px/1 Georgia,serif;z-index:250;box-shadow:0 2px 5px #0006}
+.shelf.turn .nav:disabled{opacity:.35;cursor:default}.shelf.turn .prev{left:6px}.shelf.turn .next{right:6px}
+.shelf.turn{overflow-x:clip}
+@media (max-width:640px){.shelf.turn .track{margin:0 2px}.shelf.turn .nav{width:40px;height:40px;font-size:21px}.shelf.turn .prev{left:2px}.shelf.turn .next{right:2px}.plate .info{display:none}}
+.gq{display:block;margin:14px 0 4px;font-size:16px}#guess textarea{width:100%;box-sizing:border-box;font:16px/1.35 'EB Garamond',Georgia,serif;padding:8px 10px;border:1px solid #b9a77f;border-radius:6px;background:#fffdf6;resize:vertical}
+.guess .gh{margin:0 0 4px;font-weight:600}.guess .gi{margin:6px 0 10px;padding-left:10px;border-left:2px solid #c9b98f}.guess .gi p{margin:2px 0}.guess .gp{font-style:italic;color:#5a523e}.guess .gi.sealed{opacity:.75}
 @media (max-width:640px){.slot{zoom:.78}.ptag{top:auto;bottom:-16px}.slot::after,.ptag::after{display:none}.row{gap:50px 14px;padding:0 4px}.pback{grid-template-columns:1fr}.pfront{width:150px}.cabinet{padding:0 14px 14px}.plate{left:20px;font-size:12px}.cabinet::before,.cabinet::after{width:14px}.crown{margin:0 -20px}.plank{margin:0 -14px}}
 </style>
 <main id="shop" hidden></main>
@@ -1345,34 +1357,35 @@ const LINEAR = (() => {
   return { build, register, matStr, clean };
 })();
 
-// ---- the designer: a blank packet on the store's last shelf; the student fills in A ----
-function designerPacketSVG() {
-  const [W, H] = PACKET.shrub, r = rng('designer'), j = () => f((r() - .5) * 1.6), paper = '#efe6cf', deep = '#4f6a7a';
+// ---- the designer: two blank packets on the last shelf, 2 × 2 and 3 × 3; the student fills in A ----
+function designerPacketSVG(n = 2) {
+  const [W, H] = PACKET[n === 2 ? 'shrub' : 'tree'], r = rng('designer' + n), j = () => f((r() - .5) * 1.6), paper = n === 2 ? '#efe6cf' : '#e9e2d0', deep = '#4f6a7a';
   const body = `M4 ${18 + +j()} L${W / 2} ${17 + +j()} L${W - 4} ${18 + +j()} L${W - 4 + +j()} ${H - 4} L${W / 2} ${H - 3 + +j()} L${4 + +j()} ${H - 4}Z`;
-  const br = (x, flip) => `<path d="M${x} 78 Q${x + (flip ? 9 : -9)} 102 ${x} 126" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" filter="url(#ink)"/>`;
-  const q = (x, y) => `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="17" font-style="italic" fill="${deep}" text-anchor="middle">?</text>`;
+  const step = 21, cx = W / 2 + 12, y0 = n === 2 ? 98 : 90, x0 = cx - (n - 1) * step / 2, top = y0 - 16, bot = y0 + (n - 1) * step + 8;
+  const br = (x, flip) => `<path d="M${x} ${top} Q${x + (flip ? 9 : -9)} ${(top + bot) / 2} ${x} ${bot}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" filter="url(#ink)"/>`;
+  let qs = ''; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) qs += `<text x="${x0 + b * step}" y="${y0 + a * step}" font-family="Georgia,serif" font-size="16" font-style="italic" fill="${deep}" text-anchor="middle">?</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${DEFS2}
   <path d="M8 6 L${W - 8} 6 L${W - 4} 19 L4 19Z" fill="${mix(paper, '#8a7a5a', .3)}" stroke="${INK}" stroke-width=".7" filter="url(#ink)"/>
   <path d="${body}" fill="${paper}" filter="url(#wash)"/><path d="${body}" fill="none" stroke="${INK}" stroke-width=".8" filter="url(#ink)"/>
   <rect x="11" y="27" width="${W - 22}" height="${H - 37}" fill="none" stroke="${deep}" stroke-width="1" stroke-dasharray="5 3" opacity=".7"/>
-  <text x="${W / 2 - 34}" y="108" font-family="Georgia,serif" font-size="15" font-style="italic" fill="${INK}" text-anchor="end">A =</text>
-  ${br(W / 2 - 20, false)}${br(W / 2 + 32, true)}${q(W / 2 - 4, 97)}${q(W / 2 + 18, 97)}${q(W / 2 - 4, 120)}${q(W / 2 + 18, 120)}
-  <path d="M30 ${H - 52} Q${W / 2} ${H - 62} ${W - 30} ${H - 52}" fill="none" stroke="${deep}" stroke-width=".8" opacity=".5"/></svg>`;
+  <text x="${x0 - 22}" y="${(top + bot) / 2 + 5}" font-family="Georgia,serif" font-size="15" font-style="italic" fill="${INK}" text-anchor="end">A =</text>
+  ${br(x0 - 12, false)}${br(x0 + (n - 1) * step + 12, true)}${qs}
+  <text x="${W / 2}" y="${bot + 30}" font-family="Georgia,serif" font-size="13" fill="${deep}" text-anchor="middle">${n} × ${n}</text></svg>`;
 }
 const DESIGNER_ID = '__designer';
-function designerPacketHTML() {
-  const [W, H] = PACKET.shrub;
-  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:-1.2deg"><button class="pk" type="button" data-design aria-label="A blank linear packet: you choose the matrix. 2 coins for 2 by 2, 3 coins for 3 by 3">
-    <span class="art" data-art="${DESIGNER_ID}"></span><span class="pk-latin">Your own</span><span class="pk-foot"><span class="pk-eq">ẋ = Ax</span></span></button>
-    <span class="ptag" aria-hidden="true">${coinSVG}2–3</span></div>`;
+const isDesigner = x => typeof x === 'string' && x.startsWith(DESIGNER_ID);
+function designerPacketHTML(n) {
+  const [W, H] = PACKET[n === 2 ? 'shrub' : 'tree'];
+  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${n === 2 ? -1.2 : 1}deg"><button class="pk" type="button" data-design="${n}" aria-label="A blank ${n} by ${n} linear packet: you choose the matrix. ${n} coins">
+    <span class="art" data-art="${DESIGNER_ID + n}"></span><span class="pk-latin">Your own, ${n} × ${n}</span><span class="pk-foot"><span class="pk-eq">ẋ = Ax</span></span></button>
+    <span class="ptag" aria-hidden="true">${coinSVG}${n}</span></div>`;
 }
 function openDesigner(n = 2, keep) {
   const d = $('packet'), price = n === 2 ? 2 : 3, old = keep || {};
   d.style.setProperty('--deep', '#4f6a7a'); d.style.setProperty('--tint', '#f1ede0');
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
-  <div class="designer"><p class="kicker">A seed of your own</p><h2>Choose the matrix A</h2><p class="eq big">ẋ = Ax</p>
+  <div class="designer"><p class="kicker">A seed of your own · ${n} × ${n} · ${coins(price)}</p><h2>Choose the ${n} × ${n} matrix A</h2><p class="eq big">ẋ = Ax</p>
     <p>Any numbers you like: whole numbers, fractions such as 3/4, decimals, √2, π. You will guess what the solutions do, then grow the plant to find out.</p>
-    <div class="row sizes" role="group" aria-label="Size of A"><button class="btn" type="button" data-n="2" aria-pressed="${n === 2}">2 × 2 · 2 coins</button><button class="btn" type="button" data-n="3" aria-pressed="${n === 3}">3 × 3 · 3 coins</button></div>
     <div class="matwrap"><span class="Aeq">A =</span><div class="mat" style="--n:${n}">${[...Array(n * n)].map((_, i) => `<input type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Row ${Math.floor(i / n) + 1}, column ${i % n + 1}" data-i="${i}" value="${esc((old.cells || [])[i] || '')}" placeholder="0">`).join('')}</div></div>
     <p class="lerr" role="status"></p>
     <label class="lname">Name your plant (optional) <input type="text" maxlength="28" data-name value="${esc(old.name || '')}" placeholder="e.g. Linearis mea"></label>
@@ -1381,7 +1394,6 @@ function openDesigner(n = 2, keep) {
   if (!d.open) d.showModal();
   const ins = [...d.querySelectorAll('.mat input')], err = d.querySelector('.lerr'), make = d.querySelector('[data-make]'), nm = d.querySelector('[data-name]');
   const close = () => d.close(); d.querySelector('[data-close]').onclick = close; d.querySelector('[data-close2]').onclick = close;
-  d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const m = +b.dataset.n; if (m !== n) openDesigner(m, { name: nm.value }); });
   const read = () => {
     let bad = null; const cells = ins.map((el, i) => { const t = el.value.trim() || ''; let ok = !!t; if (t) try { LIN.parse(t); } catch (e) { ok = false; bad = bad || [i, e.message]; } el.classList.toggle('bad', !!t && !ok); return t; });
     const empty = cells.some(c => !c);
@@ -1542,24 +1554,36 @@ async function plantNow(id, x, y) {
   const sd = SEED(id); ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); stopPlanting();
   await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
 }
+// the guesses asked before planting: the seed's own long-run question, then up to two more about what this plant
+// will teach (existence and uniqueness, a formula, a conserved quantity). Each is written freely and comes back,
+// next to what the plant found, once that topic is finished.
+function guessPrompts(sd) {
+  const a = sd.anticipation, has = ci => !!sd.topics[ci] && ci !== a.revealTopic, items = [{ topic: a.revealTopic, prompt: a.prompt }];
+  if (has(5) && !/defined/.test(a.prompt)) items.push({ topic: 5, prompt: 'Are the solutions defined for all time, or can one blow up at a finite time? Is there just one solution from each starting point?' });
+  if (has(1) && items.length < 3) items.push({ topic: 1, prompt: 'Can you guess a formula for the solutions, or at least how they look as functions of t?' });
+  if (has(4) && items.length < 3) items.push({ topic: 4, prompt: 'Is some quantity conserved as a solution moves? If so, which?' });
+  if (sd.custom && items.length < 3) items.push({ topic: a.revealTopic, prompt: 'Do you expect the solutions to turn round the origin? What signs do you expect the eigenvalues to have?' });
+  return items;
+}
+const topicDone = (sd, ci) => !!sd.topics[ci] && ci < lectureNow() && answeredIn(sd, ci) === sd.topics[ci].questions.length;
 function askGuess(id, x, y) {
   // a mystery packet hides its equation, so there is nothing to guess from: it is planted straight away
   if (SEED(id).mystery) return plantNow(id, x, y);
-  const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
-  d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+  const sd = SEED(id), a = sd.anticipation, d = $('guess'), items = guessPrompts(sd);
+  d.innerHTML = `<h2>Before you plant: your guesses</h2><p class="eq big">${mx(eqOf(sd))}</p>
+    <p>Write what you expect, in your own words. A few words for each is enough, and you may leave one blank.</p>
+    ${items.map((it, k) => `<label class="gq" for="g${k}">${mx(it.prompt)}</label><textarea id="g${k}" rows="2" placeholder="Your guess"></textarea>`).join('')}
     <p class="caution">${mx(a.caution || 'This is a guess, not a proof: go by what the equation suggests. Some of the reasons come only later in the course.')}</p>
-    <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
-    <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
-  let pick = null; const go = d.querySelector('[data-go]');
-  d.querySelectorAll('.choice').forEach(b => b.onclick = () => { pick = +b.dataset.i; d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', o === b)); go.disabled = false; });
-  const ta = d.querySelector('textarea'); if (ta) ta.oninput = () => { go.disabled = !ta.value.trim(); };
+    <p class="note">Your guesses are sealed. Each one comes back beside what the plant shows, once you finish that topic on this plant. There is no penalty for being wrong.</p>
+    <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guesses and plant</button></div>`;
+  const go = d.querySelector('[data-go]'), tas = [...d.querySelectorAll('textarea')];
+  tas.forEach(t => t.oninput = () => { go.disabled = !tas.some(u => u.value.trim()); });
   d.querySelector('[data-cancel]').onclick = () => d.close();
   go.onclick = async () => {
-    ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
+    ST.guess[id] = { items: items.map((it, k) => ({ ...it, text: tas[k].value.trim().slice(0, 600) })).filter(it => it.text) };
     d.close(); await plantNow(id, x, y);
   };
-  d.showModal();
+  d.showModal(); tas[0].focus();
 }
 
 // ---- the plant card ----
@@ -1569,8 +1593,12 @@ function openCard(pl) {
   openPl = pl; const sd = pl.sd, L = lectureNow(), c = $('card'), a = sd.anticipation, g = ST.guess[sd.id];
   const rows = topicKeys(sd).map(ci => { const n = questionsOf(sd, ci).length, d = answeredIn(sd, ci), st = ci >= L ? 'pencil' : d === n ? 'colour' : 'ink';
     return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}${st === 'colour' ? `<small>${mx(sd.topics[ci].know)}</small>` : ''}</span><em>${st === 'pencil' ? `after lecture ${ci + 1}` : st === 'colour' ? 'complete' : `${d} of ${n}`}</em></li>`; }).join('');
-  const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
-  const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${mx(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${mx(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
+  // written guesses (older gardens may hold one picked from a list): each opens when its topic is finished
+  const items = !g ? [] : g.items || [{ topic: a.revealTopic, prompt: a.prompt, text: g.choice != null ? a.choices[g.choice] : g.text }];
+  const found = it => it.topic === a.revealTopic && it.prompt === a.prompt ? a.reveal : sd.topics[it.topic] ? sd.topics[it.topic].know : '';
+  const guess = !items.length ? '' : `<div class="guess"><p class="gh">Your guesses</p>${items.map(it => topicDone(sd, it.topic)
+    ? `<div class="gi"><p class="gp">${mx(it.prompt)}</p><p><b>You wrote:</b> “${mx(it.text)}”</p><p><b>What we found:</b> ${mx(found(it))}</p></div>`
+    : `<div class="gi sealed"><p class="gp">${mx(it.prompt)}</p><p>Sealed until you finish <i>${TOPICS[it.topic]}</i> on this plant.</p></div>`).join('')}</div>`;
   const open = openQuestions(sd);
   c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${mx(nameOf(sd))}</h2><p class="sub"><span class="eq">${mx(eqOf(sd))}</span></p>${allDone(pl) && sd.meaning ? `<div class="bloomnote"><b>${mx(sd.title)}.</b> ${mx(sd.meaning)}</div>` : ''}${guess}<ul>${rows}</ul>
     <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>
@@ -1851,17 +1879,24 @@ function packetHTML(sd, i) {
     <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
   </div>`;
 }
+// three shelves; on each, three packets face out in the middle and the rest stand turned to the side
+const SHELF_GROUPS = [
+  ['course', 'Course seeds', ['simple', 'other', 'variations'], 'wildflowers 1 coin · shrubs 2 coins'],
+  ['exam', 'From exams', ['exam'], 'trees · 4 coins'],
+  ['special', 'Mysteries and your own', ['mystery', 'mine'], 'mysteries 1 coin · your own linear seeds 2 or 3 coins']];
+const shelfAt = {}; // which packet is in the middle of each shelf, kept while the page is open
+function shelfList(cats) {
+  const out = [];
+  for (const c of cats) { if (c === 'mine') out.push(DESIGNER_ID + 2, DESIGNER_ID + 3); out.push(...SEEDS.filter(s => s.shelf === c)); }
+  return out;
+}
 function shopHTML() {
-  const shelves = SHELVES.map(([sh, name]) => {
-    const list = SEEDS.filter(s => s.shelf === sh); if (sh === 'mine') list.unshift(DESIGNER_ID); if (!list.length) return '';
-    // one plank per row: long shelves are split evenly so price tags hang under their own packets
-    const max = sh === 'exam' ? 5 : 6, rows = Math.ceil(list.length / max), base = Math.floor(list.length / rows), extra = list.length % rows;
-    let out = '', at = 0;
-    for (let r = 0; r < rows; r++) {
-      const n = base + (r < extra ? 1 : 0), part = list.slice(at, at += n), last = r === rows - 1;
-      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map((x, i) => x === DESIGNER_ID ? designerPacketHTML() : packetHTML(x, i)).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
-    }
-    return out;
+  const shelves = SHELF_GROUPS.map(([key, name, cats, info]) => {
+    const list = shelfList(cats); if (!list.length) return '';
+    return `<section class="shelf turn" data-shelf="${key}" aria-label="${name}">
+      <div class="track">${list.map((x, i) => isDesigner(x) ? designerPacketHTML(+x.slice(-1)) : packetHTML(x, i)).join('')}</div>
+      <button class="nav prev" type="button" aria-label="${name}: earlier packets">‹</button><button class="nav next" type="button" aria-label="${name}: later packets">›</button>
+      <div class="plank"><span class="plate"><b>${name}</b><span class="info"> · ${info}</span></span></div></section>`;
   }).join('');
   const bag = ST.bag.length
     ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(nameOf(SEED(id)))}</i></button></div>`).join('')}</div>`
@@ -1873,14 +1908,48 @@ function shopHTML() {
   <p class="shopback"><button class="btn" type="button" data-leave>Back to my garden</button></p>`;
 }
 
+function layoutShelf(sec) {
+  const track = sec.querySelector('.track'), slots = [...track.children], n = slots.length; if (!n) return;
+  const zoom = matchMedia('(max-width:640px)').matches ? .78 : 1, W = track.clientWidth;
+  const ws = slots.map(el => parseFloat(el.style.getPropertyValue('--w')) * zoom), hs = slots.map(el => parseFloat(el.style.getPropertyValue('--h')) * zoom);
+  const flatN = W < 600 ? 1 : 3, half = (flatN - 1) / 2, wMax = Math.max(...ws), stepFlat = wMax + 26 * zoom, stepSide = 34 * zoom;
+  const lo = Math.min(half, (n - 1) / 2), hi = Math.max(n - 1 - half, (n - 1) / 2);
+  let c = shelfAt[sec.dataset.shelf] ?? Math.floor((n - 1) / 2); c = Math.round(Math.max(lo, Math.min(hi, c))); shelfAt[sec.dataset.shelf] = c;
+  track.style.height = Math.max(...hs) + 'px';
+  const edge = half * stepFlat + wMax / 2 + 10 * zoom;
+  slots.forEach((el, i) => {
+    const d = i - c, a = Math.abs(d), sg = Math.sign(d), flat = a <= half + 1e-9;
+    let x, tf;
+    // CSS zoom (phones) also scales a transform, so positions are given in unzoomed pixels
+    if (flat) { x = d * stepFlat; tf = `translateX(${x / zoom}px)`; }
+    else { const k = a - half; x = sg * (edge + ws[i] * .22 + (k - 1) * stepSide); tf = `translateX(${x / zoom}px) rotateY(${-sg * 66}deg)`; }
+    const hidden = !flat && Math.abs(x) + ws[i] * .2 > W / 2;
+    el.style.marginLeft = -ws[i] / zoom / 2 + 'px';
+    el.style.transform = tf; el.style.zIndex = flat ? 200 : 100 - Math.round(a);
+    el.classList.toggle('flat', flat); el.classList.toggle('gone', hidden);
+    const b = el.querySelector('button'); b.tabIndex = hidden ? -1 : 0;
+  });
+  sec.querySelector('.prev').disabled = c <= lo; sec.querySelector('.next').disabled = c >= hi;
+}
+function moveShelf(sec, to) { shelfAt[sec.dataset.shelf] = to; layoutShelf(sec); }
+const relayoutShelves = () => { if (shopOpen) $('shop').querySelectorAll('.shelf.turn').forEach(layoutShelf); };
+addEventListener('resize', relayoutShelves);
 let shopOpen = false;
 async function openStore() {
   const shop = $('shop'); shopOpen = true; closeCard();
   shop.innerHTML = shopHTML(); shop.hidden = false; document.body.classList.add('in-shop');
   document.querySelector('header h1').textContent = 'The seed store'; $('storebtn').textContent = 'Back to my garden';
   window.scrollTo(0, 0);
-  shop.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => openPacket(b.dataset.seed));
-  const dz = shop.querySelector('[data-design]'); if (dz) dz.onclick = () => openDesigner();
+  shop.querySelectorAll('.shelf.turn').forEach(sec => {
+    const slots = [...sec.querySelector('.track').children], step = () => matchMedia('(max-width:640px)').matches || sec.clientWidth < 600 ? 1 : 3;
+    slots.forEach((el, i) => el.querySelector('button').onclick = () => {
+      if (!el.classList.contains('flat')) return moveShelf(sec, i);
+      const b = el.querySelector('button'); b.dataset.design ? openDesigner(+b.dataset.design) : openPacket(b.dataset.seed);
+    });
+    sec.querySelector('.prev').onclick = () => moveShelf(sec, shelfAt[sec.dataset.shelf] - step());
+    sec.querySelector('.next').onclick = () => moveShelf(sec, shelfAt[sec.dataset.shelf] + step());
+    layoutShelf(sec);
+  });
   shop.querySelectorAll('[data-plant]').forEach(b => b.onclick = () => { closeStore(); startPlanting(b.dataset.plant); });
   shop.querySelector('[data-leave]').onclick = closeStore;
   // paint: textures first (they set the mood), then every packet
@@ -1891,7 +1960,11 @@ async function openStore() {
   st.setProperty('--wall', `url(${wall})`); st.setProperty('--plank', `url(${plank})`); st.setProperty('--back', `url(${back})`);
   st.setProperty('--post', `url(${post})`); st.setProperty('--crown', `url(${crown})`); st.setProperty('--counter', `url(${counter})`); st.setProperty('--sign', `url(${sign})`);
   shop.classList.add('painted');
-  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(el.dataset.art === DESIGNER_ID ? cloneCanvas(await (shopCache.designer = shopCache.designer || raster(designerPacketSVG(), ...PACKET.shrub, [], SHOP_K()))) : await packetCanvas(SEED(el.dataset.art))); }
+  // the packets in view first, then the rest
+  const arts = [...shop.querySelectorAll('[data-art]')].sort((a, b) => (a.closest('.gone') ? 1 : 0) - (b.closest('.gone') ? 1 : 0));
+  for (const el of arts) { if (!shopOpen) return; const id = el.dataset.art;
+    if (isDesigner(id)) { const n = +id.slice(-1), key = 'designer' + n; el.replaceChildren(cloneCanvas(await (shopCache[key] = shopCache[key] || raster(designerPacketSVG(n), ...PACKET[n === 2 ? 'shrub' : 'tree'], [], SHOP_K())))); }
+    else el.replaceChildren(await packetCanvas(SEED(id))); }
 }
 function closeStore() {
   if (!shopOpen) return; shopOpen = false;

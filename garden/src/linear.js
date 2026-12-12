@@ -444,34 +444,35 @@ const LINEAR = (() => {
   return { build, register, matStr, clean };
 })();
 
-// ---- the designer: a blank packet on the store's last shelf; the student fills in A ----
-function designerPacketSVG() {
-  const [W, H] = PACKET.shrub, r = rng('designer'), j = () => f((r() - .5) * 1.6), paper = '#efe6cf', deep = '#4f6a7a';
+// ---- the designer: two blank packets on the last shelf, 2 × 2 and 3 × 3; the student fills in A ----
+function designerPacketSVG(n = 2) {
+  const [W, H] = PACKET[n === 2 ? 'shrub' : 'tree'], r = rng('designer' + n), j = () => f((r() - .5) * 1.6), paper = n === 2 ? '#efe6cf' : '#e9e2d0', deep = '#4f6a7a';
   const body = `M4 ${18 + +j()} L${W / 2} ${17 + +j()} L${W - 4} ${18 + +j()} L${W - 4 + +j()} ${H - 4} L${W / 2} ${H - 3 + +j()} L${4 + +j()} ${H - 4}Z`;
-  const br = (x, flip) => `<path d="M${x} 78 Q${x + (flip ? 9 : -9)} 102 ${x} 126" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" filter="url(#ink)"/>`;
-  const q = (x, y) => `<text x="${x}" y="${y}" font-family="Georgia,serif" font-size="17" font-style="italic" fill="${deep}" text-anchor="middle">?</text>`;
+  const step = 21, cx = W / 2 + 12, y0 = n === 2 ? 98 : 90, x0 = cx - (n - 1) * step / 2, top = y0 - 16, bot = y0 + (n - 1) * step + 8;
+  const br = (x, flip) => `<path d="M${x} ${top} Q${x + (flip ? 9 : -9)} ${(top + bot) / 2} ${x} ${bot}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" filter="url(#ink)"/>`;
+  let qs = ''; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) qs += `<text x="${x0 + b * step}" y="${y0 + a * step}" font-family="Georgia,serif" font-size="16" font-style="italic" fill="${deep}" text-anchor="middle">?</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${DEFS2}
   <path d="M8 6 L${W - 8} 6 L${W - 4} 19 L4 19Z" fill="${mix(paper, '#8a7a5a', .3)}" stroke="${INK}" stroke-width=".7" filter="url(#ink)"/>
   <path d="${body}" fill="${paper}" filter="url(#wash)"/><path d="${body}" fill="none" stroke="${INK}" stroke-width=".8" filter="url(#ink)"/>
   <rect x="11" y="27" width="${W - 22}" height="${H - 37}" fill="none" stroke="${deep}" stroke-width="1" stroke-dasharray="5 3" opacity=".7"/>
-  <text x="${W / 2 - 34}" y="108" font-family="Georgia,serif" font-size="15" font-style="italic" fill="${INK}" text-anchor="end">A =</text>
-  ${br(W / 2 - 20, false)}${br(W / 2 + 32, true)}${q(W / 2 - 4, 97)}${q(W / 2 + 18, 97)}${q(W / 2 - 4, 120)}${q(W / 2 + 18, 120)}
-  <path d="M30 ${H - 52} Q${W / 2} ${H - 62} ${W - 30} ${H - 52}" fill="none" stroke="${deep}" stroke-width=".8" opacity=".5"/></svg>`;
+  <text x="${x0 - 22}" y="${(top + bot) / 2 + 5}" font-family="Georgia,serif" font-size="15" font-style="italic" fill="${INK}" text-anchor="end">A =</text>
+  ${br(x0 - 12, false)}${br(x0 + (n - 1) * step + 12, true)}${qs}
+  <text x="${W / 2}" y="${bot + 30}" font-family="Georgia,serif" font-size="13" fill="${deep}" text-anchor="middle">${n} × ${n}</text></svg>`;
 }
 const DESIGNER_ID = '__designer';
-function designerPacketHTML() {
-  const [W, H] = PACKET.shrub;
-  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:-1.2deg"><button class="pk" type="button" data-design aria-label="A blank linear packet: you choose the matrix. 2 coins for 2 by 2, 3 coins for 3 by 3">
-    <span class="art" data-art="${DESIGNER_ID}"></span><span class="pk-latin">Your own</span><span class="pk-foot"><span class="pk-eq">ẋ = Ax</span></span></button>
-    <span class="ptag" aria-hidden="true">${coinSVG}2–3</span></div>`;
+const isDesigner = x => typeof x === 'string' && x.startsWith(DESIGNER_ID);
+function designerPacketHTML(n) {
+  const [W, H] = PACKET[n === 2 ? 'shrub' : 'tree'];
+  return `<div class="slot" style="--w:${W}px;--h:${H}px;--tilt:${n === 2 ? -1.2 : 1}deg"><button class="pk" type="button" data-design="${n}" aria-label="A blank ${n} by ${n} linear packet: you choose the matrix. ${n} coins">
+    <span class="art" data-art="${DESIGNER_ID + n}"></span><span class="pk-latin">Your own, ${n} × ${n}</span><span class="pk-foot"><span class="pk-eq">ẋ = Ax</span></span></button>
+    <span class="ptag" aria-hidden="true">${coinSVG}${n}</span></div>`;
 }
 function openDesigner(n = 2, keep) {
   const d = $('packet'), price = n === 2 ? 2 : 3, old = keep || {};
   d.style.setProperty('--deep', '#4f6a7a'); d.style.setProperty('--tint', '#f1ede0');
   d.innerHTML = `<button class="x" type="button" data-close aria-label="Close">×</button>
-  <div class="designer"><p class="kicker">A seed of your own</p><h2>Choose the matrix A</h2><p class="eq big">ẋ = Ax</p>
+  <div class="designer"><p class="kicker">A seed of your own · ${n} × ${n} · ${coins(price)}</p><h2>Choose the ${n} × ${n} matrix A</h2><p class="eq big">ẋ = Ax</p>
     <p>Any numbers you like: whole numbers, fractions such as 3/4, decimals, √2, π. You will guess what the solutions do, then grow the plant to find out.</p>
-    <div class="row sizes" role="group" aria-label="Size of A"><button class="btn" type="button" data-n="2" aria-pressed="${n === 2}">2 × 2 · 2 coins</button><button class="btn" type="button" data-n="3" aria-pressed="${n === 3}">3 × 3 · 3 coins</button></div>
     <div class="matwrap"><span class="Aeq">A =</span><div class="mat" style="--n:${n}">${[...Array(n * n)].map((_, i) => `<input type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Row ${Math.floor(i / n) + 1}, column ${i % n + 1}" data-i="${i}" value="${esc((old.cells || [])[i] || '')}" placeholder="0">`).join('')}</div></div>
     <p class="lerr" role="status"></p>
     <label class="lname">Name your plant (optional) <input type="text" maxlength="28" data-name value="${esc(old.name || '')}" placeholder="e.g. Linearis mea"></label>
@@ -480,7 +481,6 @@ function openDesigner(n = 2, keep) {
   if (!d.open) d.showModal();
   const ins = [...d.querySelectorAll('.mat input')], err = d.querySelector('.lerr'), make = d.querySelector('[data-make]'), nm = d.querySelector('[data-name]');
   const close = () => d.close(); d.querySelector('[data-close]').onclick = close; d.querySelector('[data-close2]').onclick = close;
-  d.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const m = +b.dataset.n; if (m !== n) openDesigner(m, { name: nm.value }); });
   const read = () => {
     let bad = null; const cells = ins.map((el, i) => { const t = el.value.trim() || ''; let ok = !!t; if (t) try { LIN.parse(t); } catch (e) { ok = false; bad = bad || [i, e.message]; } el.classList.toggle('bad', !!t && !ok); return t; });
     const empty = cells.some(c => !c);

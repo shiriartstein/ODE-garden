@@ -138,24 +138,36 @@ async function plantNow(id, x, y) {
   const sd = SEED(id); ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); stopPlanting();
   await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
 }
+// the guesses asked before planting: the seed's own long-run question, then up to two more about what this plant
+// will teach (existence and uniqueness, a formula, a conserved quantity). Each is written freely and comes back,
+// next to what the plant found, once that topic is finished.
+function guessPrompts(sd) {
+  const a = sd.anticipation, has = ci => !!sd.topics[ci] && ci !== a.revealTopic, items = [{ topic: a.revealTopic, prompt: a.prompt }];
+  if (has(5) && !/defined/.test(a.prompt)) items.push({ topic: 5, prompt: 'Are the solutions defined for all time, or can one blow up at a finite time? Is there just one solution from each starting point?' });
+  if (has(1) && items.length < 3) items.push({ topic: 1, prompt: 'Can you guess a formula for the solutions, or at least how they look as functions of t?' });
+  if (has(4) && items.length < 3) items.push({ topic: 4, prompt: 'Is some quantity conserved as a solution moves? If so, which?' });
+  if (sd.custom && items.length < 3) items.push({ topic: a.revealTopic, prompt: 'Do you expect the solutions to turn round the origin? What signs do you expect the eigenvalues to have?' });
+  return items;
+}
+const topicDone = (sd, ci) => !!sd.topics[ci] && ci < lectureNow() && answeredIn(sd, ci) === sd.topics[ci].questions.length;
 function askGuess(id, x, y) {
   // a mystery packet hides its equation, so there is nothing to guess from: it is planted straight away
   if (SEED(id).mystery) return plantNow(id, x, y);
-  const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
-  d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+  const sd = SEED(id), a = sd.anticipation, d = $('guess'), items = guessPrompts(sd);
+  d.innerHTML = `<h2>Before you plant: your guesses</h2><p class="eq big">${mx(eqOf(sd))}</p>
+    <p>Write what you expect, in your own words. A few words for each is enough, and you may leave one blank.</p>
+    ${items.map((it, k) => `<label class="gq" for="g${k}">${mx(it.prompt)}</label><textarea id="g${k}" rows="2" placeholder="Your guess"></textarea>`).join('')}
     <p class="caution">${mx(a.caution || 'This is a guess, not a proof: go by what the equation suggests. Some of the reasons come only later in the course.')}</p>
-    <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
-    <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
-  let pick = null; const go = d.querySelector('[data-go]');
-  d.querySelectorAll('.choice').forEach(b => b.onclick = () => { pick = +b.dataset.i; d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', o === b)); go.disabled = false; });
-  const ta = d.querySelector('textarea'); if (ta) ta.oninput = () => { go.disabled = !ta.value.trim(); };
+    <p class="note">Your guesses are sealed. Each one comes back beside what the plant shows, once you finish that topic on this plant. There is no penalty for being wrong.</p>
+    <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guesses and plant</button></div>`;
+  const go = d.querySelector('[data-go]'), tas = [...d.querySelectorAll('textarea')];
+  tas.forEach(t => t.oninput = () => { go.disabled = !tas.some(u => u.value.trim()); });
   d.querySelector('[data-cancel]').onclick = () => d.close();
   go.onclick = async () => {
-    ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
+    ST.guess[id] = { items: items.map((it, k) => ({ ...it, text: tas[k].value.trim().slice(0, 600) })).filter(it => it.text) };
     d.close(); await plantNow(id, x, y);
   };
-  d.showModal();
+  d.showModal(); tas[0].focus();
 }
 
 // ---- the plant card ----
@@ -165,8 +177,12 @@ function openCard(pl) {
   openPl = pl; const sd = pl.sd, L = lectureNow(), c = $('card'), a = sd.anticipation, g = ST.guess[sd.id];
   const rows = topicKeys(sd).map(ci => { const n = questionsOf(sd, ci).length, d = answeredIn(sd, ci), st = ci >= L ? 'pencil' : d === n ? 'colour' : 'ink';
     return `<li class="${st}">${leafIcon(st)}<span>${TOPICS[ci]}${st === 'colour' ? `<small>${mx(sd.topics[ci].know)}</small>` : ''}</span><em>${st === 'pencil' ? `after lecture ${ci + 1}` : st === 'colour' ? 'complete' : `${d} of ${n}`}</em></li>`; }).join('');
-  const guessText = g ? (g.choice != null ? a.choices[g.choice] : g.text) : '';
-  const guess = !g ? '' : guessRevealed(sd) ? `<div class="guess"><p><b>Your first guess:</b> “${mx(guessText)}”${g.choice != null ? (g.choice === a.correct ? ' <span class="ok">Right.</span>' : '') : ''}</p><p><b>What we found:</b> ${mx(a.reveal)}</p></div>` : `<div class="guess sealed"><p>Your first guess is sealed until you finish <i>${TOPICS[a.revealTopic]}</i> on this plant.</p></div>`;
+  // written guesses (older gardens may hold one picked from a list): each opens when its topic is finished
+  const items = !g ? [] : g.items || [{ topic: a.revealTopic, prompt: a.prompt, text: g.choice != null ? a.choices[g.choice] : g.text }];
+  const found = it => it.topic === a.revealTopic && it.prompt === a.prompt ? a.reveal : sd.topics[it.topic] ? sd.topics[it.topic].know : '';
+  const guess = !items.length ? '' : `<div class="guess"><p class="gh">Your guesses</p>${items.map(it => topicDone(sd, it.topic)
+    ? `<div class="gi"><p class="gp">${mx(it.prompt)}</p><p><b>You wrote:</b> “${mx(it.text)}”</p><p><b>What we found:</b> ${mx(found(it))}</p></div>`
+    : `<div class="gi sealed"><p class="gp">${mx(it.prompt)}</p><p>Sealed until you finish <i>${TOPICS[it.topic]}</i> on this plant.</p></div>`).join('')}</div>`;
   const open = openQuestions(sd);
   c.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${mx(nameOf(sd))}</h2><p class="sub"><span class="eq">${mx(eqOf(sd))}</span></p>${allDone(pl) && sd.meaning ? `<div class="bloomnote"><b>${mx(sd.title)}.</b> ${mx(sd.meaning)}</div>` : ''}${guess}<ul>${rows}</ul>
     <button class="go" type="button" ${open.length ? '' : 'disabled'}>${open.length ? `Answer a question (${open.length} open)` : allDone(pl) ? 'In bloom: every topic is complete' : 'Nothing open until the next lecture'}</button>

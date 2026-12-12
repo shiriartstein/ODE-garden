@@ -110,17 +110,24 @@ function packetHTML(sd, i) {
     <span class="ptag${poor && !owned && !bagged ? ' poor' : ''}" aria-hidden="true">${owned || bagged ? '✓' : coinSVG + sd.price}</span>
   </div>`;
 }
+// three shelves; on each, three packets face out in the middle and the rest stand turned to the side
+const SHELF_GROUPS = [
+  ['course', 'Course seeds', ['simple', 'other', 'variations'], 'wildflowers 1 coin · shrubs 2 coins'],
+  ['exam', 'From exams', ['exam'], 'trees · 4 coins'],
+  ['special', 'Mysteries and your own', ['mystery', 'mine'], 'mysteries 1 coin · your own linear seeds 2 or 3 coins']];
+const shelfAt = {}; // which packet is in the middle of each shelf, kept while the page is open
+function shelfList(cats) {
+  const out = [];
+  for (const c of cats) { if (c === 'mine') out.push(DESIGNER_ID + 2, DESIGNER_ID + 3); out.push(...SEEDS.filter(s => s.shelf === c)); }
+  return out;
+}
 function shopHTML() {
-  const shelves = SHELVES.map(([sh, name]) => {
-    const list = SEEDS.filter(s => s.shelf === sh); if (sh === 'mine') list.unshift(DESIGNER_ID); if (!list.length) return '';
-    // one plank per row: long shelves are split evenly so price tags hang under their own packets
-    const max = sh === 'exam' ? 5 : 6, rows = Math.ceil(list.length / max), base = Math.floor(list.length / rows), extra = list.length % rows;
-    let out = '', at = 0;
-    for (let r = 0; r < rows; r++) {
-      const n = base + (r < extra ? 1 : 0), part = list.slice(at, at += n), last = r === rows - 1;
-      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map((x, i) => x === DESIGNER_ID ? designerPacketHTML() : packetHTML(x, i)).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
-    }
-    return out;
+  const shelves = SHELF_GROUPS.map(([key, name, cats, info]) => {
+    const list = shelfList(cats); if (!list.length) return '';
+    return `<section class="shelf turn" data-shelf="${key}" aria-label="${name}">
+      <div class="track">${list.map((x, i) => isDesigner(x) ? designerPacketHTML(+x.slice(-1)) : packetHTML(x, i)).join('')}</div>
+      <button class="nav prev" type="button" aria-label="${name}: earlier packets">‹</button><button class="nav next" type="button" aria-label="${name}: later packets">›</button>
+      <div class="plank"><span class="plate"><b>${name}</b><span class="info"> · ${info}</span></span></div></section>`;
   }).join('');
   const bag = ST.bag.length
     ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(nameOf(SEED(id)))}</i></button></div>`).join('')}</div>`
@@ -132,14 +139,48 @@ function shopHTML() {
   <p class="shopback"><button class="btn" type="button" data-leave>Back to my garden</button></p>`;
 }
 
+function layoutShelf(sec) {
+  const track = sec.querySelector('.track'), slots = [...track.children], n = slots.length; if (!n) return;
+  const zoom = matchMedia('(max-width:640px)').matches ? .78 : 1, W = track.clientWidth;
+  const ws = slots.map(el => parseFloat(el.style.getPropertyValue('--w')) * zoom), hs = slots.map(el => parseFloat(el.style.getPropertyValue('--h')) * zoom);
+  const flatN = W < 600 ? 1 : 3, half = (flatN - 1) / 2, wMax = Math.max(...ws), stepFlat = wMax + 26 * zoom, stepSide = 34 * zoom;
+  const lo = Math.min(half, (n - 1) / 2), hi = Math.max(n - 1 - half, (n - 1) / 2);
+  let c = shelfAt[sec.dataset.shelf] ?? Math.floor((n - 1) / 2); c = Math.round(Math.max(lo, Math.min(hi, c))); shelfAt[sec.dataset.shelf] = c;
+  track.style.height = Math.max(...hs) + 'px';
+  const edge = half * stepFlat + wMax / 2 + 10 * zoom;
+  slots.forEach((el, i) => {
+    const d = i - c, a = Math.abs(d), sg = Math.sign(d), flat = a <= half + 1e-9;
+    let x, tf;
+    // CSS zoom (phones) also scales a transform, so positions are given in unzoomed pixels
+    if (flat) { x = d * stepFlat; tf = `translateX(${x / zoom}px)`; }
+    else { const k = a - half; x = sg * (edge + ws[i] * .22 + (k - 1) * stepSide); tf = `translateX(${x / zoom}px) rotateY(${-sg * 66}deg)`; }
+    const hidden = !flat && Math.abs(x) + ws[i] * .2 > W / 2;
+    el.style.marginLeft = -ws[i] / zoom / 2 + 'px';
+    el.style.transform = tf; el.style.zIndex = flat ? 200 : 100 - Math.round(a);
+    el.classList.toggle('flat', flat); el.classList.toggle('gone', hidden);
+    const b = el.querySelector('button'); b.tabIndex = hidden ? -1 : 0;
+  });
+  sec.querySelector('.prev').disabled = c <= lo; sec.querySelector('.next').disabled = c >= hi;
+}
+function moveShelf(sec, to) { shelfAt[sec.dataset.shelf] = to; layoutShelf(sec); }
+const relayoutShelves = () => { if (shopOpen) $('shop').querySelectorAll('.shelf.turn').forEach(layoutShelf); };
+addEventListener('resize', relayoutShelves);
 let shopOpen = false;
 async function openStore() {
   const shop = $('shop'); shopOpen = true; closeCard();
   shop.innerHTML = shopHTML(); shop.hidden = false; document.body.classList.add('in-shop');
   document.querySelector('header h1').textContent = 'The seed store'; $('storebtn').textContent = 'Back to my garden';
   window.scrollTo(0, 0);
-  shop.querySelectorAll('[data-seed]').forEach(b => b.onclick = () => openPacket(b.dataset.seed));
-  const dz = shop.querySelector('[data-design]'); if (dz) dz.onclick = () => openDesigner();
+  shop.querySelectorAll('.shelf.turn').forEach(sec => {
+    const slots = [...sec.querySelector('.track').children], step = () => matchMedia('(max-width:640px)').matches || sec.clientWidth < 600 ? 1 : 3;
+    slots.forEach((el, i) => el.querySelector('button').onclick = () => {
+      if (!el.classList.contains('flat')) return moveShelf(sec, i);
+      const b = el.querySelector('button'); b.dataset.design ? openDesigner(+b.dataset.design) : openPacket(b.dataset.seed);
+    });
+    sec.querySelector('.prev').onclick = () => moveShelf(sec, shelfAt[sec.dataset.shelf] - step());
+    sec.querySelector('.next').onclick = () => moveShelf(sec, shelfAt[sec.dataset.shelf] + step());
+    layoutShelf(sec);
+  });
   shop.querySelectorAll('[data-plant]').forEach(b => b.onclick = () => { closeStore(); startPlanting(b.dataset.plant); });
   shop.querySelector('[data-leave]').onclick = closeStore;
   // paint: textures first (they set the mood), then every packet
@@ -150,7 +191,11 @@ async function openStore() {
   st.setProperty('--wall', `url(${wall})`); st.setProperty('--plank', `url(${plank})`); st.setProperty('--back', `url(${back})`);
   st.setProperty('--post', `url(${post})`); st.setProperty('--crown', `url(${crown})`); st.setProperty('--counter', `url(${counter})`); st.setProperty('--sign', `url(${sign})`);
   shop.classList.add('painted');
-  for (const el of shop.querySelectorAll('[data-art]')) { if (!shopOpen) return; el.replaceChildren(el.dataset.art === DESIGNER_ID ? cloneCanvas(await (shopCache.designer = shopCache.designer || raster(designerPacketSVG(), ...PACKET.shrub, [], SHOP_K()))) : await packetCanvas(SEED(el.dataset.art))); }
+  // the packets in view first, then the rest
+  const arts = [...shop.querySelectorAll('[data-art]')].sort((a, b) => (a.closest('.gone') ? 1 : 0) - (b.closest('.gone') ? 1 : 0));
+  for (const el of arts) { if (!shopOpen) return; const id = el.dataset.art;
+    if (isDesigner(id)) { const n = +id.slice(-1), key = 'designer' + n; el.replaceChildren(cloneCanvas(await (shopCache[key] = shopCache[key] || raster(designerPacketSVG(n), ...PACKET[n === 2 ? 'shrub' : 'tree'], [], SHOP_K())))); }
+    else el.replaceChildren(await packetCanvas(SEED(id))); }
 }
 function closeStore() {
   if (!shopOpen) return; shopOpen = false;
