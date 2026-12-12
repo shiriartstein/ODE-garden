@@ -17,7 +17,14 @@ const lectureNow = () => ST.preview ?? COURSE.lecture;
 // mx: escape, then show ^{…} as a superscript (questions are written as e^{−t}, x^{1/3}).
 // text with x^{…} superscripts; "(a b ; c d)" is drawn as a matrix. Entries are split at commas, at double spaces,
 // or else at single spaces with "x − 2" and "cos θ" kept together. Anything that is not a clean grid stays as text.
-const sup = t => esc(t).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+// Unicode sub- and superscripts (x₀, eᵗ, x⁴) are drawn as real <sub>/<sup>: the text font lacks most of them,
+// and a borrowed glyph from another font looks wrong
+const SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₙ': 'n', 'ₖ': 'k', 'ᵢ': 'i', 'ⱼ': 'j', 'ₜ': 't', 'ₓ': 'x', 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₘ': 'm', 'ₚ': 'p', 'ₛ': 's', 'ₗ': 'l', 'ₕ': 'h', '₊': '+', '₋': '−' };
+const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', 'ⁿ': 'n', 'ᵗ': 't', 'ˣ': 'x', 'ʸ': 'y', 'ᵏ': 'k', 'ⁱ': 'i', 'ᵐ': 'm', '⁻': '−', '⁺': '+' };
+const runOf = m => new RegExp('[' + Object.keys(m).join('') + ']+', 'g');
+const SUB_RE = runOf(SUBS), SUP_RE = runOf(SUPS);
+const sup = t => esc(t).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>')
+  .replace(SUB_RE, r => '<sub>' + [...r].map(c => SUBS[c]).join('') + '</sub>').replace(SUP_RE, r => '<sup>' + [...r].map(c => SUPS[c]).join('') + '</sup>');
 const MAT_FN = /^[−-]?(cos|sin|tan|exp|ln|log)$/;
 function matCells(inner) {
   const rows = inner.split(';').map(r => r.trim()); if (rows.length < 2 || rows.some(r => !r)) return null;
@@ -127,10 +134,16 @@ $('zone').addEventListener('click', e => {
   if (ST.plants.some(p => Math.hypot(p.x - x, p.y - y) < 50)) return toast('Too close to another plant. Choose another spot.');
   askGuess(planting, x, y);
 });
+async function plantNow(id, x, y) {
+  const sd = SEED(id); ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); stopPlanting();
+  await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
+}
 function askGuess(id, x, y) {
+  // a mystery packet hides its equation, so there is nothing to guess from: it is planted straight away
+  if (SEED(id).mystery) return plantNow(id, x, y);
   const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
   d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
     <p class="caution">${mx(a.caution || 'This is a guess, not a proof: go by what the equation suggests. Some of the reasons come only later in the course.')}</p>
     <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
     <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
@@ -140,8 +153,7 @@ function askGuess(id, x, y) {
   d.querySelector('[data-cancel]').onclick = () => d.close();
   go.onclick = async () => {
     ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
-    ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); d.close(); stopPlanting();
-    await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
+    d.close(); await plantNow(id, x, y);
   };
   d.showModal();
 }
@@ -173,7 +185,7 @@ function nextQuestion() {
   quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?');
   const d = $('quiz');
   let body = '';
-  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
+  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
   else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${mx(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
   else body = `<label class="note" for="qtext">Write your reasoning, then compare it with a worked answer.</label><textarea id="qtext" rows="4"></textarea>`;
   const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${mx(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${mx(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${mx(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';

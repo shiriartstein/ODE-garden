@@ -208,6 +208,7 @@ body.in-shop #scene,body.in-shop .help{display:none}
 .mtx::before{left:0;border-right:0}.mtx::after{right:0;border-left:0}
 .mtx-g{display:inline-grid;gap:.08em .9em;text-align:center;line-height:1.2}
 .pk-eq .mtx{font-size:.9em;margin:0 .1em}
+sup,sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}sup{top:-.48em}sub{top:.28em}
 @media (max-width:640px){.slot{zoom:.78}.ptag{top:auto;bottom:-16px}.slot::after,.ptag::after{display:none}.row{gap:50px 14px;padding:0 4px}.pback{grid-template-columns:1fr}.pfront{width:150px}.cabinet{padding:0 14px 14px}.plate{left:20px;font-size:12px}.cabinet::before,.cabinet::after{width:14px}.crown{margin:0 -20px}.plank{margin:0 -14px}}
 </style>
 <main id="shop" hidden></main>
@@ -1189,6 +1190,27 @@ const LINEAR = (() => {
   }
   // a fallback when trace and determinant leave too few different choices
   const pad = (list, more) => { for (const m of more) if (list.length < 4 && !list.includes(m)) list.push(m); return list; };
+  // the characteristic polynomial: the general recipe, then the shortcut that fits this matrix
+  const lamMinus = (K, x) => { const sg = K.sign(x); return sg === 0 ? 'λ' : sg > 0 ? `(λ − ${K.str(x)})` : `(λ + ${K.str(K.neg(x))})`; };
+  function polyLadder(o) {
+    const { K, A, n } = o, z = (i, j) => !K.sign(A[i][j]), idx = [...Array(n).keys()];
+    const upper = idx.every(i => idx.every(j => j >= i || z(i, j))), lower = idx.every(i => idx.every(j => j <= i || z(i, j)));
+    let cut;
+    if (upper || lower) cut = `Here A is ${upper && lower ? 'diagonal' : upper ? 'upper triangular' : 'lower triangular'}, so det(λI − A) is the product of λ minus the diagonal entries: ${idx.map(i => lamMinus(K, A[i][i])).join('')}.`;
+    else if (n === 3) {
+      const i = idx.find(k => idx.every(j => j === k || z(k, j)) || idx.every(j => j === k || z(j, k)));
+      if (i !== undefined) {
+        const rest = idx.filter(k => k !== i), [p, q] = rest, a = A[p][p], b = A[p][q], c = A[q][p], d = A[q][q];
+        const byRow = idx.every(j => j === i || z(i, j));
+        cut = `Here ${byRow ? 'row' : 'column'} ${i + 1} is zero off the diagonal, so expanding along it splits off the factor ${lamMinus(K, A[i][i])}, times the characteristic polynomial of the 2 × 2 block that is left, ${LIN.polyStr(K, [K.neg(K.add(a, d)), K.sub(K.mul(a, d), K.mul(b, c))])}.`;
+      }
+    }
+    if (!cut) cut = n === 2 ? `For any 2 × 2 matrix, det(λI − A) = λ² − (trace A)λ + det A. Here trace A = ${K.str(o.tr)} and det A = ${K.str(o.det)}.`
+      : `No zeros to use here, but for any 3 × 3 matrix det(λI − A) = λ³ − (trace A)λ² + Mλ − det A, where M is the sum of the three principal 2 × 2 minors. Here trace A = ${K.str(o.tr)}, M = ${K.str(o.M)} and det A = ${K.str(o.det)}.`;
+    return [show('How does one compute the characteristic polynomial of a matrix?', 'It is det(λI − A), the determinant of the matrix with λ − aᵢᵢ on the diagonal and −aᵢⱼ off it (det(A − λI) is the same up to sign). Compute it like any determinant, for instance by expanding along a row.'),
+      show('Sometimes there are shortcuts: a triangular matrix, a row or column with zeros, or a formula in terms of trace and determinant. Which one helps here?', cut)];
+  }
+  const POLY_HINT = 'Recall from linear algebra how one computes the characteristic polynomial of a matrix.';
   function stabilityQ(id, o) {
     const k = o.asym ? 0 : o.stable ? 1 : 2;
     const why = o.asym ? `Every eigenvalue (${o.eig}) has negative real part, so every solution tends to 0.`
@@ -1212,8 +1234,7 @@ const LINEAR = (() => {
     const P = p => LIN.polyStr(K, p);
     Qs.push(Qn(id + '-poly', 'Which polynomial has the eigenvalues of A as its roots?',
       uniq(o.polyStr, [P([T, D]), P([K.neg(T), K.neg(D)]), P([K.neg(D), T]), P([T, K.neg(D)]), P([K.neg(T), K.add(D, K.one)]), P([K.neg(K.add(T, K.one)), D]), P([K.neg(T), K.sub(D, K.one)])]),
-      `det(λI − A) = λ² − (trace A)λ + det A = ${o.polyStr}.`, 'For a 2×2 matrix: λ² − (trace)λ + (determinant).',
-      [show('What are trace A and det A?', `${s(T)} and ${s(D)}.`)]));
+      `det(λI − A) = λ² − (trace A)λ + det A = ${o.polyStr}.`, POLY_HINT, polyLadder(o)));
     const discWord = o.discSign > 0 ? 'positive: two different real eigenvalues' : o.discSign < 0 ? 'negative: a complex pair' : 'zero: one double eigenvalue';
     Qs.push(Qn(id + '-eig', 'What are the eigenvalues of A?', eigChoices(o),
       `With T = trace A = ${s(T)} and D = det A = ${s(D)}, the roots of ${o.polyStr} are λ = (T ± √(T² − 4D))/2, and T² − 4D = ${o.discStr}. So the eigenvalues are ${o.eig}.`,
@@ -1266,8 +1287,7 @@ const LINEAR = (() => {
     Qs.push(Qn(id + '-poly', 'Which polynomial has the eigenvalues of A as its roots?',
       uniq(o.polyStr, [P([T, M, D]), P([K.neg(T), K.neg(M), K.neg(D)]), P([K.neg(T), M, D]), P([T, M, K.neg(D)]), P([K.neg(T), K.add(M, K.one), K.neg(D)]), P([K.neg(T), M, K.neg(K.add(D, K.one))])]),
       `det(λI − A) = λ³ − (trace A)λ² + Mλ − det A, where M = ${s(M)} is the sum of the three principal 2×2 minors. So it is ${o.polyStr}.`,
-      'The coefficients are the trace, the sum of the principal 2×2 minors, and the determinant.',
-      [show('What is M, the sum of the principal 2×2 minors (cross out row and column i, for i = 1, 2, 3)?', s(M) + '.')]));
+      POLY_HINT, polyLadder(o)));
     const anyRational = o.roots.some(z => z.k === 'q');
     Qs.push(Qn(id + '-eig', 'What are the eigenvalues of A?', eigChoices(o),
       anyRational && o.exact ? `${o.polyStr} has the root λ = ${LIN.qstr(o.roots.find(z => z.k === 'q').q)} (try small divisors of the constant term); dividing it out leaves a quadratic. The eigenvalues are ${o.eig}.` : `${o.polyStr} has no rational root, so its roots are found numerically: ${o.eig}.`,
@@ -1401,7 +1421,14 @@ const lectureNow = () => ST.preview ?? COURSE.lecture;
 // mx: escape, then show ^{…} as a superscript (questions are written as e^{−t}, x^{1/3}).
 // text with x^{…} superscripts; "(a b ; c d)" is drawn as a matrix. Entries are split at commas, at double spaces,
 // or else at single spaces with "x − 2" and "cos θ" kept together. Anything that is not a clean grid stays as text.
-const sup = t => esc(t).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+// Unicode sub- and superscripts (x₀, eᵗ, x⁴) are drawn as real <sub>/<sup>: the text font lacks most of them,
+// and a borrowed glyph from another font looks wrong
+const SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', 'ₙ': 'n', 'ₖ': 'k', 'ᵢ': 'i', 'ⱼ': 'j', 'ₜ': 't', 'ₓ': 'x', 'ₐ': 'a', 'ₑ': 'e', 'ₒ': 'o', 'ₘ': 'm', 'ₚ': 'p', 'ₛ': 's', 'ₗ': 'l', 'ₕ': 'h', '₊': '+', '₋': '−' };
+const SUPS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', 'ⁿ': 'n', 'ᵗ': 't', 'ˣ': 'x', 'ʸ': 'y', 'ᵏ': 'k', 'ⁱ': 'i', 'ᵐ': 'm', '⁻': '−', '⁺': '+' };
+const runOf = m => new RegExp('[' + Object.keys(m).join('') + ']+', 'g');
+const SUB_RE = runOf(SUBS), SUP_RE = runOf(SUPS);
+const sup = t => esc(t).replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>')
+  .replace(SUB_RE, r => '<sub>' + [...r].map(c => SUBS[c]).join('') + '</sub>').replace(SUP_RE, r => '<sup>' + [...r].map(c => SUPS[c]).join('') + '</sup>');
 const MAT_FN = /^[−-]?(cos|sin|tan|exp|ln|log)$/;
 function matCells(inner) {
   const rows = inner.split(';').map(r => r.trim()); if (rows.length < 2 || rows.some(r => !r)) return null;
@@ -1511,10 +1538,16 @@ $('zone').addEventListener('click', e => {
   if (ST.plants.some(p => Math.hypot(p.x - x, p.y - y) < 50)) return toast('Too close to another plant. Choose another spot.');
   askGuess(planting, x, y);
 });
+async function plantNow(id, x, y) {
+  const sd = SEED(id); ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); stopPlanting();
+  await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
+}
 function askGuess(id, x, y) {
+  // a mystery packet hides its equation, so there is nothing to guess from: it is planted straight away
+  if (SEED(id).mystery) return plantNow(id, x, y);
   const sd = SEED(id), a = sd.anticipation, d = $('guess'), topic = TOPICS[a.revealTopic];
   d.innerHTML = `<h2>Before you plant: a guess</h2><p class="eq big">${mx(eqOf(sd))}</p><p>${mx(a.prompt)}</p>
-    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
+    ${a.choices ? `<div class="choices">${a.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>` : `<label class="sr" for="gtext">Your guess</label><textarea id="gtext" rows="3" placeholder="Your guess, in a sentence or two"></textarea>`}
     <p class="caution">${mx(a.caution || 'This is a guess, not a proof: go by what the equation suggests. Some of the reasons come only later in the course.')}</p>
     <p class="note">Your guess is sealed. You will see it again beside the answer once you have finished ${mx(topic)} on this plant. There is no penalty for being wrong.</p>
     <div class="row"><button class="btn" type="button" data-cancel>Back</button><button class="btn main" type="button" data-go disabled>Seal my guess and plant</button></div>`;
@@ -1524,8 +1557,7 @@ function askGuess(id, x, y) {
   d.querySelector('[data-cancel]').onclick = () => d.close();
   go.onclick = async () => {
     ST.guess[id] = a.choices ? { choice: pick } : { text: ta.value.trim().slice(0, 600) };
-    ST.bag = ST.bag.filter(b => b !== id); const entry = { seed: id, x, y }; ST.plants.push(entry); save(); d.close(); stopPlanting();
-    await mount(entry); toast(`${nameOf(sd)} is planted. Open it to answer its first question.`); hud(); rest();
+    d.close(); await plantNow(id, x, y);
   };
   d.showModal();
 }
@@ -1557,7 +1589,7 @@ function nextQuestion() {
   quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?');
   const d = $('quiz');
   let body = '';
-  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span>${mx(c)}</button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
+  if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
   else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${mx(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
   else body = `<label class="note" for="qtext">Write your reasoning, then compare it with a worked answer.</label><textarea id="qtext" rows="4"></textarea>`;
   const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${mx(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${mx(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${mx(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';

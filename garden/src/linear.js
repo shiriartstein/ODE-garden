@@ -289,6 +289,27 @@ const LINEAR = (() => {
   }
   // a fallback when trace and determinant leave too few different choices
   const pad = (list, more) => { for (const m of more) if (list.length < 4 && !list.includes(m)) list.push(m); return list; };
+  // the characteristic polynomial: the general recipe, then the shortcut that fits this matrix
+  const lamMinus = (K, x) => { const sg = K.sign(x); return sg === 0 ? 'λ' : sg > 0 ? `(λ − ${K.str(x)})` : `(λ + ${K.str(K.neg(x))})`; };
+  function polyLadder(o) {
+    const { K, A, n } = o, z = (i, j) => !K.sign(A[i][j]), idx = [...Array(n).keys()];
+    const upper = idx.every(i => idx.every(j => j >= i || z(i, j))), lower = idx.every(i => idx.every(j => j <= i || z(i, j)));
+    let cut;
+    if (upper || lower) cut = `Here A is ${upper && lower ? 'diagonal' : upper ? 'upper triangular' : 'lower triangular'}, so det(λI − A) is the product of λ minus the diagonal entries: ${idx.map(i => lamMinus(K, A[i][i])).join('')}.`;
+    else if (n === 3) {
+      const i = idx.find(k => idx.every(j => j === k || z(k, j)) || idx.every(j => j === k || z(j, k)));
+      if (i !== undefined) {
+        const rest = idx.filter(k => k !== i), [p, q] = rest, a = A[p][p], b = A[p][q], c = A[q][p], d = A[q][q];
+        const byRow = idx.every(j => j === i || z(i, j));
+        cut = `Here ${byRow ? 'row' : 'column'} ${i + 1} is zero off the diagonal, so expanding along it splits off the factor ${lamMinus(K, A[i][i])}, times the characteristic polynomial of the 2 × 2 block that is left, ${LIN.polyStr(K, [K.neg(K.add(a, d)), K.sub(K.mul(a, d), K.mul(b, c))])}.`;
+      }
+    }
+    if (!cut) cut = n === 2 ? `For any 2 × 2 matrix, det(λI − A) = λ² − (trace A)λ + det A. Here trace A = ${K.str(o.tr)} and det A = ${K.str(o.det)}.`
+      : `No zeros to use here, but for any 3 × 3 matrix det(λI − A) = λ³ − (trace A)λ² + Mλ − det A, where M is the sum of the three principal 2 × 2 minors. Here trace A = ${K.str(o.tr)}, M = ${K.str(o.M)} and det A = ${K.str(o.det)}.`;
+    return [show('How does one compute the characteristic polynomial of a matrix?', 'It is det(λI − A), the determinant of the matrix with λ − aᵢᵢ on the diagonal and −aᵢⱼ off it (det(A − λI) is the same up to sign). Compute it like any determinant, for instance by expanding along a row.'),
+      show('Sometimes there are shortcuts: a triangular matrix, a row or column with zeros, or a formula in terms of trace and determinant. Which one helps here?', cut)];
+  }
+  const POLY_HINT = 'Recall from linear algebra how one computes the characteristic polynomial of a matrix.';
   function stabilityQ(id, o) {
     const k = o.asym ? 0 : o.stable ? 1 : 2;
     const why = o.asym ? `Every eigenvalue (${o.eig}) has negative real part, so every solution tends to 0.`
@@ -312,8 +333,7 @@ const LINEAR = (() => {
     const P = p => LIN.polyStr(K, p);
     Qs.push(Qn(id + '-poly', 'Which polynomial has the eigenvalues of A as its roots?',
       uniq(o.polyStr, [P([T, D]), P([K.neg(T), K.neg(D)]), P([K.neg(D), T]), P([T, K.neg(D)]), P([K.neg(T), K.add(D, K.one)]), P([K.neg(K.add(T, K.one)), D]), P([K.neg(T), K.sub(D, K.one)])]),
-      `det(λI − A) = λ² − (trace A)λ + det A = ${o.polyStr}.`, 'For a 2×2 matrix: λ² − (trace)λ + (determinant).',
-      [show('What are trace A and det A?', `${s(T)} and ${s(D)}.`)]));
+      `det(λI − A) = λ² − (trace A)λ + det A = ${o.polyStr}.`, POLY_HINT, polyLadder(o)));
     const discWord = o.discSign > 0 ? 'positive: two different real eigenvalues' : o.discSign < 0 ? 'negative: a complex pair' : 'zero: one double eigenvalue';
     Qs.push(Qn(id + '-eig', 'What are the eigenvalues of A?', eigChoices(o),
       `With T = trace A = ${s(T)} and D = det A = ${s(D)}, the roots of ${o.polyStr} are λ = (T ± √(T² − 4D))/2, and T² − 4D = ${o.discStr}. So the eigenvalues are ${o.eig}.`,
@@ -366,8 +386,7 @@ const LINEAR = (() => {
     Qs.push(Qn(id + '-poly', 'Which polynomial has the eigenvalues of A as its roots?',
       uniq(o.polyStr, [P([T, M, D]), P([K.neg(T), K.neg(M), K.neg(D)]), P([K.neg(T), M, D]), P([T, M, K.neg(D)]), P([K.neg(T), K.add(M, K.one), K.neg(D)]), P([K.neg(T), M, K.neg(K.add(D, K.one))])]),
       `det(λI − A) = λ³ − (trace A)λ² + Mλ − det A, where M = ${s(M)} is the sum of the three principal 2×2 minors. So it is ${o.polyStr}.`,
-      'The coefficients are the trace, the sum of the principal 2×2 minors, and the determinant.',
-      [show('What is M, the sum of the principal 2×2 minors (cross out row and column i, for i = 1, 2, 3)?', s(M) + '.')]));
+      POLY_HINT, polyLadder(o)));
     const anyRational = o.roots.some(z => z.k === 'q');
     Qs.push(Qn(id + '-eig', 'What are the eigenvalues of A?', eigChoices(o),
       anyRational && o.exact ? `${o.polyStr} has the root λ = ${LIN.qstr(o.roots.find(z => z.k === 'q').q)} (try small divisors of the constant term); dividing it out leaves a quadratic. The eigenvalues are ${o.eig}.` : `${o.polyStr} has no rational root, so its roots are found numerically: ${o.eig}.`,
