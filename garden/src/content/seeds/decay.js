@@ -1,8 +1,8 @@
 // Exponential decay, ẋ = −x. DRAFT for the lecturer's review.
-const { Q, A, show, check, T } = require('../helpers.js');
+const { Q, A, show, check, T, F } = require('../helpers.js');
 module.exports = {
   anticipation: {
-    prompt: 'Look only at ẋ = −x. A solution starts at x(0) = 5. What will it do in the long run?',
+    prompt: 'Look only at ẋ = −x. What do you expect the solutions to do as time goes on? Does it depend on where they start?',
     choices: ['Decrease toward 0 without ever reaching it', 'Reach 0 at a finite time and stay there', 'Cross 0 and oscillate around it', 'Decrease without bound'],
     correct: 0, revealTopic: 1,
     reveal: 'The solution is 5e^{−t}: it halves every ln 2 units of time, tends to 0, and is positive at every finite time.'
@@ -40,11 +40,13 @@ module.exports = {
         'A constant solution has zero derivative.',
         [show('When is −x = 0?', 'Only at x = 0.')])),
     3: T('The arrows point toward 0 from both sides: 0 is asymptotically stable.',
-      A('dc-arrows', 'Set the direction of motion on each side of 0.', ['x < 0', 'x > 0'], '→←',
-        'For x < 0 the rate −x is positive, so solutions increase; for x > 0 they decrease. Both arrows point toward 0.',
-        'Find the sign of −x on each side.',
+      F('dc-arrows', 'Draw the motion at each marked point: which way, and how fast (short, medium or long arrow).',
+        ['x = −3', 'x = −2', 'x = −1', 'x = 1', 'x = 2', 'x = 3'], [3, 2, 1, -1, -2, -3], 'x = 0',
+        'The velocity at x is −x. For x < 0 it is positive, so solutions move right; for x > 0 they move left: everything moves toward 0. The speed |x| grows with the distance from 0, so the arrows are longest at ±3 and shortest at ±1.',
+        'Compute the velocity −x at each point: its sign gives the direction, its size the length.',
         [check('Sign of −x for x < 0?', ['Positive: move right', 'Negative: move left'], 0),
-         check('Sign of −x for x > 0?', ['Negative: move left', 'Positive: move right'], 0)]),
+         check('Sign of −x for x > 0?', ['Negative: move left', 'Positive: move right'], 0),
+         show('What is the speed |−x| at x = ±1, ±2, ±3?', '1, 2 and 3: the farther from 0, the faster, so the arrows grow from short (at ±1) to long (at ±3).')]),
       Q('dc-stab', 'What kind of equilibrium is 0?', ['Asymptotically stable', 'Unstable', 'Stable but not asymptotically stable', 'Stable from one side only'], 0,
         'Solutions on both sides move toward 0 and converge to it, and they never move further away.',
         'Look at the arrows on both sides.',
@@ -55,7 +57,7 @@ module.exports = {
         'Write the solution, or think about meeting the constant solution.',
         [show('Write the solution with x₀ = −2.', 'x(t) = −2e^{−t}.'),
          show('Can e^{−t} be 0?', 'No: it is positive for every t.')]),
-      Q('dc-lip', 'Why is every solution of ẋ = −x defined for all real t?', ['F(x) = −x is globally Lipschitz, with constant 1', 'Because solutions decrease', 'Because F(0) = 0', 'It is not: solutions explode backward in time'], 0,
+      Q('dc-lip', 'What can we give as a good reason that every solution of ẋ = −x is defined for all real t?', ['F(x) = −x is globally Lipschitz, with constant 1', 'Because solutions decrease', 'Because F(0) = 0', 'It is not: solutions explode backward in time'], 0,
         '|F(x) − F(y)| = |x − y| on all of ℝ, so the global existence and uniqueness theorem applies. The formula agrees: x₀e^{−t} grows as t → −∞ but is finite for every t.',
         'Compute |F(x) − F(y)|.',
         [show('What is |F(x) − F(y)| for F(x) = −x?', '|x − y|: a Lipschitz constant 1 that works on all of ℝ.'),
@@ -63,9 +65,9 @@ module.exports = {
     8: T('V(x) = x² is a Lyapunov function: V̇ = −2x² < 0 away from 0, so 0 is asymptotically stable.',
       Q('dc-lyap', 'Let V(x) = x². What is V̇ along solutions?', ['−2x²', '2x', '−x²', '0'], 0,
         'By the chain rule, V̇ = V′(x)ẋ = 2x · (−x) = −2x².',
-        'Use the chain rule.',
+        'Recall that V̇ means d/dt V(x(t)), the rate of change of V along a solution; use the chain rule.',
         [show('What is V′(x)?', '2x.'), show('Multiply by ẋ = −x.', '2x · (−x) = −2x².')]),
-      Q('dc-lyap-conc', 'V = x² is positive away from 0 and V̇ = −2x² < 0 there. What does this prove?', ['0 is asymptotically stable', '0 is unstable', 'Solutions explode', 'Only that solutions are bounded'], 0,
+      Q('dc-lyap-conc', 'V = x² is positive away from 0 and V̇ = −2x² < 0 there. What does this prove (even without knowing the explicit solution, which here we do)?', ['0 is asymptotically stable', '0 is unstable', 'Solutions explode', 'Only that solutions are bounded'], 0,
         'This is Lyapunov\'s theorem: a function with a strict minimum at the equilibrium that strictly decreases along every other solution proves asymptotic stability.',
         'Recall the hypotheses of Lyapunov\'s theorem.',
         [show('Which two properties of V are needed?', 'V > 0 away from the equilibrium (with V = 0 there), and V̇ < 0 away from it.')]))

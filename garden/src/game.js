@@ -193,16 +193,36 @@ function closeCard() { $('card').hidden = true; openPl = null; }
 
 // ---- questions, with hints and ladders ----
 let quiz = null;
+// a field arrow: v = −3…3 (sign = direction, size = short, medium, long; 0 = no motion; null = not set yet)
+function fieldArrow(v) {
+  if (v == null) return `<svg viewBox="0 0 70 26" width="70" height="26"><text x="35" y="18" text-anchor="middle" font-size="16" fill="#8a8170" font-family="Georgia,serif">?</text></svg>`;
+  if (v === 0) return `<svg viewBox="0 0 70 26" width="70" height="26"><circle cx="35" cy="13" r="3" fill="${INK}"/></svg>`;
+  const L = 10 + Math.abs(v) * 9, s = Math.sign(v), x0 = 35 - s * L / 2, x1 = 35 + s * L / 2;
+  return `<svg viewBox="0 0 70 26" width="70" height="26"><path d="M${x0} 13H${x1}" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x1 - s * 8} 7L${x1} 13L${x1 - s * 8} 19" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const fieldWords = v => v == null ? 'not set' : v === 0 ? 'no motion' : `${['', 'short', 'medium', 'long'][Math.abs(v)]} arrow to the ${v > 0 ? 'right' : 'left'}`;
+function fieldCheck(got, want) {
+  if (got.some((v, i) => Math.sign(v) !== Math.sign(want[i]))) return 'directions';
+  for (let i = 0; i < got.length; i++) for (let j = 0; j < got.length; j++)
+    if (Math.sign(Math.abs(got[i]) - Math.abs(got[j])) !== Math.sign(Math.abs(want[i]) - Math.abs(want[j]))) return 'lengths';
+  return 'ok';
+}
 function openQuiz(pl) { quiz = { pl, grew: [], wasSolved: solved(pl.sd) }; nextQuestion(); $('quiz').showModal(); }
 $('quiz').addEventListener('close', () => { if (quiz) finishQuiz(); });
 function nextQuestion() {
   const { pl } = quiz, open = openQuestions(pl.sd); if (!open.length) return finishQuiz();
   const [ci, q] = open[0], sd = pl.sd, all = questionsOf(sd, ci), k = all.indexOf(q);
-  quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?');
+  quiz.q = q; quiz.ci = ci; quiz.pick = q.kind === 'many' ? [] : null; quiz.arrows = (q.intervals || []).map(() => '?'); quiz.field = (q.points || []).map(() => null);
   const d = $('quiz');
   let body = '';
   if (q.kind === 'one' || q.kind === 'many') body = `<div class="choices">${q.choices.map((c, i) => `<button class="choice" type="button" data-i="${i}" aria-pressed="false"><span class="letter">${'ABCDEFG'[i]}</span><span class="ct">${mx(c)}</span></button>`).join('')}</div>${q.kind === 'many' ? '<p class="note">Select all that apply.</p>' : ''}`;
   else if (q.kind === 'arrows') body = `<div class="arrows">${q.intervals.map((iv, i) => `<button class="arrow" type="button" data-a="${i}" aria-label="Direction on ${esc(iv)}">?</button><span class="iv">${mx(iv)}</span>`).join('')}</div><p class="note">Tap an interval to set the arrow; tap again to reverse it.</p>`;
+  else if (q.kind === 'field') {
+    const half = Math.ceil(q.points.length / 2), pt = (p, i) => `<div class="fp"><span class="fa" data-fa="${i}" aria-hidden="true">${fieldArrow(null)}</span>
+      <span class="fx">${mx(p)}</span><span class="fb"><button type="button" data-f="${i}" data-d="-1" aria-label="${esc(p)}: more to the left">◀</button><button type="button" data-f="${i}" data-d="1" aria-label="${esc(p)}: more to the right">▶</button></span><span class="sr" data-fs="${i}" role="status">not set</span></div>`;
+    body = `<div class="field"><div class="fline">${q.points.slice(0, half).map((p, i) => pt(p, i)).join('')}<div class="fp mid"><span class="fa" aria-hidden="true"><svg viewBox="0 0 70 26" width="70" height="26"><circle cx="35" cy="13" r="5" fill="${INK}"/></svg></span><span class="fx">${mx(q.mid || '')}</span></div>${q.points.slice(half).map((p, i) => pt(p, i + half)).join('')}</div></div>
+      <p class="note">Use ◀ and ▶ to set each arrow: which way it points, and how long it is (short, medium, long). Pressing the other way shortens it, then turns it round.</p>`;
+  }
   else body = `<label class="note" for="qtext">Write your reasoning, then compare it with a worked answer.</label><textarea id="qtext" rows="4"></textarea>`;
   const ladder = q.ladder && q.ladder.length ? `<button class="link" type="button" data-ladder>Need a ladder? ${q.ladder.length} small ${q.ladder.length === 1 ? 'step' : 'steps'}</button><ol class="ladder" hidden>${q.ladder.map((s, i) => `<li data-step="${i}"><p>${mx(s.prompt)}</p>${s.choices ? `<div class="mini">${s.choices.map((c, j) => `<button type="button" data-j="${j}">${mx(c)}</button>`).join('')}</div><p class="res" hidden></p>` : `<button type="button" class="show">Show</button><p class="res" hidden>${mx(s.answer)}</p>`}</li>`).join('')}</ol><p class="note small">Ladder steps earn no coins.</p>` : '';
   d.innerHTML = `<div class="qtop"><div class="qhead"><span><b>${mx(nameOf(sd))}</b> · ${TOPICS[ci]} · real question ${k + 1} of ${all.length}</span><span class="badge">${coinSVG} 1 coin</span><button class="x" type="button" data-close aria-label="Close">×</button></div>
@@ -214,6 +234,11 @@ function nextQuestion() {
   d.querySelectorAll('.choice').forEach(b => b.onclick = () => {
     const i = +b.dataset.i; if (q.kind === 'many') { quiz.pick = quiz.pick.includes(i) ? quiz.pick.filter(x => x !== i) : [...quiz.pick, i]; } else quiz.pick = i;
     d.querySelectorAll('.choice').forEach(o => o.setAttribute('aria-pressed', q.kind === 'many' ? quiz.pick.includes(+o.dataset.i) : +o.dataset.i === i)); check.disabled = q.kind === 'many' ? !quiz.pick.length : false; $('fb').innerHTML = '';
+  });
+  d.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.f, dir = +b.dataset.d, v = quiz.field[i]; quiz.field[i] = v == null ? dir : Math.max(-3, Math.min(3, v + dir));
+    d.querySelector(`[data-fa="${i}"]`).innerHTML = fieldArrow(quiz.field[i]); d.querySelector(`[data-fs="${i}"]`).textContent = fieldWords(quiz.field[i]);
+    check.disabled = quiz.field.includes(null); $('fb').innerHTML = '';
   });
   d.querySelectorAll('.arrow').forEach(b => b.onclick = () => { const i = +b.dataset.a; quiz.arrows[i] = quiz.arrows[i] === '→' ? '←' : '→'; b.textContent = quiz.arrows[i]; check.disabled = quiz.arrows.includes('?'); $('fb').innerHTML = ''; });
   const hint = d.querySelector('[data-hint]'); hint.onclick = () => { $('fb').innerHTML = `<div class="hintbox">${mx(q.hint)}</div>`; };
@@ -227,11 +252,12 @@ function nextQuestion() {
       $('fb').innerHTML = `<div class="worked"><b>Worked answer.</b> ${mx(q.explain)}</div><p>Did your reasoning reach this?</p><div class="row"><button class="btn" type="button" data-no>Not yet</button><button class="btn main" type="button" data-yes>Yes, I had it</button></div>`;
       check.hidden = true; $('fb').querySelector('[data-yes]').onclick = () => correct(); $('fb').querySelector('[data-no]').onclick = () => wrong(); return;
     }
+    if (q.kind === 'field') { const r = fieldCheck(quiz.field, q.correct); if (r === 'ok') return correct(); return wrong(r === 'lengths' ? 'The directions are right; now look at the lengths: a faster point needs a longer arrow.' : null); }
     const ok = q.kind === 'one' ? quiz.pick === q.correct : q.kind === 'many' ? [...quiz.pick].sort().join() === [...q.correct].sort().join() : quiz.arrows.join('') === q.correct;
     ok ? correct() : wrong();
   };
-  function wrong() {
-    $('fb').innerHTML = `<div class="hintbox"><b>Not yet.</b> ${lad ? 'The ladder below breaks it into small steps.' : q.hint ? mx(q.hint) : 'Have another look and try again.'} There is no penalty.</div>`;
+  function wrong(why) {
+    $('fb').innerHTML = `<div class="hintbox"><b>Not yet.</b> ${why ? why + ' ' : ''}${lad ? 'The ladder below breaks it into small steps.' : q.hint ? mx(q.hint) : 'Have another look and try again.'} There is no penalty.</div>`;
     if (lad && lad.hidden) lb.click(); check.hidden = false;
   }
   function correct() {
@@ -239,7 +265,7 @@ function nextQuestion() {
     ST.ans[q.id] = 1; ST.coins++; save(); hud();
     const more = openQuestions(sd).length, doneTopic = answeredIn(sd, ci) === all.length;
     $('fb').innerHTML = `<div class="worked ok"><b>Correct · +1 coin${doneTopic ? `. ${TOPICS[ci]} is complete on this plant` : ''}.</b> ${mx(q.explain)}</div><div class="row"><button class="btn" type="button" data-back>Back to the garden</button>${more ? '<button class="btn main" type="button" data-next>Next question</button>' : ''}</div>`;
-    d.querySelectorAll('.choice,.arrow,[data-check],[data-hint]').forEach(b => b.disabled = true); check.hidden = true;
+    d.querySelectorAll('.choice,.arrow,[data-f],[data-check],[data-hint]').forEach(b => b.disabled = true); check.hidden = true;
     $('fb').querySelector('[data-back]').onclick = finishQuiz; const nx = $('fb').querySelector('[data-next]'); if (nx) nx.onclick = nextQuestion;
   }
 }

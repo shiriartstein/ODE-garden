@@ -26,6 +26,7 @@ for (const sd of window.SEEDS) {
       if (q.kind === 'one' && !(q.correct >= 0 && q.correct < q.choices.length)) err(sd, q, 'answer out of range');
       if (q.kind === 'many' && !(q.correct.length && q.correct.every(i => i >= 0 && i < q.choices.length))) err(sd, q, 'answers out of range');
       if (q.kind === 'arrows' && q.correct.length !== q.intervals.length) err(sd, q, 'arrows do not match intervals');
+      if (q.kind === 'field' && (q.correct.length !== q.points.length || q.correct.some(v => !Number.isInteger(v) || Math.abs(v) > 3))) err(sd, q, 'field arrows do not match points');
       if (q.choices && new Set(q.choices).size !== q.choices.length) err(sd, q, 'repeated choice');
       for (const l of q.ladder || []) if (l.choices && !(l.correct >= 0 && l.correct < l.choices.length)) err(sd, q, 'ladder answer out of range');
       const text0 = [q.prompt, ...(q.choices || []), ...(q.intervals || []), q.hint, q.explain, ...(q.ladder || []).flatMap(l => [l.prompt, l.answer, ...(l.choices || [])])].map(words).join(' \n ');

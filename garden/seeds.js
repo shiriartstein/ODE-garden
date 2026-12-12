@@ -839,15 +839,27 @@ window.SEEDS = [
     "questions": [
      {
       "id": "dc-arrows",
-      "kind": "arrows",
-      "prompt": "Set the direction of motion on each side of 0.",
-      "intervals": [
-       "x < 0",
-       "x > 0"
+      "kind": "field",
+      "prompt": "Draw the motion at each marked point: which way, and how fast (short, medium or long arrow).",
+      "points": [
+       "x = −3",
+       "x = −2",
+       "x = −1",
+       "x = 1",
+       "x = 2",
+       "x = 3"
       ],
-      "correct": "→←",
-      "hint": "Find the sign of −x on each side.",
-      "explain": "For x < 0 the rate −x is positive, so solutions increase; for x > 0 they decrease. Both arrows point toward 0.",
+      "correct": [
+       3,
+       2,
+       1,
+       -1,
+       -2,
+       -3
+      ],
+      "mid": "x = 0",
+      "hint": "Compute the velocity −x at each point: its sign gives the direction, its size the length.",
+      "explain": "The velocity at x is −x. For x < 0 it is positive, so solutions move right; for x > 0 they move left: everything moves toward 0. The speed |x| grows with the distance from 0, so the arrows are longest at ±3 and shortest at ±1.",
       "ladder": [
        {
         "prompt": "Sign of −x for x < 0?",
@@ -864,6 +876,10 @@ window.SEEDS = [
          "Positive: move right"
         ],
         "correct": 0
+       },
+       {
+        "prompt": "What is the speed |−x| at x = ±1, ±2, ±3?",
+        "answer": "1, 2 and 3: the farther from 0, the faster, so the arrows grow from short (at ±1) to long (at ±3)."
        }
       ]
      },
@@ -919,7 +935,7 @@ window.SEEDS = [
      {
       "id": "dc-lip",
       "kind": "one",
-      "prompt": "Why is every solution of ẋ = −x defined for all real t?",
+      "prompt": "What can we give as a good reason that every solution of ẋ = −x is defined for all real t?",
       "choices": [
        "It is not: solutions explode backward in time",
        "F(x) = −x is globally Lipschitz, with constant 1",
@@ -956,7 +972,7 @@ window.SEEDS = [
        "2x"
       ],
       "correct": 0,
-      "hint": "Use the chain rule.",
+      "hint": "Recall that V̇ means d/dt V(x(t)), the rate of change of V along a solution; use the chain rule.",
       "explain": "By the chain rule, V̇ = V′(x)ẋ = 2x · (−x) = −2x².",
       "ladder": [
        {
@@ -972,7 +988,7 @@ window.SEEDS = [
      {
       "id": "dc-lyap-conc",
       "kind": "one",
-      "prompt": "V = x² is positive away from 0 and V̇ = −2x² < 0 there. What does this prove?",
+      "prompt": "V = x² is positive away from 0 and V̇ = −2x² < 0 there. What does this prove (even without knowing the explicit solution, which here we do)?",
       "choices": [
        "0 is unstable",
        "Solutions explode",
@@ -993,7 +1009,7 @@ window.SEEDS = [
    }
   },
   "anticipation": {
-   "prompt": "Look only at ẋ = −x. A solution starts at x(0) = 5. What will it do in the long run?",
+   "prompt": "Look only at ẋ = −x. What do you expect the solutions to do as time goes on? Does it depend on where they start?",
    "choices": [
     "Reach 0 at a finite time and stay there",
     "Decrease without bound",
