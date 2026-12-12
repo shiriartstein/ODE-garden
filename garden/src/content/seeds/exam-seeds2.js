@@ -1,0 +1,385 @@
+// Second batch of exam seeds, as marked "Build" by the lecturer. DRAFT for the lecturer's review.
+const { Q, A, show, check, T } = require('../helpers.js');
+const DEF_STABLE = Q('def-stable-%', 'Which is the definition of a stable equilibrium p?',
+  ['For every ε > 0 there is δ > 0 such that |x(0) − p| < δ implies |x(t) − p| < ε for all t ≥ 0', 'Every solution tends to p', 'Solutions starting near p tend to p', 'p is a minimum of a Lyapunov function'], 0,
+  'Stability says: start close enough, and you stay as close as you like for all future time. It says nothing about converging.', 'Stability is about staying close, not about converging.',
+  [show('In the definition, which quantity is chosen first, ε or δ?', 'ε: the allowed distance. Then δ is found for it.')]);
+const DEF_ASYM = Q('def-asym-%', 'Which is the definition of an asymptotically stable equilibrium p?',
+  ['p is stable, and there is δ > 0 such that |x(0) − p| < δ implies x(t) → p', 'Solutions starting near p tend to p', 'p is stable and is the only equilibrium', 'Every solution tends to p'], 0,
+  'Both parts are needed: stability, and attraction of a whole neighbourhood. Attraction alone is not enough: there are examples where nearby solutions tend to p after a large excursion.', 'Two conditions.',
+  [show('Is attraction alone enough?', 'No: a solution may go far away before coming back; the definition also asks for stability.')]);
+const def = (q, id) => ({ ...q, id: q.id.replace('%', id) });
+module.exports = [
+  {
+    id: 'exam-degenerate-node', source: '2008 B Q5', title: 'A degenerate node', eq: 'ẋ = Ax,  A = (−3 −2 ; 2 1)', latin: 'Nodus geminus',
+    meaning: 'A double eigenvalue −1 with a single eigenvector: e^{tA} = e^{−t}(I + tN) with N = A + I nilpotent, a stable degenerate node.',
+    anticipation: { prompt: 'Look only at ẋ = Ax with A = (−3 −2 ; 2 1). What do the solutions do in the long run?', choices: ['Tend to the origin', 'Circle the origin', 'Run off to infinity', 'Stay put'], correct: 0, revealTopic: 6,
+      reveal: 'The only eigenvalue is −1, so every solution tends to the origin, eventually along the eigenvector direction (1, −1).' },
+    topics: {
+      6: T('A has the double eigenvalue −1; N = A + I satisfies N² = 0; e^{tA} = e^{−t}(I + tN); det e^{2A} = e^{−4}. A stable degenerate node.',
+        Q('edn-eig', 'What are the eigenvalues of A?', ['−1, a double eigenvalue', '−3 and 1', '±i', '−1 and −2'], 0,
+          'trace A = −2 and det A = −3 + 4 = 1, so λ² + 2λ + 1 = (λ + 1)².', 'Trace and determinant.', [show('Compute trace and determinant.', '−2 and 1.')]),
+        Q('edn-N', 'Let N = A + I. What is N²?', ['0', 'I', 'N', '−N'], 0,
+          'N = (−2 −2 ; 2 2), and N² = (4 − 4, 4 − 4 ; −4 + 4, −4 + 4) = 0.', 'Multiply it out.', [show('Write N.', '(−2 −2 ; 2 2).')]),
+        Q('edn-exp', 'What is e^{tA}?', ['e^{−t}(I + tN) = e^{−t}(1 − 2t  −2t ; 2t  1 + 2t)', 'e^{−t}I', 'e^{−t}(I + tN + t²N²/2) with N² ≠ 0', 'I cos t + A sin t'], 0,
+          'A = −I + N with −I and N commuting, so e^{tA} = e^{−t}e^{tN} = e^{−t}(I + tN), because N² = 0 ends the series.', 'Split A = −I + N.',
+          [show('Do −I and N commute?', 'Yes: −I commutes with every matrix.'), show('Sum the series for e^{tN}.', 'I + tN, since N² = 0.')]),
+        Q('edn-det', 'What is det e^{2A}?', ['e^{−4}', 'e^{−2}', '1', 'e^{4}'], 0,
+          'det e^{2A} = e^{2 · trace A} = e^{−4}.', 'Use det e^{tA} = e^{t · trace A}.', [show('What is trace A?', '−2.')]),
+        Q('edn-vec', 'Which vectors are eigenvectors?', ['Only multiples of (1, −1)', 'Every vector', '(1, 0) and (0, 1)', 'Multiples of (1, 1)'], 0,
+          'Nv = 0 means −2v₁ − 2v₂ = 0, so v₂ = −v₁. There is only one eigen-direction, which makes the node degenerate.', 'Solve (A + I)v = 0.', [show('Solve −2v₁ − 2v₂ = 0.', 'v₂ = −v₁.')])),
+      3: T('All solutions tend to the origin, tangent to the line y = −x.',
+        Q('edn-portrait', 'How do solutions approach the origin?', ['All tend to it, tangent to the eigen-line y = −x', 'They spiral in', 'Along straight lines in every direction', 'They do not approach it'], 0,
+          'e^{−t}(I + tN)x₀: for large t the term te^{−t}Nx₀ dominates, and Nx₀ is always a multiple of (1, −1).', 'Which term of e^{−t}(I + tN)x₀ dominates for large t?',
+          [show('What is the range of N?', 'Multiples of (−2, 2), i.e. of (1, −1).')]))
+    }
+  },
+  {
+    id: 'exam-wronskian', source: '2015 A Q2; 2015 B Q4', title: 'Wronskian puzzles', eq: 'y″ + p(t)y′ + q(t)y = 0', latin: 'Wronskia ludens',
+    meaning: 'For two solutions of a linear second-order equation, the Wronskian is either never zero or always zero. Functions whose Wronskian vanishes somewhere without being dependent cannot both be solutions.',
+    anticipation: { prompt: 'Can t and sin t both be solutions of one equation y″ + p(t)y′ + q(t)y = 0 with p, q continuous on ℝ?', choices: ['No', 'Yes', 'Only for t > 0', 'Only if p = 0'], correct: 0, revealTopic: 6,
+      reveal: 'Their Wronskian t cos t − sin t vanishes at 0, so as solutions they would be dependent, which they are not.' },
+    topics: {
+      6: T('For solutions, W ≡ 0 or W never 0 (Abel). f = t²|t| and g = t³ have W ≡ 0 yet are independent on (−1, 1); t and sin t have W(0) = 0.',
+        Q('ewr-fg', 'Let f = t²|t| and g = t³. On which intervals are they linearly dependent?', ['On intervals not containing 0', 'On every interval', 'On no interval', 'Only on (−1, 1)'], 0,
+          'On (0, ∞), f = g; on (−∞, 0), f = −g. On an interval containing 0 no single constant works on both sides.', 'Compare f with g for t > 0 and for t < 0.',
+          [show('What is f for t > 0, and for t < 0?', 't³ and −t³.')]),
+        Q('ewr-W', 'What is W[f, g](t) = fg′ − f′g?', ['0 for every t', '3t⁴', '6t⁵', 'Nonzero except at 0'], 0,
+          'f′ = 3t|t| and g′ = 3t², so W = 3t⁴|t| − 3t⁴|t| = 0.', 'Differentiate t²|t|.', [show('Differentiate f = t²|t|.', 'f′ = 3t|t|.')]),
+        Q('ewr-sol', 'Can f and g be solutions of y″ + py′ + qy = 0 with p, q continuous on (−1, 1)?', ['No: for solutions, W ≡ 0 forces dependence on the whole interval', 'Yes', 'Yes, if p = 0', 'Only on (0, 1)'], 0,
+          'If two solutions have W(t₀) = 0, the Wronskian matrix has a kernel vector, which gives initial data of a combination that vanishes with its derivative at t₀; by uniqueness that combination is 0, so they are dependent. But f, g are independent on (−1, 1).', 'What does a zero Wronskian at one point say about solutions?',
+          [show('W(t₀) = 0 for solutions y₁, y₂. Which combination c₁y₁ + c₂y₂ has value and derivative 0 at t₀?', 'One with (c₁, c₂) ≠ 0 in the kernel of the Wronskian matrix.'), show('What does uniqueness say about it?', 'It is the zero solution, so y₁, y₂ are dependent.')]),
+        Q('ewr-cond', 'Two solutions y₁, y₂ both satisfy y(0) + 2y′(0) = 0. What follows?', ['They are linearly dependent', 'They are independent', 'They vanish at 0', 'Nothing'], 0,
+          'W(0) = y₁(0)y₂′(0) − y₁′(0)y₂(0) = −2y₁′(0)y₂′(0) + 2y₁′(0)y₂′(0) = 0, so they are dependent.', 'Compute W(0) using y(0) = −2y′(0).',
+          [show('Substitute yᵢ(0) = −2yᵢ′(0) into W(0).', '(−2y₁′)y₂′ − y₁′(−2y₂′) = 0.')]),
+        Q('ewr-tsin', 'Why can t and sin t not both be solutions?', ['W = t cos t − sin t vanishes at 0, but they are independent', 'Because sin t is periodic', 'Because t is unbounded', 'They can'], 0,
+          'W(0) = 0 would make them dependent as solutions.', 'Compute W(0).', [show('Compute W[t, sin t](0).', '0 · 1 − 1 · 0 = 0.')]),
+        Q('ewr-order', 'What is the smallest order of a linear equation with continuous coefficients having both t and sin t as solutions?', ['4, for example y⁗ + y″ = 0', '2', '3', '5'], 0,
+          't and sin t have the same value, first and second derivative at 0 (0, 1, 0). For an equation of order ≤ 3, uniqueness would make them equal. y⁗ + y″ = 0, with characteristic roots 0, 0, ±i, has both.', 'Compare t and sin t at 0 up to the second derivative.',
+          [show('Values of t, sin t and their first two derivatives at 0?', '(0, 1, 0) for both.'), show('Characteristic polynomial with roots 0, 0, i, −i?', 'λ²(λ² + 1): y⁗ + y″ = 0.')]))
+    }
+  },
+  {
+    id: 'exam-jordan', source: '2015 A Q3', title: 'A Jordan block from one solution', eq: 'ẋ = Ax,  x(t) = ve^{−t} + wte^{−t}', latin: 'Iordanis vestigium',
+    meaning: 'One solution of the form (v + tw)e^{−t} reveals a Jordan block: Aw = −w and (A + I)v = w.',
+    anticipation: { prompt: 'x(t) = ve^{−t} + wte^{−t} (v, w ≠ 0) solves ẋ = Ax. What does that suggest about A?', choices: ['−1 is an eigenvalue, with a Jordan block', 'A = −I', 'A has eigenvalue 1', 'A is diagonalizable'], correct: 0, revealTopic: 6,
+      reveal: 'Matching terms gives Aw = −w and (A + I)v = w: the eigenvalue −1 carries a Jordan chain v → w.' },
+    topics: {
+      6: T('Aw = −w and (A + I)v = w; we^{−t} is another solution; for n = 2 the general solution is c₁we^{−t} + c₂(v + tw)e^{−t}; we^{t} solves ẋ = A²x.',
+        Q('ej-match', 'Matching the coefficients of e^{−t} and te^{−t} in ẋ = Ax gives', ['Aw = −w and Av = w − v', 'Av = −v and Aw = −w', 'Av = w and Aw = 0', 'Aw = w and Av = v'], 0,
+          'ẋ = (w − v)e^{−t} − wte^{−t} and Ax = Av e^{−t} + Aw te^{−t}.', 'Differentiate x(t).',
+          [show('Differentiate ve^{−t} + wte^{−t}.', '(w − v)e^{−t} − wte^{−t}.')]),
+        Q('ej-other', 'Which is another solution, independent of x(t)?', ['we^{−t}', 've^{−t}', 'we^{t}', 'vte^{−t}'], 0,
+          'Aw = −w, so we^{−t} solves the system. It is independent of x(t): otherwise v would be a multiple of w, and then w = (A + I)v = 0.', 'Use Aw = −w.',
+          [show('Is v a multiple of w?', 'No: then (A + I)v = 0, but it equals w ≠ 0.')]),
+        Q('ej-gen', 'For n = 2, what is the general solution?', ['c₁we^{−t} + c₂(v + tw)e^{−t}', 'c₁ve^{−t} + c₂we^{−t}', 'c₁e^{−t} + c₂te^{−t}', '(c₁v + c₂w)e^{t}'], 0,
+          'Two independent solutions in a 2-dimensional system span all solutions.', 'How many independent solutions does a 2-dimensional system need?',
+          [show('Dimension of the solution space?', '2.')]),
+        Q('ej-A2', 'Find a nontrivial solution of ẋ = A²x.', ['we^{t}', 'we^{−t}', 've^{t}', 've^{−2t}'], 0,
+          'A²w = A(−w) = w, so w is an eigenvector of A² with eigenvalue 1.', 'Compute A²w.', [show('Compute A²w.', 'A(Aw) = A(−w) = w.')]))
+    }
+  },
+  {
+    id: 'exam-gradient', source: '2015 A Q5', title: 'A gradient system', eq: 'ẋ = −∇v(x)', latin: 'Declivis gradiens',
+    meaning: 'A flow that always goes downhill on v. A strict local minimum of v is stable, with v itself as Lyapunov function, and there are no periodic orbits.',
+    anticipation: { prompt: 'Look only at ẋ = −∇v(x), and let v have a strict local minimum at 0. What do solutions starting near 0 do?', choices: ['Stay near 0', 'Circle round 0', 'Leave every neighbourhood of 0', 'Nothing can be said'], correct: 0, revealTopic: 8,
+      reveal: 'v decreases along solutions (v̇ = −|∇v|²), so solutions stay in small sublevel sets round 0: 0 is stable.' },
+    topics: {
+      2: T('Equilibria of ẋ = −∇v are exactly the critical points of v.',
+        Q('eg2-eq', 'Which points are equilibria?', ['The critical points of v', 'The minima of v only', 'The zeros of v', 'None'], 0,
+          'ẋ = 0 iff ∇v(x) = 0.', 'When does −∇v vanish?', [show('When is −∇v(x) = 0?', 'At critical points of v.')])),
+      7: T('D F = −Hess v is symmetric, so its eigenvalues are real: no spirals in a gradient system.',
+        Q('eg2-lin', 'What can the linearization at a critical point look like?', ['Real eigenvalues only: nodes or saddles, never spirals', 'Any type', 'Only centers', 'Only spirals'], 0,
+          'D F = −Hess v is a symmetric matrix, and symmetric matrices have real eigenvalues.', 'Is −Hess v symmetric?', [show('Is the Hessian symmetric?', 'Yes, for v ∈ C².')])),
+      8: T('V = v − v(0) is a Lyapunov function: V̇ = −|∇v|² ≤ 0, so a strict local minimum is stable (asymptotically, if it is an isolated critical point).',
+        Q('eg2-vdot', 'Along a solution, what is d/dt v(x(t))?', ['−|∇v(x)|²', '|∇v(x)|²', '0', '−v(x)'], 0,
+          '∇v · ẋ = ∇v · (−∇v).', 'Chain rule.', [show('Apply the chain rule.', 'd/dt v(x(t)) = ∇v(x) · ẋ.')]),
+        Q('eg2-stab', 'What does that prove about a strict local minimum 0 of v?', ['It is stable; asymptotically stable if 0 is an isolated critical point (LaSalle)', 'It is unstable', 'It is asymptotically stable in every case, with no extra condition', 'Nothing'], 0,
+          'V = v − v(0) is positive near 0 and V̇ ≤ 0: Lyapunov gives stability. V̇ = 0 only at critical points; if 0 is the only one nearby, LaSalle gives convergence.', 'Lyapunov, then LaSalle.',
+          [show('Where is V̇ = 0?', 'Where ∇v = 0: at critical points.')])),
+      9: T('No periodic orbits: v strictly decreases along every nonconstant solution.',
+        Q('eg2-noper', 'Why are there no nonconstant periodic solutions?', ['v strictly decreases along them, but would return to its starting value', 'Because the eigenvalues are real', 'Because v has a minimum', 'There can be'], 0,
+          'Over one period, v would decrease by ∫|∇v|² > 0 and yet come back to the same value.', 'Follow v over one period.', [show('Change of v over a period?', '−∫|∇v|² dt < 0 for a nonconstant solution.')]))
+    }
+  },
+  {
+    id: 'exam-integral-eq', source: '2015 B Q1', title: 'From an integral equation', eq: 'y(x) = ∫₀ˣ y(t) dt + x + 1', latin: 'Integralis redux',
+    meaning: 'An integral equation is an initial value problem in disguise: y′ = y + 1, y(0) = 1, solved by y = 2eˣ − 1, whose Taylor polynomials are the Picard iterates.',
+    anticipation: { prompt: 'Look only at y(x) = ∫₀ˣ y(t) dt + x + 1. How does y grow?', choices: ['Exponentially', 'Linearly', 'It is bounded', 'It explodes at a finite x'], correct: 0, revealTopic: 1,
+      reveal: 'It is y′ = y + 1, y(0) = 1, so y = 2eˣ − 1.' },
+    topics: {
+      0: T('Differentiating gives y′ = y + 1, and x = 0 gives y(0) = 1: a first-order linear initial value problem.',
+        Q('eie-ivp', 'Which initial value problem is equivalent?', ['y′ = y + 1, y(0) = 1', 'y′ = y, y(0) = 0', 'y′ = y + x + 1, y(0) = 1', 'y′ = 1, y(0) = 1'], 0,
+          'Differentiate (the integrand is continuous, so the fundamental theorem applies) and put x = 0.', 'Differentiate both sides.',
+          [show('Differentiate both sides.', 'y′ = y + 1.'), show('Put x = 0.', 'y(0) = 0 + 0 + 1 = 1.')]),
+        Q('eie-type', 'What kind of equation is y′ = y + 1?', ['First order, linear, autonomous', 'Second order', 'Nonlinear', 'Non-autonomous'], 0,
+          'The right-hand side y + 1 is affine in y and does not contain x.', 'Linear in y? Depends on x?', [check('Does y + 1 depend on x directly?', ['No', 'Yes'], 0)])),
+      1: T('y = 2eˣ − 1.',
+        Q('eie-sol', 'What is the solution?', ['y = 2eˣ − 1', 'y = eˣ', 'y = eˣ + x', 'y = 2eˣ'], 0,
+          'u = y + 1 satisfies u′ = u, u(0) = 2, so u = 2eˣ.', 'Shift by the equilibrium −1.', [show('What equation does u = y + 1 satisfy?', 'u′ = u, u(0) = 2.')])),
+      5: T('Unique, since the right-hand side is Lipschitz. Picard: 1, 1 + 2x, 1 + 2x + x², 1 + 2x + x² + x³/3.',
+        Q('eie-unique', 'Is the solution unique?', ['Yes: F(x, y) = y + 1 is Lipschitz in y with constant 1', 'No', 'Only for x > 0'], 0,
+          'The existence and uniqueness theorem applies on all of ℝ.', 'Lipschitz constant of y + 1?', [show('|F(x, y) − F(x, z)| = ?', '|y − z|.')]),
+        Q('eie-picard', 'Starting from y₀ ≡ 1, what is the third Picard iterate y₃?', ['1 + 2x + x² + x³/3', '1 + x + x²/2 + x³/6', '1 + 2x + 2x² + x³', '2eˣ − 1'], 0,
+          'y_{k+1}(x) = 1 + ∫₀ˣ (y_k(t) + 1) dt: y₁ = 1 + 2x, y₂ = 1 + 2x + x², y₃ = 1 + 2x + x² + x³/3, the Taylor polynomial of 2eˣ − 1.', 'Iterate y_{k+1} = 1 + ∫₀ˣ (y_k + 1).',
+          [show('Compute y₁.', '1 + ∫₀ˣ 2 dt = 1 + 2x.'), show('Compute y₂.', '1 + ∫₀ˣ (2 + 2t) dt = 1 + 2x + x².')]))
+    }
+  },
+  {
+    id: 'exam-exp-potential', source: '2015 B Q3', title: 'An exponential force', eq: 'ẍ = −eˣ', latin: 'Casus exponentialis',
+    meaning: 'A force that always pushes left, harder and harder to the right. Energy ẋ²/2 + eˣ is conserved, so x is bounded above, while it falls to −∞ in both time directions.',
+    anticipation: { prompt: 'Look only at ẍ = −eˣ, started at x = 0 moving right with ẋ = 1. What will x do?', choices: ['Rise to a maximum, then fall to −∞', 'Rise for ever', 'Oscillate', 'Settle at a constant'], correct: 0, revealTopic: 4,
+      reveal: 'ẍ < 0 always, and energy ẋ²/2 + eˣ = 3/2 bounds x above by ln(3/2). After its maximum x falls, with ẋ tending to −√3.' },
+    topics: {
+      2: T('There are no equilibria: ẍ = −eˣ is never 0.',
+        Q('eep-eq', 'Which states are equilibria of ẋ = y, ẏ = −eˣ?', ['None', '(0, 0)', 'The x-axis', '(1, 0)'], 0,
+          'ẏ = −eˣ < 0 everywhere.', 'Can −eˣ vanish?', [show('Can eˣ be 0?', 'No.')])),
+      4: T('E = ẋ²/2 + eˣ is conserved, so eˣ ≤ E: x ≤ ln E, bounded above.',
+        Q('eep-E', 'Which quantity is conserved?', ['ẋ²/2 + eˣ', 'ẋ²/2 − eˣ', 'ẋ + eˣ', 'ẋ²/2 + x'], 0,
+          'd/dt(ẋ²/2 + eˣ) = ẋ(−eˣ) + eˣẋ = 0.', 'The potential is eˣ.', [show('A potential V with −V′ = −eˣ?', 'V = eˣ.')]),
+        Q('eep-bound', 'Why is every solution bounded above?', ['eˣ ≤ E, so x ≤ ln E', 'Because ẍ < 0', 'Because x is periodic', 'It is not'], 0,
+          'ẋ²/2 ≥ 0, so eˣ ≤ E, and ln is increasing.', 'Drop the kinetic term.', [show('From E = ẋ²/2 + eˣ, bound eˣ.', 'eˣ ≤ E.')])),
+      3: T('x is concave (ẍ < 0); it rises to one maximum and falls to −∞ in both time directions.',
+        Q('eep-shape', 'What does the graph of x(t) look like?', ['Concave, with one maximum, going to −∞ on both sides', 'Periodic', 'Increasing', 'Bounded'], 0,
+          'ẍ < 0 makes x concave. ẋ decreases strictly; as t → ∞ it tends to −√(2E) < 0 (since eˣ → 0), so x → −∞, and symmetrically backward.', 'Sign of ẍ.',
+          [show('What is the sign of ẍ?', 'Negative everywhere.')])),
+      5: T('|ẋ| ≤ √(2E), so x grows at most linearly and every solution exists for all t.',
+        Q('eep-global', 'Why does every solution exist for all t?', ['|ẋ| ≤ √(2E) bounds the speed, so (x, ẋ) cannot explode in finite time', 'Because x is bounded', 'The field is globally Lipschitz', 'It does not'], 0,
+          'x can only go to −∞ at most linearly in t, and ẋ is bounded, so the solution stays in a bounded set on every bounded time interval.', 'Bound ẋ with the energy.',
+          [show('From E = ẋ²/2 + eˣ, bound ẋ².', 'ẋ² ≤ 2E.')]))
+    }
+  },
+  {
+    id: 'exam-saddle-sink-lyap', source: '2015 B Q5', title: 'A saddle and a sink', eq: 'ẋ = y − x² − x,  ẏ = 3x − x² − y', latin: 'Duo puncta',
+    meaning: 'Two equilibria: a saddle at the origin and a stable node at (1, 2), where V = (x − 1)² + (y − 2)² is a Lyapunov function.',
+    anticipation: { prompt: 'Look only at ẋ = y − x² − x, ẏ = 3x − x² − y. Start near (1, 2). What happens?', choices: ['The solution tends to (1, 2)', 'It circles (1, 2)', 'It moves away', 'It goes to the origin'], correct: 0, revealTopic: 7,
+      reveal: 'The linearization at (1, 2) has trace −4 and determinant 2: a stable node.' },
+    topics: {
+      2: T('Equilibria (0, 0) and (1, 2).',
+        Q('essl-eq', 'Which are the equilibria?', ['(0, 0) and (1, 2)', 'Only (0, 0)', '(1, 1) and (0, 0)', '(−1, 0) and (1, 2)'], 0,
+          'y = x² + x from the first equation; then 3x − x² − x² − x = 2x(1 − x) = 0.', 'Substitute y = x² + x.', [show('Substitute y = x² + x into the second equation.', '2x − 2x² = 0.')])),
+      7: T('At (0, 0): (−1 1 ; 3 −1), determinant −2: a saddle. At (1, 2): (−3 1 ; 1 −1), trace −4, determinant 2: a stable node.',
+        Q('essl-0', 'What kind of equilibrium is the origin?', ['A saddle', 'A stable node', 'A center', 'An unstable focus'], 0,
+          'D F(0, 0) = (−1 1 ; 3 −1): determinant 1 − 3 = −2 < 0.', 'Sign of the determinant.', [show('Compute D F(x, y).', '(−2x − 1  1 ; 3 − 2x  −1).')]),
+        Q('essl-1', 'And (1, 2)?', ['A stable node', 'A saddle', 'A stable focus', 'A center'], 0,
+          'D F(1, 2) = (−3 1 ; 1 −1): trace −4, determinant 2, discriminant 16 − 8 > 0: real negative eigenvalues.', 'Trace, determinant, discriminant.', [show('Compute trace and determinant.', '−4 and 2.')])),
+      8: T('With u = x − 1, v = y − 2: u̇ = v − 3u − u², v̇ = u − v − u². V = u² + v² has negative definite quadratic part −6u² + 4uv − 2v².',
+        Q('essl-shift', 'With u = x − 1, v = y − 2, the system becomes', ['u̇ = v − 3u − u², v̇ = u − v − u²', 'u̇ = v − u, v̇ = u − v', 'u̇ = v − 3u, v̇ = 3u − v', 'u̇ = −3u, v̇ = −v'], 0,
+          'Substitute x = u + 1, y = v + 2 and expand.', 'Substitute and expand.', [show('Expand (u + 1)² + (u + 1).', 'u² + 3u + 2.')]),
+        Q('essl-V', 'Is V = u² + v² a Lyapunov function near (1, 2)?', ['Yes: the quadratic part of V̇ is −6u² + 4uv − 2v², negative definite', 'No: V̇ has a positive term', 'Only if the cross term vanishes'], 0,
+          'V̇ = 2u(v − 3u − u²) + 2v(u − v − u²) = −6u² + 4uv − 2v² + cubic terms. The quadratic form has discriminant 16 − 48 < 0 and negative coefficients, so it is negative definite, and dominates near 0.', 'Compute the quadratic part of V̇.',
+          [show('Quadratic part of V̇?', '−6u² + 4uv − 2v².'), show('Is it negative definite?', 'Yes: −6 < 0 and 4² − 4 · 6 · 2 < 0.')]))
+    }
+  },
+  {
+    id: 'exam-nullclines', source: 'Artstein 2016 A Q1; 2016 B Q2', title: 'Nullclines and three equilibria', eq: 'ẋ = x² − y − 1,  ẏ = (x − 2)y', latin: 'Trifolium nullum',
+    meaning: 'Three equilibria: a saddle (1, 0), a stable node (−1, 0) and an unstable node (2, 3). The field is vertical on the parabola y = x² − 1 and horizontal on y = 0 and x = 2.',
+    anticipation: { prompt: 'Look only at ẋ = x² − y − 1, ẏ = (x − 2)y. A solution starts at (0, 0). Where does it go?', choices: ['Along the x-axis to (−1, 0)', 'Up to (2, 3)', 'To (1, 0)', 'Off to infinity'], correct: 0, revealTopic: 7,
+      reveal: 'The x-axis is invariant (ẏ = 0 on y = 0), and on it ẋ = x² − 1 < 0 between −1 and 1: the solution slides to the stable node (−1, 0).' },
+    topics: {
+      2: T('Equilibria (1, 0), (−1, 0) and (2, 3).',
+        Q('enc-eq', 'Which are the equilibria?', ['(1, 0), (−1, 0) and (2, 3)', '(1, 0) and (−1, 0)', '(2, 3) only', '(0, −1), (1, 0), (2, 3)'], 0,
+          'ẏ = 0 needs y = 0 or x = 2. With y = 0: x² = 1. With x = 2: y = 3.', 'Split the second equation.', [show('Cases of (x − 2)y = 0?', 'y = 0 or x = 2.')])),
+      3: T('ẋ = 0 on the parabola y = x² − 1 (field vertical), ẏ = 0 on y = 0 and x = 2 (field horizontal); the x-axis is invariant.',
+        Q('enc-null', 'Where is the field vertical, and where horizontal?', ['Vertical on y = x² − 1; horizontal on y = 0 and on x = 2', 'Vertical on y = 0; horizontal on the parabola', 'Vertical on x = 2 only', 'Nowhere'], 0,
+          'Vertical means ẋ = 0; horizontal means ẏ = 0.', 'Set each component to zero.', [show('Where is ẋ = 0?', 'On y = x² − 1.')]),
+        Q('enc-axis', 'Why is the x-axis made of trajectories?', ['ẏ = 0 when y = 0, so solutions starting there stay there', 'Because the equilibria lie on it', 'Because ẋ = 0 there'], 0,
+          'On y = 0, ẏ = (x − 2) · 0 = 0. On it the motion is ẋ = x² − 1.', 'Evaluate ẏ on y = 0.', [show('Evaluate ẏ at y = 0.', '0.')])),
+      7: T('(1, 0): eigenvalues 2, −1 (saddle); (−1, 0): −2, −3 (stable node); (2, 3): 1, 3 (unstable node).',
+        def(DEF_STABLE, 'enc'), def(DEF_ASYM, 'enc'),
+        Q('enc-types', 'Classify the equilibria.', ['(1, 0) saddle; (−1, 0) stable node; (2, 3) unstable node', 'All saddles', '(1, 0) stable node; (−1, 0) saddle; (2, 3) center', '(2, 3) stable node; the others saddles'], 0,
+          'D F = (2x −1 ; y x − 2). At (1, 0): (2 −1 ; 0 −1). At (−1, 0): (−2 −1 ; 0 −3). At (2, 3): (4 −1 ; 3 0), trace 4, determinant 3, eigenvalues 1 and 3.', 'Compute D F at each point.',
+          [show('Compute D F(x, y).', '(2x  −1 ; y  x − 2).'), show('Eigenvalues of a triangular matrix?', 'Its diagonal entries.')]))
+    }
+  },
+  {
+    id: 'exam-hyperbola', source: 'Artstein 2016 A Q2', title: 'Circles and a hyperbola of rest', eq: 'ẋ = y − xy²,  ẏ = −x + yx²', latin: 'Hyperbola quieta',
+    meaning: 'x² + y² is conserved and every point of the hyperbola xy = 1 is an equilibrium. Small circles are periodic orbits; circles of radius ≥ √2 carry equilibria, and solutions on them settle at one.',
+    anticipation: { prompt: 'Look only at ẋ = y − xy², ẏ = −x + yx². Start at (2, 0). What happens?', choices: ['It moves along the circle of radius 2 and stops at a point of xy = 1', 'It goes round the circle for ever', 'It spirals in', 'It runs off'], correct: 0, revealTopic: 9,
+      reveal: 'x² + y² = 4 is conserved; that circle meets the hyperbola xy = 1, made of equilibria, so the solution approaches the first one in its path.' },
+    topics: {
+      2: T('Equilibria: the origin and every point of the hyperbola xy = 1.',
+        Q('ehy-eq', 'Which points are equilibria?', ['The origin and every point with xy = 1', 'Only the origin', 'Only (1, 1) and (−1, −1)', 'None'], 0,
+          'ẋ = y(1 − xy) and ẏ = −x(1 − xy) both vanish when xy = 1, or when x = y = 0.', 'Factor out 1 − xy.', [show('Factor both components.', 'ẋ = y(1 − xy), ẏ = −x(1 − xy).')])),
+      4: T('x² + y² is conserved.',
+        Q('ehy-E', 'Which quantity is conserved?', ['x² + y²', 'xy', 'x² − y²', 'x + y'], 0,
+          'd/dt (x² + y²)/2 = x y(1 − xy) − y x(1 − xy) = 0.', 'Compute xẋ + yẏ.', [show('Compute xẋ + yẏ.', 'xy(1 − xy) − xy(1 − xy) = 0.')])),
+      9: T('Radius r < √2: the circle has no equilibria, the solution is periodic, ω-limit = the circle. r ≥ √2: the circle meets xy = 1, the ω-limit set is one equilibrium. Nothing else occurs.',
+        Q('ehy-meet', 'For which radii r does the circle x² + y² = r² meet the hyperbola xy = 1?', ['r ≥ √2', 'r ≥ 1', 'r > 2', 'Every r > 0'], 0,
+          'On the circle, xy ranges over [−r²/2, r²/2], so it reaches 1 iff r² ≥ 2.', 'Largest value of xy on the circle?', [show('Largest value of xy with x² + y² = r²?', 'r²/2, at x = y.')]),
+        Q('ehy-omega', 'For which starts is the ω-limit set a single point, and for which a closed orbit?', ['A point: the origin and starts with r ≥ √2. A closed orbit: 0 < r < √2. Nothing else occurs', 'A point for r < √2, an orbit for r > √2', 'Always a closed orbit', 'Always a point'], 0,
+          'For 0 < r < √2 the circle contains no equilibrium, so the motion goes round it periodically. For r ≥ √2 the solution moves along an arc of the circle between equilibria and tends to one end of it (or starts at an equilibrium).', 'Does the circle through the start contain equilibria?',
+          [show('On a circle without equilibria, does the speed vanish?', 'No: the motion goes round and round, periodically.'), show('On an arc between two equilibria, where can the solution go?', 'Monotonically along the arc, to one of its end points.')]))
+    }
+  },
+  {
+    id: 'exam-3d-saddles', source: 'Artstein 2016 A Q3', title: 'Saddles whatever G is', eq: 'ẋ = x²/8 − y,  ẏ = y² − x,  ż = −z + G(x, y)', latin: 'Sellae immotae',
+    meaning: 'The (x, y) part ignores z, and z relaxes to G(x, y). The equilibria (0, 0, G(0, 0)) and (4, 2, G(4, 2)) are saddles for every C¹ function G.',
+    anticipation: { prompt: 'Can the choice of G change the type of the equilibria?', choices: ['No: they are saddles for every G', 'Yes, G decides', 'Only the z-coordinate changes, and they are sinks', 'There are no equilibria'], correct: 0, revealTopic: 7,
+      reveal: 'D F is block triangular, so its eigenvalues are those of the planar part together with −1, whatever G is.' },
+    topics: {
+      2: T('Equilibria: (0, 0, G(0, 0)) and (4, 2, G(4, 2)).',
+        Q('e3s-eq', 'Which are the equilibria?', ['(0, 0, G(0, 0)) and (4, 2, G(4, 2))', '(0, 0, 0) only', '(4, 2, 0) and (0, 0, 0)', 'They depend on G in an unknown way'], 0,
+          'y = x²/8 and x = y² give x = x⁴/64, so x = 0 or x = 4. Then z = G(x, y).', 'Solve the planar part first.', [show('Substitute y = x²/8 into x = y².', 'x = x⁴/64: x = 0 or x = 4.')])),
+      7: T('Eigenvalues 1, −1, −1 at (0, 0, ·) and (5 ± √13)/2, −1 at (4, 2, ·): both saddles for every G.',
+        Q('e3s-block', 'Why do the eigenvalues not depend on G?', ['D F is block lower triangular: the planar block, then −1 in the corner', 'Because G is C¹', 'Because G is bounded', 'They do depend on G'], 0,
+          'The first two equations do not involve z, so D F = (planar block, 0 ; ∇G, −1). Its eigenvalues are those of the planar block and −1.', 'Which entries of D F involve G?',
+          [show('Write the last row of D F.', '(G_x, G_y, −1); the last column is (0, 0, −1).')]),
+        Q('e3s-types', 'What are the eigenvalues at the two equilibria?', ['1, −1, −1 and (5 ± √13)/2, −1', '±1 and −1 at both', '±i and −1', '1, 1, −1 and −1, −1, −1'], 0,
+          'Planar block (x/4 −1 ; −1 2y): at (0, 0) it is (0 −1 ; −1 0), eigenvalues ±1; at (4, 2) it is (1 −1 ; −1 4), trace 5, determinant 3. Both points have positive and negative eigenvalues: saddles.', 'Compute the planar block.',
+          [show('Planar block at (4, 2)?', '(1 −1 ; −1 4).')]))
+    }
+  },
+  {
+    id: 'exam-lv-lyap', source: 'Artstein 2016 A Q4', title: 'A conserved quantity as Lyapunov function', eq: 'ẋ = x(2 − y),  ẏ = y(4x − 2)', latin: 'Custodia lunaris',
+    meaning: 'L = 4x − 2 ln x + y − 2 ln y is conserved, and L − L(1/2, 2) is a Lyapunov function: (1/2, 2) is stable but not asymptotically stable.',
+    anticipation: { prompt: 'Look only at ẋ = x(2 − y), ẏ = y(4x − 2), with x, y > 0, started near (1/2, 2). What happens?', choices: ['The solution goes round (1/2, 2) for ever', 'It tends to (1/2, 2)', 'It runs off', 'It goes to the origin'], correct: 0, revealTopic: 8,
+      reveal: 'L is conserved with a strict minimum at (1/2, 2), so orbits near it are closed curves round it.' },
+    topics: {
+      2: T('Equilibria (0, 0) and (1/2, 2).',
+        Q('elv-eq', 'Which are the equilibria?', ['(0, 0) and (1/2, 2)', '(2, 1/2) only', '(0, 0) only', '(1/2, 2) only'], 0,
+          'x(2 − y) = 0 and y(4x − 2) = 0: either x = y = 0, or y = 2 and x = 1/2.', 'Go through the cases.', [show('If y = 2, what does the second equation need?', '4x − 2 = 0, so x = 1/2.')])),
+      7: T('At the origin the eigenvalues are 2 and −2: a saddle. At (1/2, 2) they are purely imaginary: inconclusive.',
+        Q('elv-0', 'What kind of equilibrium is the origin?', ['A saddle', 'A sink', 'A center', 'A source'], 0,
+          'D F(0, 0) = (2 0 ; 0 −2).', 'Compute D F at the origin.', [show('Compute D F(0, 0).', '(2 0 ; 0 −2).')])),
+      8: T('L̇ = 0; L has a strict minimum at (1/2, 2), so V = L − L(1/2, 2) is a Lyapunov function and the point is stable, not asymptotically stable.',
+        Q('elv-def', 'Which is the definition of a Lyapunov function V for an equilibrium p?', ['V is continuous near p, V(p) = 0, V > 0 elsewhere near p, and V̇ ≤ 0 along solutions', 'V̇ = 0 everywhere', 'V has a maximum at p', 'V is positive everywhere'], 0,
+          'Positive definite near p, with nonincreasing values along solutions.', 'Two conditions: on V and on V̇.', [show('What is required of V̇?', 'V̇ ≤ 0 near p (strict for asymptotic stability).')]),
+        Q('elv-Ldot', 'What is L̇ for L = 4x − 2 ln x + y − 2 ln y?', ['0', '−(4x − 2)²', '(2 − y)²', '−L'], 0,
+          'L̇ = (4 − 2/x)x(2 − y) + (1 − 2/y)y(4x − 2) = (4x − 2)(2 − y) + (y − 2)(4x − 2) = 0.', 'Compute the two terms.', [show('Compute (4 − 2/x) · x(2 − y).', '(4x − 2)(2 − y).')]),
+        Q('elv-min', 'Why does L − L(1/2, 2) qualify as a Lyapunov function at (1/2, 2)?', ['L has a strict minimum there (gradient 0, Hessian diag(2/x², 2/y²) > 0) and L̇ = 0', 'Because L is conserved', 'Because L is positive', 'It does not'], 0,
+          '∇L = (4 − 2/x, 1 − 2/y) vanishes at (1/2, 2), and L is strictly convex in x > 0, y > 0.', 'Find where ∇L = 0.', [show('Solve 4 − 2/x = 0 and 1 − 2/y = 0.', 'x = 1/2, y = 2.')]),
+        Q('elv-concl', 'What do we conclude?', ['(1/2, 2) is stable but not asymptotically stable', 'It is asymptotically stable', 'It is unstable', 'Nothing'], 0,
+          'V̇ = 0 ≤ 0 gives stability. Since L is constant along orbits, a solution with L ≠ L(1/2, 2) cannot tend to the point.', 'Can a solution tend to the point?', [show('If x(t) → (1/2, 2), what does L(x(t)) do?', 'It tends to L(1/2, 2), but it is constant.')]))
+    }
+  },
+  {
+    id: 'exam-straight-lines', source: 'Artstein 2016 B Q1', title: 'Fields with straight trajectories', eq: 'ẋ = F(x),  DF(x)F(x) = 0', latin: 'Radius rectus',
+    meaning: 'If DF(x)F(x) = 0 then ẍ = 0: every solution moves along a straight line at constant speed. In the plane all lines are related by a time scaling and a shift; in higher dimensions not.',
+    anticipation: { prompt: 'Suppose DF(x)F(x) = 0 for every x. What do the solutions of ẋ = F(x) look like?', choices: ['Straight lines traversed at constant speed', 'Circles', 'Spirals', 'Nothing can be said'], correct: 0, revealTopic: 5,
+      reveal: 'ẍ = DF(x)ẋ = DF(x)F(x) = 0, so x(t) = x₀ + tF(x₀).' },
+    topics: {
+      0: T('Differentiating ẋ = F(x) gives ẍ = DF(x)ẋ = DF(x)F(x).',
+        Q('esl-acc', 'Along a solution, what is ẍ?', ['DF(x)F(x)', 'F(x)²', 'DF(x)', '0 always, for every F'], 0,
+          'Chain rule: d/dt F(x(t)) = DF(x(t))ẋ(t) = DF(x)F(x).', 'Differentiate ẋ = F(x).', [show('Differentiate F(x(t)).', 'DF(x(t)) ẋ(t).')]),
+        Q('esl-lines', 'If DF(x)F(x) = 0, what is the solution through x₀?', ['x(t) = x₀ + tF(x₀)', 'x(t) = x₀e^{t}', 'x(t) = x₀', 'x(t) = x₀ + t²F(x₀)/2'], 0,
+          'ẍ = 0, so ẋ is constant, equal to F(x₀).', 'Integrate ẍ = 0 twice.', [show('Integrate ẍ = 0 once.', 'ẋ(t) = ẋ(0) = F(x₀).')])),
+      5: T('The equation of variation is Ẏ = DF(x(t))Y; at an equilibrium x₀ it is the linear system Ẏ = DF(x₀)Y.',
+        Q('esl-var', 'What is the equation of variation along a solution x(t)?', ['Ẏ = DF(x(t))Y', 'Ẏ = F(Y)', 'Ẏ = DF(x₀)', 'Ẏ = Y'], 0,
+          'It describes how the solution depends on its initial value: Y = ∂x/∂x₀.', 'Differentiate the equation with respect to x₀.', [show('What is Y(0)?', 'I.')]),
+        Q('esl-var0', 'At an equilibrium x₀, what does it become?', ['The linear system Ẏ = DF(x₀)Y', 'Ẏ = 0', 'Ẏ = F(x₀)Y', 'It is undefined'], 0,
+          'Along the constant solution x(t) ≡ x₀, DF(x(t)) = DF(x₀): the linearization.', 'What is x(t) at an equilibrium?', [show('What is DF(x(t)) when x(t) ≡ x₀?', 'DF(x₀).')]),
+        Q('esl-n3', 'In ℝ³, must any two solution curves satisfy γ₁(t) = γ₂(ct) + d?', ['No: F(x, y, z) = (1, z, 0) has DF·F = 0 and lines in different directions', 'Yes, as in the plane', 'Only if F is linear'], 0,
+          'DF = (0 0 0 ; 0 0 1 ; 0 0 0) and DF·F = (0, 0, 0). Solutions are x₀ + t(1, z₀, 0): their directions differ for different z₀, so no time scaling and shift relates them.', 'Look for lines at different heights z with different directions.',
+          [show('Check DF·F for F = (1, z, 0).', 'DF·F = (0, 0, 0).')]))
+    }
+  },
+  {
+    id: 'exam-gronwall-lower', source: 'Artstein 2026 A Q1', title: 'No faster than exponential', eq: 'ẋ = F(x),  x₁(t), x₂(t) ∈ B(0, R)', latin: 'Lentus convergens',
+    meaning: 'Two bounded solutions cannot approach each other faster than exponentially: ‖x₁ − x₂‖²(t) ≥ e^{−L(t − s)}‖x₁ − x₂‖²(s). So if the distance is below e^{−t²}, they coincide. Without boundedness this fails.',
+    anticipation: { prompt: 'Two different bounded solutions of ẋ = F(x) (F ∈ C¹). Can their distance be below e^{−t²} for all t > 0?', choices: ['No', 'Yes', 'Only in dimension 1', 'Only if F is linear'], correct: 0, revealTopic: 5,
+      reveal: 'A Gronwall-type lower bound shows the distance can shrink at most exponentially; e^{−t²} shrinks faster, so the solutions coincide.' },
+    topics: {
+      5: T('With K a Lipschitz constant of F on B(0, R): d/dt‖x₁ − x₂‖² ≥ −2K‖x₁ − x₂‖², so L = 2K works.',
+        Q('egl-deriv', 'With K a Lipschitz constant of F on the ball, which inequality holds for D(t) = ‖x₁(t) − x₂(t)‖²?', ['Ḋ ≥ −2K D', 'Ḋ ≤ −2K D', 'Ḋ = 0', 'Ḋ ≥ 0'], 0,
+          'Ḋ = 2⟨x₁ − x₂, F(x₁) − F(x₂)⟩ ≥ −2‖x₁ − x₂‖ · K‖x₁ − x₂‖ by Cauchy–Schwarz.', 'Differentiate D and use Cauchy–Schwarz.',
+          [show('Differentiate D.', '2⟨x₁ − x₂, F(x₁) − F(x₂)⟩.'), show('Why does F have a Lipschitz constant on the ball?', 'F is C¹ and the closed ball is compact, so DF is bounded there.')]),
+        Q('egl-int', 'Integrating Ḋ ≥ −2KD from s to t gives', ['D(t) ≥ e^{−2K(t − s)}D(s)', 'D(t) ≤ e^{−2K(t − s)}D(s)', 'D(t) ≥ D(s)', 'D(t) = 0'], 0,
+          'd/dt (e^{2Kt}D) = e^{2Kt}(Ḋ + 2KD) ≥ 0, so e^{2Kt}D is nondecreasing.', 'Multiply by e^{2Kt}.', [show('Differentiate e^{2Kt}D(t).', 'e^{2Kt}(Ḋ + 2KD) ≥ 0.')]),
+        Q('egl-coincide', 'If D(t) ≤ e^{−t²} for all t > 0, why is D(s) = 0 for every s?', ['D(s) ≤ e^{L(t − s)}D(t) ≤ e^{L(t − s) − t²} → 0 as t → ∞', 'Because D is decreasing', 'Because e^{−t²} → 0', 'It is not'], 0,
+          'Fix s and let t → ∞ in the lower bound: the exponent L(t − s) − t² tends to −∞.', 'Fix s and let t grow.', [show('Rearrange D(t) ≥ e^{−L(t − s)}D(s).', 'D(s) ≤ e^{L(t − s)}D(t).')]),
+        Q('egl-counter', 'Without boundedness, which example in ℝ² has two distinct solutions with D(t) ≤ e^{−t²}?', ['u̇ = 1, ẇ = −2uw, with solutions (t, 0) and (t, e^{−t²})', 'ẋ = −x in each coordinate', 'A rotation', 'There is none'], 0,
+          'F(u, w) = (1, −2uw) is C¹. With u(0) = 0, w = c e^{−t²}: the difference is e^{−t²} and D = e^{−2t²} ≤ e^{−t²}. Boundedness fails because u = t → ∞, where the Lipschitz constant grows.', 'Make the decay rate grow with time.',
+          [show('Solve ẇ = −2tw.', 'w = w(0)e^{−t²}.')]))
+    }
+  },
+  {
+    id: 'exam-sin-system', source: 'Artstein 2026 A Q2', title: 'A sine system with a basin', eq: 'ẋ = sin y,  ẏ = −sin y − sin x', latin: 'Sinus pelvis',
+    meaning: 'Equilibria (mπ, nπ): stable foci, saddles and unstable foci. V = 2 − cos x − cos y has V̇ = −sin²y, which rules out periodic orbits and puts the square |x| + |y| < π in the basin of (0, 0).',
+    anticipation: { prompt: 'Look only at ẋ = sin y, ẏ = −sin y − sin x. Start at (1, 1). What happens?', choices: ['The solution spirals into (0, 0)', 'It circles (0, 0) for ever', 'It goes to (π, π)', 'It runs off'], correct: 0, revealTopic: 9,
+      reveal: '(1, 1) lies in the square |x| + |y| < π, which is in the basin of the stable focus (0, 0).' },
+    topics: {
+      2: T('Equilibria: (mπ, nπ) for all integers m, n.',
+        Q('ess-eq', 'Which are the equilibria?', ['(mπ, nπ) for all integers m, n', 'Only (0, 0)', '(mπ, 0)', '(π/2 + mπ, nπ)'], 0,
+          'sin y = 0 gives y = nπ; then sin x = 0 gives x = mπ.', 'Use the first equation first.', [show('When is sin y = 0?', 'y = nπ.')])),
+      7: T('With a = cos x = ±1, b = cos y = ±1: D F = (0 b ; −a −b). (0, 0): stable focus; (π, 0), (0, π): saddles; (π, π): unstable focus.',
+        Q('ess-J', 'What is D F at (mπ, nπ), with a = cos mπ, b = cos nπ?', ['(0 b ; −a −b)', '(b 0 ; −a −b)', '(0 a ; −b −a)', '(0 1 ; −1 −1)'], 0,
+          'D F = (0 cos y ; −cos x  −cos y).', 'Differentiate each component.', [show('Differentiate −sin y − sin x.', '(−cos x, −cos y).')]),
+        Q('ess-types', 'Classify (0, 0), (π, 0), (0, π) and (π, π).', ['Stable focus; saddle; saddle; unstable focus', 'All saddles', 'Center; saddle; saddle; center', 'Stable node everywhere'], 0,
+          'det = ab, trace = −b. (1, 1): det 1, trace −1, complex: stable focus. Mixed signs: det −1, saddle. (−1, −1): det 1, trace 1: unstable focus.', 'Use det = ab and trace = −b.',
+          [show('At (0, 0): trace and determinant?', '−1 and 1; discriminant 1 − 4 < 0.')])),
+      8: T('V = 2 − cos x − cos y has V̇ = −sin²y ≤ 0.',
+        Q('ess-Vdot', 'For V = 2 − cos x − cos y, what is V̇?', ['−sin²y', '0', '−sin²x', 'sin x sin y'], 0,
+          'V̇ = sin x · sin y + sin y(−sin y − sin x) = −sin²y.', 'Chain rule.', [show('Compute ∇V.', '(sin x, sin y).')])),
+      9: T('No nonconstant periodic orbits. In D = {|x| + |y| < π}, V < 2; D is positively invariant and, by LaSalle, lies in the basin of (0, 0).',
+        Q('ess-noper', 'Why are there no nonconstant periodic solutions?', ['Over a period V returns, so ∫sin²y = 0: y stays at a multiple of π, and then x is constant too', 'Because the equilibria are foci', 'Because V̇ ≤ 0 alone forbids them', 'There are some'], 0,
+          'If V returns to its value, ∫ sin²y dt = 0, so sin y ≡ 0: y is constant, and then ẋ = sin y = 0, so the solution is an equilibrium.', 'Integrate V̇ over one period.',
+          [show('If sin y ≡ 0 along a solution, what is ẋ?', '0: x is constant.')]),
+        Q('ess-basin', 'Why is D = {|x| + |y| < π} in the basin of (0, 0)?', ['In D, cos x + cos y = 2 cos((x + y)/2) cos((x − y)/2) > 0, so V < 2 on D and V = 2 on its edge; V decreases, so D is positively invariant, and LaSalle gives convergence to (0, 0)', 'Because D is a square', 'Because (0, 0) is a focus', 'It is not'], 0,
+          'The edge of D is where cos x + cos y = 0, i.e. V = 2. Solutions in D cannot reach the edge, and the only invariant set in D ∩ {sin y = 0} is the origin.', 'Write cos x + cos y as a product.',
+          [show('Write cos x + cos y as a product.', '2 cos((x + y)/2) cos((x − y)/2).'), show('Which solutions stay in D ∩ {y = 0}?', 'Only the origin: there ẏ = −sin x = 0 forces x = 0.')]))
+    }
+  },
+  {
+    id: 'exam-sin-sum', source: 'Artstein 2026 A Q3', title: 'What autonomous forbids', eq: 'ẍ = G(x, ẋ)?  x(t) = sin t + sin 2t', latin: 'Duplex sinus',
+    meaning: 'In an autonomous second-order equation, the state (x, ẋ) determines ẍ. sin t + sin 2t has the same state at 2π/3 and 4π/3 but different accelerations. Also: ω-limits are transitive, and some sets cannot be ω-limit sets in the plane.',
+    anticipation: { prompt: 'Can x(t) = sin t + sin 2t solve some autonomous equation ẍ = G(x, ẋ)?', choices: ['No', 'Yes', 'Only if G is linear', 'Only for t > 0'], correct: 0, revealTopic: 9,
+      reveal: 'At t = 2π/3 and 4π/3 the state is (0, −3/2) both times, but ẍ is 3√3/2 and −3√3/2: G would need two values at one point.' },
+    topics: {
+      0: T('At 2π/3 and 4π/3: x = 0 and ẋ = −3/2 both times, but ẍ = 3√3/2 and −3√3/2.',
+        Q('esn-state', 'What is (x, ẋ) at t = 2π/3 and at t = 4π/3?', ['(0, −3/2) both times', '(0, 0) and (0, 3)', '(√3, 1/2) and (−√3, 1/2)', 'Different'], 0,
+          'x = sin t + sin 2t is 0 at both times; ẋ = cos t + 2 cos 2t = −1/2 − 1 = −3/2 at both.', 'Evaluate at both times.', [show('Evaluate sin(4π/3) and sin(8π/3).', '−√3/2 and √3/2.')]),
+        Q('esn-acc', 'And ẍ = −sin t − 4 sin 2t at those times?', ['3√3/2 and −3√3/2', 'Equal', '0 and 0', '−3/2 both'], 0,
+          'At 2π/3: −√3/2 + 2√3 = 3√3/2. At 4π/3: √3/2 − 2√3 = −3√3/2.', 'Evaluate.', [show('Evaluate sin(2π/3) and sin(4π/3).', '√3/2 and −√3/2.')]),
+        Q('esn-concl', 'Why does this rule out ẍ = G(x, ẋ)?', ['G(0, −3/2) would have to equal two different numbers', 'Because G must be continuous', 'Because of uniqueness only', 'It does not'], 0,
+          'In an autonomous equation ẍ is a function of the current state. Same state, same ẍ. (No uniqueness theorem is needed.)', 'What determines ẍ in ẍ = G(x, ẋ)?',
+          [show('What does ẍ = G(x, ẋ) say at a time when (x, ẋ) = (0, −3/2)?', 'ẍ = G(0, −3/2), the same number every time.')])),
+      9: T('x ∈ ω(y), y ∈ ω(z) ⇒ x ∈ ω(z), since ω(z) is closed and invariant. In the plane, a trajectory cannot accumulate on curves lying on both sides of another curve of the set.',
+        Q('esn-trans', 'Why does x ∈ ω(y) and y ∈ ω(z) imply x ∈ ω(z)?', ['ω(z) is invariant, so the orbit of y lies in it; ω(z) is closed, so the limit points of that orbit, among them x, lie in it too', 'Because ω-limit sets are connected', 'Because x = y', 'It does not'], 0,
+          'Invariance puts the whole orbit of y in ω(z); closedness then puts its limit points there.', 'Two properties of ω-limit sets.',
+          [show('Which two properties of ω(z) are used?', 'It is closed and invariant.')]),
+        { id: 'esn-picture', kind: 'write', prompt: 'An oval contains a smaller ellipse touching it at one point P, and a circle outside the oval touches it at the same P. Explain why this set cannot be the ω-limit set of a trajectory of ẋ = F(x) in the plane.',
+          explain: 'The set is made of orbits, so by uniqueness the trajectory γ cannot cross it: γ stays in one component of the complement. The components are: inside the small ellipse, between the ellipse and the oval, inside the circle, and outside everything. To accumulate on a whole curve, γ must come close to every point of it, so it must lie in a component bordering that curve along its length. No component borders all three curves: the region between ellipse and oval misses the circle, and the outside misses the small ellipse (they meet only at P).',
+          hint: 'Which regions of the plane border each of the three curves?',
+          ladder: [show('Can the trajectory cross a curve of its own ω-limit set?', 'No: those curves are orbits, and orbits do not cross.'), show('Which region borders both the small ellipse and the circle?', 'None: they meet only at the single point P.')] })
+    }
+  },
+  {
+    id: 'exam-jacobi', source: 'Artstein 2026 B Q1', title: 'Two conserved quantities and a hidden angle', eq: 'ẋ = yz,  ẏ = −zx,  ż = −k²xy', latin: 'Iacobi ellipticus',
+    meaning: 'From (0, 1, 1), x² + y² = 1 and k²x² + z² = 1: the solution is bounded and global, x is odd and y, z even, and with φ = ∫₀ᵗ z, x = sin φ and y = cos φ: Jacobi\'s elliptic functions.',
+    anticipation: { prompt: 'Look only at ẋ = yz, ẏ = −zx, ż = −k²xy, started at (0, 1, 1). Is the solution defined for all time?', choices: ['Yes: it stays bounded', 'No: it explodes', 'Only for t > 0', 'Only for k < 1'], correct: 0, revealTopic: 4,
+      reveal: 'x² + y² = 1 and k²x² + z² = 1 hold for all time, so the solution is bounded and cannot stop.' },
+    topics: {
+      5: T('The field is polynomial, hence locally Lipschitz: a unique maximal solution. It is bounded, so it is defined on all of ℝ. Its symmetry gives the parities.',
+        Q('ejc-unique', 'Why is there a unique maximal solution from (0, 1, 1)?', ['The field is polynomial, so locally Lipschitz', 'Because it is bounded', 'Because k > 0', 'There is not'], 0,
+          'Polynomial maps are C¹, hence locally Lipschitz, so the existence and uniqueness theorem applies.', 'Which hypothesis does the theorem need?', [show('Is (yz, −zx, −k²xy) C¹?', 'Yes: it is polynomial.')]),
+        Q('ejc-global', 'Why is the solution defined for all t ∈ ℝ?', ['It stays on the bounded set x² + y² = 1, k²x² + z² = 1, and a bounded solution cannot stop at a finite time', 'The field is globally Lipschitz', 'Because it is periodic', 'It is not'], 0,
+          'On a finite maximal interval the solution would have to leave every bounded set.', 'Use the conserved quantities.', [show('Bounds on |x|, |y|, |z|?', 'All are at most max(1, 1/k).')]),
+        Q('ejc-parity', 'Why is x odd and y, z even?', ['(−x(−t), y(−t), z(−t)) solves the same system with the same initial value, so by uniqueness it equals (x, y, z)', 'Because the system is linear', 'Because x(0) = 0', 'They are not'], 0,
+          'Check: d/dt[−x(−t)] = x′(−t) = y(−t)z(−t), and similarly for the others. At t = 0 both are (0, 1, 1).', 'Reverse time and flip the sign of x.',
+          [show('Let X(t) = −x(−t), Y = y(−t), Z = z(−t). Compute Ẋ.', 'x′(−t) = y(−t)z(−t) = YZ.')])),
+      4: T('x² + y² and k²x² + z² are conserved; with φ = ∫₀ᵗ z, (sin φ, cos φ) solves the same linear system as (x, y), so x = sin φ, y = cos φ.',
+        Q('ejc-c1', 'Which quantities are conserved?', ['x² + y² and k²x² + z²', 'x + y + z', 'xyz', 'x² + y² + z²'], 0,
+          'd/dt(x² + y²) = 2xyz − 2yzx = 0; d/dt(k²x² + z²) = 2k²xyz − 2zk²xy = 0.', 'Differentiate each candidate.', [show('Compute d/dt(x² + y²).', '2x(yz) + 2y(−zx) = 0.')]),
+        Q('ejc-angle', 'With φ(t) = ∫₀ᵗ z(s) ds, why is sin φ = x and cos φ = y?', ['(sin φ, cos φ) and (x, y) both solve u̇ = z(t)v, v̇ = −z(t)u with value (0, 1) at t = 0', 'Because x² + y² = 1 alone', 'Because z is even', 'They are not equal'], 0,
+          'd/dt sin φ = z cos φ and d/dt cos φ = −z sin φ: the same linear system (with the known coefficient z(t)) and the same initial value, so by uniqueness they coincide.', 'Differentiate sin φ and cos φ.',
+          [show('Differentiate sin φ(t).', 'φ̇ cos φ = z cos φ.')]))
+    }
+  },
+  {
+    id: 'exam-tan-sq', source: 'Artstein 2026 B Q4', title: 'A tangent of t²', eq: 'ẋ = t(1 + x²),  x(0) = 0', latin: 'Tangens quadrata',
+    meaning: 'Separation gives arctan x = t²/2, so x = tan(t²/2), which explodes as |t| → √π.',
+    anticipation: { prompt: 'Look only at ẋ = t(1 + x²), x(0) = 0. Is the solution defined for all t?', choices: ['No: it explodes at |t| = √π', 'Yes', 'No: only for t ≥ 0', 'Only for |t| < 1/2'], correct: 0, revealTopic: 1,
+      reveal: 'x = tan(t²/2), which explodes when t²/2 = π/2.' },
+    topics: {
+      1: T('Separation: dx/(1 + x²) = t dt, so arctan x = t²/2 and x = tan(t²/2).',
+        Q('ets-sep', 'Separate variables. What do you get?', ['arctan x = t²/2 + C', 'ln(1 + x²) = t² + C', 'x = t²/2', 'arctan x = t + C'], 0,
+          '∫ dx/(1 + x²) = arctan x and ∫ t dt = t²/2.', 'Integrate both sides.', [show('Antiderivative of 1/(1 + x²)?', 'arctan x.')]),
+        Q('ets-sol', 'What is the solution?', ['x = tan(t²/2)', 'x = tan t', 'x = t²/2', 'x = sin(t²/2)'], 0,
+          'x(0) = 0 gives C = 0.', 'Use x(0) = 0.', [show('Find C from x(0) = 0.', 'arctan 0 = 0, so C = 0.')])),
+      5: T('The maximal interval is |t| < √π, where t²/2 < π/2.',
+        Q('ets-int', 'What is the maximal interval of the solution?', ['(−√π, √π)', 'ℝ', '(−1/2, 1/2)', '(−π, π)'], 0,
+          'tan(t²/2) is defined and continuous while t²/2 < π/2, and explodes as t²/2 → π/2.', 'When does tan explode?', [show('Solve t²/2 = π/2.', 't = ±√π.')]))
+    }
+  }
+];

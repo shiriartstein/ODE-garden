@@ -62,5 +62,23 @@ const EXAM_ORBITS = {
   'exam-forced-osc': { F: ([x, y, t]) => [y, -2.25 * x + Math.sin(t), 1], p0: [.3, 0, 0], T: 4 * Math.PI, N: 6 },
   'exam-picard-osc': { F: ([x, y]) => [y, 2 * x - x * x], p0: [1, 0], T: 12, closed: .02 },
   'exam-forced-center': { F: ([x, y]) => [2 * x - 5 * y, x - 2 * y], p0: [1, 0], T: 2 * Math.PI, N: 6, off: .3 }
+,
+  'exam-degenerate-node': { F: ([x, y]) => [-3 * x - 2 * y, 2 * x + y], p0: [1, .3], T: 5 },
+  'exam-wronskian': { F: ([t, s]) => [1, 1 - Math.cos(t)], p0: [0, 0], T: 2 * Math.PI },
+  'exam-jordan': { F: ([x, y]) => [-x + y, -y], p0: [0, 1], T: 6 },
+  'exam-gradient': { F: ([x, y]) => [-2 * x - 2 * x * y, -4 * y - x * x], p0: [1, .8], T: 3 },
+  'exam-integral-eq': { F: ([x, y]) => [1, y + 1], p0: [0, 1], T: 1.3 },
+  'exam-exp-potential': { F: ([x, y]) => [y, -Math.exp(x)], p0: [0, 1.5], T: 1.6, both: true },
+  'exam-saddle-sink-lyap': { F: ([x, y]) => [y - x * x - x, 3 * x - x * x - y], p0: [1.7, 2.9], T: 4 },
+  'exam-nullclines': { F: ([x, y]) => [x * x - y - 1, (x - 2) * y], p0: [.6, .5], T: 5 },
+  'exam-hyperbola': { F: ([x, y]) => [y - x * y * y, -x + y * x * x], p0: [1, 0], T: 12, closed: .02, N: 6 },
+  'exam-3d-saddles': { F: ([x, y]) => [x * x / 8 - y, y * y - x], p0: [.3, -.25], T: 1.2, both: true },
+  'exam-lv-lyap': { F: ([x, y]) => [x * (2 - y), y * (4 * x - 2)], p0: [.5, 1], T: 12, closed: .02 },
+  'exam-straight-lines': { F: ([x, y, z]) => [1, z, .5], p0: [0, 0, -1], T: 4, proj: p => [p[0], p[1]] },
+  'exam-gronwall-lower': { F: ([u, w]) => [1, -2 * u * w], p0: [-1.6, .25], T: 3.2 },
+  'exam-sin-system': { F: ([x, y]) => [Math.sin(y), -Math.sin(y) - Math.sin(x)], p0: [2.5, 0], T: 9 },
+  'exam-sin-sum': { F: ([x, y, t]) => [y, -Math.sin(t) - 4 * Math.sin(2 * t), 1], p0: [0, 3, 0], T: 2 * Math.PI, proj: p => [p[0], p[1]], N: 6 },
+  'exam-jacobi': { F: ([x, y, z]) => [y * z, -z * x, -.49 * x * y], p0: [0, 1, 1], T: 4, proj: p => [p[0] * p[2], p[1]] },
+  'exam-tan-sq': { F: ([t, x]) => [1, t * (1 + x * x)], p0: [0, 0], T: 1.6, both: true }
 };
 for (const [k, spec] of Object.entries(EXAM_ORBITS)) FLOWERS[k] = (R, C, rand) => orbitFlower(R, C, rand, spec);

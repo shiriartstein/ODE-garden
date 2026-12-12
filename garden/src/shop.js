@@ -113,7 +113,14 @@ function packetHTML(sd, i) {
 function shopHTML() {
   const shelves = SHELVES.map(([sh, name]) => {
     const list = SEEDS.filter(s => s.shelf === sh); if (!list.length) return '';
-    return `<section class="shelf" aria-label="${name}"><div class="row">${list.map(packetHTML).join('')}</div><div class="plank"><span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span></div></section>`;
+    // one plank per row: long shelves are split evenly so price tags hang under their own packets
+    const max = sh === 'exam' ? 5 : 6, rows = Math.ceil(list.length / max), base = Math.floor(list.length / rows), extra = list.length % rows;
+    let out = '', at = 0;
+    for (let r = 0; r < rows; r++) {
+      const n = base + (r < extra ? 1 : 0), part = list.slice(at, at += n), last = r === rows - 1;
+      out += `<section class="shelf" aria-label="${name}${rows > 1 ? ', row ' + (r + 1) : ''}"><div class="row">${part.map(packetHTML).join('')}</div><div class="plank">${last ? `<span class="plate"><b>${name}</b> · ${SHELF_INFO[sh]}</span>` : ''}</div></section>`;
+    }
+    return out;
   }).join('');
   const bag = ST.bag.length
     ? `<div class="bagrow">${ST.bag.map(id => `<div class="bagged"><span class="art small" data-art="${id}"></span><button class="btn main" type="button" data-plant="${id}">Plant <i>${esc(nameOf(SEED(id)))}</i></button></div>`).join('')}</div>`
